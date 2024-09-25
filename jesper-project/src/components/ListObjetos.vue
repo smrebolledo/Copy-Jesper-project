@@ -1,35 +1,5 @@
-<script>
-export default {
-  data() {
-    return {
-      search: '',
-      selectedEstado: '',
-      objetos: [
-        { nombre: 'Nombre del objeto', tipo: 'Tipo de objeto', codigo: 'COD1234', creacion: '08/30/2024', estado: 'Disponible' },
-        { nombre: 'Nombre del objeto', tipo: 'Tipo de objeto', codigo: 'COD5678', creacion: '09/01/2024', estado: 'Disponible' },
-        // Puedes agregar más objetos aquí
-      ]
-    }
-  },
-  computed: {
-    filteredObjetos() {
-      return this.objetos.filter(objeto => {
-        const searchMatch = objeto.nombre.toLowerCase().includes(this.search.toLowerCase());
-        const estadoMatch = this.selectedEstado ? objeto.estado === this.selectedEstado : true;
-        return searchMatch && estadoMatch;
-      });
-    }
-  },
-  methods: {
-    crearNuevoObjeto(objeto) {
-        this.objetos.add(objeto)
-    }
-  }
-}
-</script>
-
 <template>
-    <div class="app">
+    <div class="app">      
       <aside class="sidebar">
         <div class="logo">
           <h2>Jesper</h2>
@@ -70,8 +40,9 @@ export default {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="objeto in filteredObjetos" :key="objeto.codigo">
-              <td><a href="#">{{ objeto.nombre }}</a></td>
+            <tr v-for="objeto in filteredObjetos" :key="objeto.codigo">              
+              <td><a href="#"> <router-link :to="{ name: 'DetalleObjeto'}">
+                    {{ objeto.nombre }} </router-link></a></td>
               <td>{{ objeto.tipo }}</td>
               <td>{{ objeto.codigo }}</td>
               <td>{{ objeto.creacion }}</td>
@@ -83,6 +54,36 @@ export default {
       </div>
     </div>
   </template>
+
+<script>
+export default {
+  data() {
+    return {
+      search: '',
+      selectedEstado: '',
+      objetos: [
+        { id: 1, nombre: 'Nombre del objeto', tipo: 'Tipo de objeto', codigo: 'COD1234', creacion: '08/30/2024', estado: 'Disponible' },
+        { id: 2, nombre: 'Nombre del objeto', tipo: 'Tipo de objeto', codigo: 'COD5678', creacion: '09/01/2024', estado: 'Disponible' },
+        // Puedes agregar más objetos aquí
+      ]
+    }
+  },
+  computed: {
+    filteredObjetos() {
+      return this.objetos.filter(objeto => {
+        const searchMatch = objeto.nombre.toLowerCase().includes(this.search.toLowerCase());
+        const estadoMatch = this.selectedEstado ? objeto.estado === this.selectedEstado : true;
+        return searchMatch && estadoMatch;
+      });
+    }
+  },
+  methods: {
+    crearNuevoObjeto(objeto) {
+        this.objetos.add(objeto)
+    }
+  }
+}
+</script>
 
   
   <style scoped>
