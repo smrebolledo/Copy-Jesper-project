@@ -24,7 +24,6 @@
           <select v-model="selectedEstado">
             <option value="">Todos</option>
             <option value="Disponible">Disponible</option>
-            <!-- Otros estados -->
           </select>
         </div>
   
@@ -86,65 +85,7 @@ export default {
 </script>
 
   
-  <style scoped>
-  * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Arial', sans-serif;
-  }
-  
-  .app {
-      display: flex;
-      height: 100vh;
-      width: 100%;
-  }
-  
-  .sidebar {
-      width: 250px;
-      background-color: #372F9D;
-      padding: 20px;
-      color: white;
-  }
-  
-  .sidebar .logo {
-      margin-bottom: 40px;
-      text-align: center;
-  }
-  
-  .sidebar ul {
-      list-style: none;
-  }
-  
-  .sidebar ul li {
-      margin-bottom: 20px;
-  }
-  
-  .sidebar ul li a {
-      color: white;
-      text-decoration: none;
-      font-size: 18px;
-  }
-  
-  .sidebar ul li a.active {
-      font-weight: bold;
-  }
-  
-  .content {
-      flex-grow: 1;
-      padding: 40px;
-      background-color: #f5f5f5;
-  }
-  
-  .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-  }
-  
-  .header h2 {
-      font-size: 24px;
-  }
+  <style scoped>  
   
   .header .count {
       color: grey;
