@@ -1,20 +1,6 @@
 <template>
     <div class="app">      
-      <aside class="sidebar">
-        <div class="logo">
-          <img src="../icons/logoJesper.png" alt="Icono de ejemplo">
-        </div>
-        <ul>
-          <li><img class="icon" src="../icons/House.png" alt="Icono de ejemplo">
-            <a href="#">Dashboard</a></li>
-          <li><img class="icon" src="../icons/Vector.png" alt="Icono de ejemplo">
-            <a href="#"><router-link to="/checklist">Flujos de trabajo</router-link></a></li>
-          <li><img class="icon" src="../icons/Users.png" alt="Icono de ejemplo">
-            <a href="#">Miembros</a></li>
-          <li><img class="icon" src="../icons/Cube.png" alt="Icono de ejemplo">
-            <a href="#" class="active">Objetos</a></li>
-        </ul>
-      </aside>
+      <Sidebar />
   
       <div class="content">
         <header class="header">
@@ -35,11 +21,11 @@
         <table>
           <thead>
             <tr>
-              <th>Nombre <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Tipo <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Código <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Creación <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Estado <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Nombre <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Tipo <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Código <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Creación <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Estado <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
               <th></th>
             </tr>
           </thead>
@@ -60,7 +46,12 @@
   </template>
 
 <script>
+import Sidebar from '@/components/Sidebar.vue';
+
 export default {
+  components: {
+      Sidebar
+    },
   data() {
     return {
       search: '',
