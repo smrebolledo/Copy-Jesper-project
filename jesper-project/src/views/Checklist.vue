@@ -1,8 +1,8 @@
 <template>
-    <div class="container">
+    <div class="checklist-container">
       <aside class="sidebar-wrapper">
         <aside :class="{ 'sidebar-collapsed': !isSidebarOpen, 'sidebar-expanded': isSidebarOpen }">
-        <div class="sidebar">
+        <div class="checklist-sidebar">
             <div class="sidebar-content" v-if="isSidebarOpen">
             <div class="logo-container">
                 <img src="@/assets/photos/Logo.png" alt="Logo" class="logo" />
@@ -39,11 +39,11 @@
           </div>
         </div>
       </aside>
-      <div class="content">
+      <div class="checklist-main-content">
         <div class="sidebar-icon" @click="toggleSidebar">
           <img src="@/assets/icons/SideLines.svg" alt="Sidebar Toggle Icon" />
         </div>
-        <div class="header">
+        <div class="main-header">
             <div class="flow-icon">
                 <img src="@/assets/icons/Flow.svg"/>
             </div>
@@ -64,7 +64,7 @@
             </div>
         </div>
   
-        <main class="main">
+        <main class="checklist-main">
           <section class="section" v-for="(section, index) in sections" :key="index">
             <div class="top-section">
                 <div class="section-name"> 
@@ -94,7 +94,7 @@
           </section>
         </main>
   
-        <div class="footer">
+        <div class="checklist-footer">
           <button class="add-section-btn" @click="addSection">Añadir sección</button>
           <button class="add-question-btn" @click="addQuestion">Añadir pregunta</button>
           <button class="save-btn">Guardar</button>
@@ -171,7 +171,7 @@ body {
   background-color: var(--background);
 }
 
-.container {
+.checklist-container {
   display: flex;
   height: 100vh;
 }
@@ -181,7 +181,7 @@ body {
   height: 100vh;
 }
 
-.sidebar {
+.checklist-sidebar {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -314,11 +314,11 @@ body {
     align-items: center;
 }
 
-.content {
+.checklist-main-content {
   width: 100%;
 }
 
-.header {
+.main-header {
   display: flex;
   align-items: center;
   max-width: 1016px;
@@ -329,7 +329,7 @@ body {
   box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
 }
 
-.header .flow-icon {
+.main-header .flow-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -340,23 +340,23 @@ body {
     background-color: #372F9D;
 }
 
-.header .flow-icon img{
+.main-header .flow-icon img{
     height: 20px;
 }
 
-.header .new-flow {
+.main-header .new-flow {
   display: flex;
   flex-direction: column;
   margin-left: 10px; /* Add space between icon and text */
 }
 
-.header .new-flow h1 {
+.main-header .new-flow h1 {
   font-size: 18px;
   font-weight: 600;
   margin: 0;
 }
 
-.header .new-flow p {
+.main-header .new-flow p {
   font-size: 14px;
   font-weight: 400;
   margin: 0;
@@ -409,7 +409,7 @@ body {
 }
 
 
-.main {
+.checklist-main {
   background-color: #FAFAFB;
   max-width: 1016px;
   padding: 8px;
@@ -475,7 +475,7 @@ body {
   border: 1px solid #ccc;
 }
 
-.footer {
+.checklist-footer {
   display: flex;
   justify-content: space-between;
   padding: 20px;
