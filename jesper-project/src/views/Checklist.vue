@@ -94,9 +94,6 @@
         ],
       };
     },
-    mounted() {
-      this.setFlowViewAsDefault();
-    },
     methods: {
       toggleSidebarInSidebar() {
         this.$refs.sidebarComponent.toggleSidebar();
