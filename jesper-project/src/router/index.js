@@ -21,6 +21,7 @@ const routes = [
     name: Checklist,
     component: Checklist
   },
+  {
     path: '/generar',
     name: 'GenerarFlujo',
     component: GenerarFlujo,
