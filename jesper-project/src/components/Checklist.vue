@@ -27,10 +27,10 @@
         </div>
         </aside>
         <div v-if="isSecondSidebarOpen" class="second-sidebar">
-          <div class="header"><a href="#">
+          <div class="second-sidebar-header"><a href="#">
             <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" @click="closeSecondSidebar">Flujos de trabajo</a>
           </div>
-          <div class="secondSidebarContent">
+          <div class="second-sidebar-content">
             <h1>Listado de etapas</h1>
             <ul>
                 <li><a href="#"><div class="steps"><img src="@/assets/icons/DotsNine.svg" class="open-icon">Caracterización objeto</div></a></li>
@@ -43,31 +43,53 @@
         <div class="sidebar-icon" @click="toggleSidebar">
           <img src="@/assets/icons/SideLines.svg" alt="Sidebar Toggle Icon" />
         </div>
-        <section class="header">
-          <div class="flow-icon">
-            <img src="@/assets/icons/Flow.svg"/>
-          </div>
-          <div class="new-flow">
-            <div>
-                <h1>Nuevo flujo de trabajo con IA</h1>
+        <div class="header">
+            <div class="flow-icon">
+                <img src="@/assets/icons/Flow.svg"/>
             </div>
-            <div>
+            <div class="new-flow">
+                <h1>Nuevo flujo de trabajo con IA</h1>
+                <p>Descripción</p> <!-- Move the paragraph directly here -->
+            </div>
+        </div>
+
+        <div class="top">
+            <div class="tags">
+                <div class="tag"><p>Checklist</p></div>
+                <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
+            </div>
+            <div class="titles">
+                <h1>Checklist con IA</h1>
                 <p>Descripción</p>
             </div>
-          </div>
-        </section>
+        </div>
   
         <main class="main">
           <section class="section" v-for="(section, index) in sections" :key="index">
-            <h2>{{ section.title }}</h2>
-            <div class="questions">
-              <div class="question" v-for="(question, idx) in section.questions" :key="idx">
-                <label>{{ question.label }}</label>
-                <select v-model="question.answer">
-                  <option value="si">Sí</option>
-                  <option value="no">No</option>
-                </select>
-              </div>
+            <div class="top-section">
+                <div class="section-name"> 
+                <img src="@/assets/icons/DotsNine.svg"/>
+                <p>{{ section.title }}</p>
+                </div>
+                <div class="section-actions">
+                <img src="@/assets/icons/PlusDown.svg"/>
+                <img src="@/assets/icons/Copy.svg"/>
+                <img src="@/assets/icons/Trash.svg"/>
+                </div>
+            </div>
+            <div class="bottom-section">
+                <aside class="line">
+                <img src="@/assets/icons/VerticalLine.svg"/>
+                </aside>
+                <div class="questions">
+                <div class="question" v-for="(question, idx) in section.questions" :key="idx">
+                    <label>{{ question.label }}</label>
+                    <select v-model="question.answer">
+                    <option value="si">Sí</option>
+                    <option value="no">No</option>
+                    </select>
+                </div>
+                </div>
             </div>
           </section>
         </main>
@@ -156,6 +178,7 @@ body {
 
 .sidebar-wrapper {
   display: flex;
+  height: 100vh;
 }
 
 .sidebar {
@@ -165,6 +188,7 @@ body {
   background-color: var(--purple); /* Sidebar background color */
   color: white;
   transition: width 0.3s;
+  height: 100vh;
 }
 
 .logo-container {
@@ -236,7 +260,7 @@ body {
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
 }
 
-.second-sidebar .header {
+.second-sidebar-header {
   display: flex;
   align-items: center;
   padding: 15px;
@@ -244,39 +268,44 @@ body {
   cursor: pointer;
 }
 
-.second-sidebar .header a {
+.second-sidebar-header a {
   color: #1D143D;
   font-size: 14px;
   text-decoration: none;
 }
 
-.second-sidebar .header img {
+.second-sidebar-header img {
   margin-right: 4px;
 }
 
-.secondSidebarContent {
+.second-sidebar-content {
     padding: 20px;
 }
 
-.secondSidebarContent h1 {
+.second-sidebar-content h1 {
     color: #372F9D;
     font-size: 16px;
+    font-weight: 600;
 }
 
-.secondSidebarContent ul {
+.second-sidebar-content ul {
   list-style: none;
   padding: 0;
 }
 
-.secondSidebarContent li {
+.second-sidebar-content li {
   list-style: none;
   padding: 0;
 }
 
-.secondSidebarContent ul li a{
+.second-sidebar-content ul li a{
     color: #1D143D;
     font-size: 14px;
     text-decoration: none;
+}
+
+.second-sidebar-content ul li img{
+    width: 15px;
 }
 
 .steps {
@@ -291,12 +320,13 @@ body {
 
 .header {
   display: flex;
-  flex-direction: row;
+  align-items: center;
   max-width: 1016px;
-  max-height: 68px;
+  height: 68px;
   margin: 0 auto;
   background-color: white;
-  border-bottom: 1px solid #ddd;
+  border-radius: 5px;
+  box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
 }
 
 .header .flow-icon {
@@ -305,6 +335,7 @@ body {
     justify-content: center;
     padding: 0;
     margin: 0;
+    height: 100%;
     width: 56px;
     background-color: #372F9D;
 }
@@ -314,49 +345,134 @@ body {
 }
 
 .header .new-flow {
-    padding: 0;
-    margin: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 10px; /* Add space between icon and text */
+}
+
+.header .new-flow h1 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.header .new-flow p {
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.top {
+    max-width: 1016px;
+    margin: 0 auto;
+    padding: 20px;
     display: flex;
     flex-direction: column;
 }
 
-.header .new-flow h1 {
-    font-size: 18px;
+.tags {
+    display: flex;
+    font-size: 13px;
+    font-weight: 700;
+    flex-direction: row;
+    max-width: 1016px;
+    gap: 10px; /* Adds space between tags */
 }
 
-.header .new-flow p {
-    font-size: 14px;
+.tag, .tag-sparkle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 10px;
+    border-radius: 24px;
+    box-shadow: 0px 1px 4px 0px rgba(16, 24, 40, 0.04);
 }
+
+.tag {
+    width: 83px;
+    background-color: #372F9D; /* Purple */
+    color: white; /* White text */
+}
+
+.tag-sparkle {
+    width: 62px;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    background-color: var(--mint); /* Mint */
+    color: #372F9D; /* Purple text */
+}
+
+.tag-sparkle img {
+    height: 20px;
+}
+
 
 .main {
-  padding: 20px;
+  background-color: #FAFAFB;
   max-width: 1016px;
+  padding: 8px;
   margin: 0 auto;
-  overflow-y: auto;
+  border-radius: 5px;
 }
 
 .section {
-  margin-bottom: 40px;
+  background-color: white;
+  padding: 0px 10px 0 10px;
+  margin-bottom: 20px;
+  box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
+}
+
+.top-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.section-name {
+  display: flex;
+  align-items: center;
+}
+
+.section-name img {
+  margin-right: 10px;
+}
+
+.section-actions img {
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.bottom-section {
+  display: flex;
+}
+
+.line {
+  width: 4px;
+  margin-left: 7px;
+  margin-right: 20px;
 }
 
 .questions {
-  background-color: white;
-  padding: 10px;
-  border: 1px solid #ddd;
+  flex: 1;
 }
 
 .question {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
+  margin-bottom: 15px;
 }
 
 .question label {
-  font-family: 'Inter', sans-serif;
+  display: block;
+  margin-bottom: 5px;
 }
 
-select {
+.question select {
+  width: 100%;
   padding: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
 }
 
 .footer {
