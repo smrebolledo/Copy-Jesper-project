@@ -2,13 +2,17 @@
     <div class="app">      
       <aside class="sidebar">
         <div class="logo">
-          <h2>Jesper</h2>
+          <img src="../icons/logoJesper.png" alt="Icono de ejemplo">
         </div>
         <ul>
-          <li><a href="#">Dashboard</a></li>
-          <li><a href="#"><router-link to="/checklist">Flujos de trabajo</router-link></a></li>
-          <li><a href="#">Miembros</a></li>
-          <li><a href="#" class="active">Objetos</a></li>
+          <li><img class="icon" src="../icons/House.png" alt="Icono de ejemplo">
+            <a href="#">Dashboard</a></li>
+          <li><img class="icon" src="../icons/Vector.png" alt="Icono de ejemplo">
+            <a href="#"><router-link to="/checklist">Flujos de trabajo</router-link></a></li>
+          <li><img class="icon" src="../icons/Users.png" alt="Icono de ejemplo">
+            <a href="#">Miembros</a></li>
+          <li><img class="icon" src="../icons/Cube.png" alt="Icono de ejemplo">
+            <a href="#" class="active">Objetos</a></li>
         </ul>
       </aside>
   
@@ -16,7 +20,8 @@
         <header class="header">
           <h2>Objetos</h2>
           <span class="count">{{ objetos.length }} objetos registrados</span>
-          <button class="create-btn" @click="crearNuevoObjeto">+ Crear nuevo</button>
+          <button class="create-btn" @click="crearNuevoObjeto">
+            <router-link class="create-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
         </header>
   
         <div class="filter">
@@ -24,18 +29,17 @@
           <select v-model="selectedEstado">
             <option value="">Todos</option>
             <option value="Disponible">Disponible</option>
-            <!-- Otros estados -->
           </select>
         </div>
   
         <table>
           <thead>
             <tr>
-              <th>Nombre</th>
-              <th>Tipo</th>
-              <th>Código</th>
-              <th>Creación</th>
-              <th>Estado</th>
+              <th>Nombre <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Tipo <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Código <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Creación <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Estado <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
               <th></th>
             </tr>
           </thead>
@@ -62,9 +66,8 @@ export default {
       search: '',
       selectedEstado: '',
       objetos: [
-        { id: 1, nombre: 'Nombre del objeto', tipo: 'Tipo de objeto', codigo: 'COD1234', creacion: '08/30/2024', estado: 'Disponible' },
-        { id: 2, nombre: 'Nombre del objeto', tipo: 'Tipo de objeto', codigo: 'COD5678', creacion: '09/01/2024', estado: 'Disponible' },
-        // Puedes agregar más objetos aquí
+        { id: 1, nombre: 'Objeto 1', tipo: 'Tipo 1', codigo: 'COD1234', creacion: '08/30/2024', estado: 'Disponible' },
+        { id: 2, nombre: 'Objeto 2', tipo: 'Tipo 2', codigo: 'COD5678', creacion: '09/01/2024', estado: 'Disponible' },
       ]
     }
   },
@@ -85,83 +88,25 @@ export default {
 }
 </script>
 
-  
-  <style scoped>
-  * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'DM Sans', sans-serif;
-  }
-  
-  .app {
-      display: flex;
-      height: 100vh;
-      width: 100%;
-  }
-  
-  .sidebar {
-      width: 250px;
-      background-color: #372F9D;
-      padding: 20px;
-      color: white;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      height: 100%;
-  }
-  
-  .sidebar .logo {
-      margin-bottom: 40px;
-      text-align: center;
-  }
-  
-  .sidebar ul {
-      list-style: none;
-  }
-  
-  .sidebar ul li {
-      margin-bottom: 20px;
-  }
-  
-  .sidebar ul li a {
-      color: white;
-      text-decoration: none;
-      font-size: 18px;
-  }
-  
-  .sidebar ul li a.active {
-      font-weight: bold;
-  }
-  
-  .content {
-      flex-grow: 1;
-      padding: 40px;
-      background-color: #f5f5f5;
-  }
-  
-  .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-  }
-  
-  .header h2 {
-      font-size: 24px;
-  }
-  
-  .header .count {
-      color: grey;
-  }
-  
+
+<style scoped>  
   .create-btn {
-      background-color: #5858FA;
+      background-color: #372F9D;
       color: white;
       border: none;
       padding: 10px 20px;
       border-radius: 5px;
       cursor: pointer;
   }
+
+  .create-link {
+    color: white;
+    text-decoration: none;
+  }
+  
+  .header .count {
+      color: grey;
+  }  
   
   .filter {
       margin: 20px 0;
@@ -187,16 +132,26 @@ export default {
       border-collapse: collapse;
       background-color: white;
       box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 5px;
   }
   
   thead {
       background-color: #f1f1f1;
   }
+
+  th {
+    color: gray;
+  }
   
   th, td {
       padding: 15px;
       text-align: left;
-      border-bottom: 1px solid #ccc;
+      border-bottom: 1px solid #ccc;   
+      font-size: small; 
+  }  
+
+  tr {
+      border-radius: 5px;
   }
   
   .status {

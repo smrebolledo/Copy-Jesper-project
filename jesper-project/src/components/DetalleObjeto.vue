@@ -1,5 +1,5 @@
 <template>
-    <div class="detalle-objeto">
+    <div class="app">
       <aside class="sidebar">
         <div class="logo">
           <h2>Jesper</h2>
@@ -79,7 +79,7 @@
             </div>
           </div>
   
-          <!-- Sección para el chat con AI -->
+      
           <div class="chat-ai">
             <p><strong>Este objeto usa tornillos en su parte superior, ¿cuáles son las medidas de esos tornillos? ¿Cuántos hay?</strong></p>
             <div class="ai-response">
