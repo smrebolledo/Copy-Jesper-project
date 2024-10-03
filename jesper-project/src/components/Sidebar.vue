@@ -81,9 +81,9 @@
     },
     methods: {
       isActiveRoute(path) {
-      const route = useRoute();
-      return route.path === path;
-    },
+        const route = useRoute();
+        return route.path === path;
+      },
       toggleSidebar() {
         this.isSidebarOpen = !this.isSidebarOpen;
       },
@@ -106,12 +106,6 @@
         this.setActiveList('checklist');
         this.openSecondSidebar();
       },
-    },
-    mounted() {
-      const routePath = this.$route.path;
-      if (routePath === '/checklist') {
-        this.setFlowView();
-      }
     },
   };
   </script>
