@@ -8,7 +8,7 @@
           <li><img class="icon" src="../icons/House.png" alt="Icono de ejemplo">
             <a href="#">Dashboard</a></li>
           <li><img class="icon" src="../icons/Vector.png" alt="Icono de ejemplo">
-            <a href="#">Flujos de trabajo</a></li>
+            <a href="#"><router-link to="/checklist">Flujos de trabajo</router-link></a></li>
           <li><img class="icon" src="../icons/Users.png" alt="Icono de ejemplo">
             <a href="#">Miembros</a></li>
           <li><img class="icon" src="../icons/Cube.png" alt="Icono de ejemplo">
@@ -88,9 +88,8 @@ export default {
 }
 </script>
 
-  
-<style scoped>  
 
+<style scoped>  
   .create-btn {
       background-color: #372F9D;
       color: white;

@@ -136,8 +136,60 @@
   <style scoped>
 
   .detalle-objeto {
-    height: 100%;
     display: flex;
+      height: 100vh;
+      width: 100%;
+  }
+  
+  .sidebar {
+      width: 250px;
+      background-color: #372F9D;
+      padding: 20px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: 100%;
+  }
+  
+  .sidebar .logo {
+    margin-bottom: 40px;
+    text-align: center;
+  }
+  
+  .sidebar ul {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .sidebar ul li {
+    margin-bottom: 20px;
+  }
+  
+  .sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+  }
+  
+  .sidebar ul li a.active {
+    font-weight: bold;
+  }
+  
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex-grow: 1;
+    padding: 40px;
+    background-color: #f5f5f5;
+  }
+  
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
   }
   
   .details {
