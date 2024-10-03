@@ -6,7 +6,7 @@
         </div>
         <ul>
           <li><a href="#">Dashboard</a></li>
-          <li><a href="#">Flujos de trabajo</a></li>
+          <li><a href="#"><router-link to="/checklist">Flujos de trabajo</router-link></a></li>
           <li><a href="#">Miembros</a></li>
           <li><a href="#" class="active">Objetos</a></li>
         </ul>
@@ -91,7 +91,7 @@ export default {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Arial', sans-serif;
+      font-family: 'DM Sans', sans-serif;
   }
   
   .app {
@@ -105,6 +105,10 @@ export default {
       background-color: #372F9D;
       padding: 20px;
       color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: 100%;
   }
   
   .sidebar .logo {

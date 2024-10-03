@@ -136,17 +136,20 @@
   <style scoped>
 
   .detalle-objeto {
-    height: 100%;
     display: flex;
-    gap: 20px;
-    padding: 20px;
+      height: 100vh;
+      width: 100%;
   }
   
   .sidebar {
-    width: 250px;
-    background-color: #372F9D;
-    padding: 20px;
-    color: white;
+      width: 250px;
+      background-color: #372F9D;
+      padding: 20px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: 100%;
   }
   
   .sidebar .logo {
