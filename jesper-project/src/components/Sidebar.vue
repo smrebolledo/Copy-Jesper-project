@@ -64,6 +64,7 @@
               </div></router-link>
             </li>
           </ul>
+          <button class="add-step-btn"><img src="@/assets/icons/Plus.svg"/>Añadir etapa</button>
         </div>
       </div>
     </div>
@@ -121,17 +122,16 @@
 
 .sidebar-wrapper {
   display: flex;
-  height: 100vh;
 }
 
 .checklist-sidebar {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   background-color: var(--purple);
   color: white;
   transition: width 0.3s;
-  height: 100vh;
+  overflow-y: auto;
 }
 
 .logo-container {
@@ -183,6 +183,7 @@
 }
 
 .sidebar-content ul {
+  margin-top: 30px;
   list-style: none;
   padding: 0;
 }
@@ -204,7 +205,6 @@
 .second-sidebar {
   width: 256px;
   background-color: white;
-  height: 100vh;
   position: relative;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
 }
@@ -290,6 +290,27 @@
 .icon-container img{
     width: 23px;
     height: 23px;
+}
+
+.add-step-btn {
+  margin-top: 69px;
+  height: 32px;
+  width: 220px;
+  padding: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  background-color: white;
+  color: #372F9D;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #372F9D;
+  border-radius: 8px;
+}
+
+.add-step-btn img {
+  fill: #372F9D;
 }
 
   </style>

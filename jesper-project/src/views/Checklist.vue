@@ -30,8 +30,8 @@
           <section class="section" v-for="(section, index) in sections" :key="index">
             <div class="top-section">
                 <div class="section-name"> 
-                <img src="@/assets/icons/DotsNine.svg"/>
-                <p>{{ section.title }}</p>
+                  <img src="@/assets/icons/DotsNine.svg"/>
+                  <p>{{ section.title }}</p>
                 </div>
                 <div class="section-actions">
                 <img src="@/assets/icons/PlusDown.svg"/>
@@ -41,25 +41,33 @@
             </div>
             <div class="bottom-section">
                 <aside class="line">
-                <img src="@/assets/icons/VerticalLine.svg"/>
+                  <img src="@/assets/icons/VerticalLine.svg"/>
                 </aside>
                 <div class="questions">
-                <div class="question" v-for="(question, idx) in section.questions" :key="idx">
-                    <label>{{ question.label }}</label>
-                    <select v-model="question.answer">
-                    <option value="si">Sí</option>
-                    <option value="no">No</option>
-                    </select>
-                </div>
+                  <div class="question-container" v-for="(question, idx) in section.questions" :key="idx">
+                    <div class="top-section">
+                      <img class="dots-nine-icon" src="@/assets/icons/DotsNine.svg"/>
+                      <div class="question-actions">
+                        <label class="dropdown" >Si/No <img src="@/assets/icons/DownCaret.svg"/></label>
+                        <img src="@/assets/icons/Gear.svg"/>
+                        <img src="@/assets/icons/Copy.svg"/>
+                        <img src="@/assets/icons/Trash.svg"/>
+                      </div>
+                    </div>
+                    <div class="question-section">
+                      <div class="question-number">{{ idx + 1 }}</div>
+                      <div class="question-content"><label>{{ question.label }}</label></div>
+                    </div>
+                  </div>
                 </div>
             </div>
           </section>
         </main>
   
         <div class="checklist-footer">
-          <button class="add-section-btn" @click="addSection">Añadir sección</button>
-          <button class="add-question-btn" @click="addQuestion">Añadir pregunta</button>
-          <button class="save-btn">Guardar</button>
+          <button class="add-section-btn" @click="addSection"><img src="@/assets/icons/Plus.svg"/>Añadir sección</button>
+          <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
+          <button class="save-btn"><img src="@/assets/icons/Save.svg"/>Guardar</button>
         </div>
       </div>
     </div>
@@ -127,13 +135,14 @@
 
 body {
   margin: 0;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM';
   background-color: var(--background);
 }
 
 .checklist-container {
   display: flex;
-  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .checklist-main-content {
@@ -240,6 +249,7 @@ body {
 }
 
 .section {
+  height: 280px;
   background-color: white;
   padding: 0px 10px 0 10px;
   margin-bottom: 20px;
@@ -250,7 +260,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  padding: 10px;
+  height: 40px;
 }
 
 .section-name {
@@ -259,12 +270,19 @@ body {
 }
 
 .section-name img {
-  margin-right: 10px;
+  margin-right: 26px;
+}
+
+.section-actions {
+  height: 100%;
+  width: 120px;
+  display: flex;
+  justify-content: space-between;
 }
 
 .section-actions img {
   cursor: pointer;
-  margin-left: 10px;
+  margin: 0;
 }
 
 .bottom-section {
@@ -272,57 +290,92 @@ body {
 }
 
 .line {
-  width: 4px;
-  margin-left: 7px;
-  margin-right: 20px;
-}
-
-.questions {
-  flex: 1;
-}
-
-.question {
-  margin-bottom: 15px;
-}
-
-.question label {
-  display: block;
-  margin-bottom: 5px;
-}
-
-.question select {
-  width: 100%;
-  padding: 5px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+  width: 20px;
+  margin-right: 14px;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .checklist-footer {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
   padding: 20px;
-  border-top: 1px solid #ddd;
-  background-color: white;
+  gap: 6px;
+  border-top: 1px solid rgba(55, 47, 157, 0.1);
+  background-color: #FAFAFB;
+}
+
+.checklist-footer img {
+  margin-right: 8px;
 }
 
 .add-section-btn,
 .add-question-btn,
 .save-btn {
-  background-color: var(--save-button);
+  height: 44px;
+  display: flex;
+  align-items: center;
   border: none;
-  color: white;
-  padding: 10px 20px;
+  border-radius: 8px;
+  background-color: #FAFAFB;
+  color: #1D143D;
+  padding: 7px 20px;
   cursor: pointer;
 }
 
-.add-question-btn {
-  background-color: var(--mint);
+.save-btn {
+  background-color: var(--save-button);
 }
 
 .sidebar-icons {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.question-container {
+  width: 948.11px;
+  height: 105px;
+  padding: 2px;
+  border-radius: 5px;
+  box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
+}
+
+.question-actions {
+  height: 100px;
+  width: 202.03px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: #372F9D;
+}
+
+.question-section {
+  height: 44px;
+  margin-top: 2px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.question-number {
+  display: flex;
+  justify-content: center;
+  font-size: 20px;
+  height: 100%;
+  width: 34.2px;
+}
+
+.question-content {
+  height: 100%;
+  width: 898.49px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #D0D5DD;
 }
 
 </style>
