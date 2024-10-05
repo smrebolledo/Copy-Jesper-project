@@ -5,7 +5,7 @@
         <div class="sidebar-icon" @click="toggleSidebarInSidebar">
           <img src="@/assets/icons/SideLines.svg" alt="Sidebar Toggle Icon" />
         </div>
-        <div class="main-header">
+        <div class="flow-header">
             <div class="flow-icon">
                 <img src="@/assets/icons/Flow.svg"/>
             </div>
@@ -16,21 +16,20 @@
         </div>
 
         <div class="top">
-            <div class="tags">
-                <div class="tag"><p>Checklist</p></div>
-                <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
-            </div>
-            <div class="titles">
-                <h1>Checklist con IA</h1>
-                <p>Descripción</p>
-            </div>
+          <img class="header-line" src="@/assets/icons/HeaderLine.svg"/>
+          <div class="tags">
+              <div class="tag"><p>Checklist</p></div>
+              <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
+          </div>
+          <h1>Checklist con IA</h1>
+          <p>Descripción</p>
         </div>
   
         <main class="checklist-main">
           <section class="section" v-for="(section, index) in sections" :key="index">
             <div class="top-section">
                 <div class="section-name"> 
-                  <img src="@/assets/icons/DotsNine.svg"/>
+                  <img src="@/assets/icons/DotsNine-Dark.svg"/>
                   <p>{{ section.title }}</p>
                 </div>
                 <div class="section-actions">
@@ -46,7 +45,7 @@
                 <div class="questions">
                   <div class="question-container" v-for="(question, idx) in section.questions" :key="idx">
                     <div class="top-section">
-                      <img class="dots-nine-icon" src="@/assets/icons/DotsNine.svg"/>
+                      <img class="dots-nine-icon" src="@/assets/icons/DotsNine-Dark.svg"/>
                       <div class="question-actions">
                         <label class="dropdown" >Si/No <img src="@/assets/icons/DownCaret.svg"/></label>
                         <img src="@/assets/icons/Gear.svg"/>
@@ -149,7 +148,7 @@ body {
   width: 100%;
 }
 
-.main-header {
+.flow-header {
   display: flex;
   align-items: center;
   max-width: 1016px;
@@ -160,7 +159,7 @@ body {
   box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
 }
 
-.main-header .flow-icon {
+.flow-header .flow-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -171,23 +170,23 @@ body {
     background-color: #372F9D;
 }
 
-.main-header .flow-icon img{
+.flow-header .flow-icon img{
     height: 20px;
 }
 
-.main-header .new-flow {
+.flow-header .new-flow {
   display: flex;
   flex-direction: column;
   margin-left: 10px; /* Add space between icon and text */
 }
 
-.main-header .new-flow h1 {
+.flow-header .new-flow h1 {
   font-size: 18px;
   font-weight: 600;
   margin: 0;
 }
 
-.main-header .new-flow p {
+.flow-header .new-flow p {
   font-size: 14px;
   font-weight: 400;
   margin: 0;
@@ -196,9 +195,22 @@ body {
 .top {
     max-width: 1016px;
     margin: 0 auto;
-    padding: 20px;
     display: flex;
     flex-direction: column;
+}
+
+.top .header-line {
+  margin: 25px 0px;
+}
+
+.top h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 16px 0px;
+}
+
+.top p {
+  font-size: 14px;
 }
 
 .tags {
@@ -244,7 +256,7 @@ body {
   background-color: #FAFAFB;
   max-width: 1016px;
   padding: 8px;
-  margin: 0 auto;
+  margin: 29px auto 0;
   border-radius: 5px;
 }
 
@@ -375,6 +387,8 @@ body {
   width: 898.49px;
   padding: 10px;
   border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
   border: 1px solid #D0D5DD;
 }
 
