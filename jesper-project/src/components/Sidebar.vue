@@ -50,22 +50,22 @@
         <div class="second-sidebar-header"><a href="#">
           <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" @click="closeSecondSidebar">Flujos de trabajo</a>
         </div>
+        <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
         <div class="second-sidebar-content">
           <h1>Listado de etapas</h1>
-          <ul>
-            <li><a href="#">
-              <div class="steps" @click="setActiveList('caracterizacion')" :class="{ 'active-step': activeList === 'caracterizacion' }">
+          <div class="phases-list">
+            <a href="#">
+              <div class="phase" @click="setActiveList('caracterizacion')" :class="{ 'active-step': activeList === 'caracterizacion' }">
                 <img src="@/assets/icons/DotsNine.svg" class="open-icon">Caracterización objeto
               </div></a>
-            </li>
-            <li><router-link to="/checklist">
-              <div class="steps" @click="setActiveList('checklist')" :class="{ 'active-step': activeList === 'checklist' }">
+            <router-link to="/checklist">
+              <div class="phase" @click="setActiveList('checklist')" :class="{ 'active-step': activeList === 'checklist' }">
                 <img src="@/assets/icons/DotsNine.svg" class="open-icon">Checklist objeto
               </div></router-link>
-            </li>
-          </ul>
-          <button class="add-step-btn"><img src="@/assets/icons/Plus.svg"/>Añadir etapa</button>
+          </div>
+          <button class="add-step-btn"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
         </div>
+        <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
       </div>
     </div>
   </template>
@@ -149,9 +149,9 @@
 }
 
 .open-icon {
-    margin-right: 7px;
-    width: 20px;
-    height: 20px;
+  margin-right: 7px;
+  width: 20px;
+  height: 20px;
 }
 
 .link {
@@ -193,13 +193,36 @@
 }
 
 .sidebar-content ul li a {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
 }
 
 .sidebar-content ul li a.active {
     font-weight: bold;
+}
+
+.phases-list {
+  font-size: 14px;
+  padding: 11px 9px 0px;
+}
+
+.phases-list a {
+  color: #1D143D;
+  text-decoration: none;
+}
+
+.phases-list a.active {
+    font-weight: bold;
+}
+
+.phase {
+  height: 34px;
+  width: 238px;
+  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
 }
 
 .second-sidebar {
@@ -210,6 +233,7 @@
 }
 
 .second-sidebar-header {
+  height: 44px;
   display: flex;
   align-items: center;
   padding: 15px;
@@ -227,41 +251,19 @@
   margin-right: 4px;
 }
 
-.second-sidebar-content {
-    padding: 20px;
-}
-
 .second-sidebar-content h1 {
-    color: #372F9D;
-    font-size: 16px;
-    font-weight: 600;
+  margin: 26px 21px 0px;
+  color: #372F9D;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.second-sidebar-content ul {
-  list-style: none;
-  padding: 0;
+.second-sidebar-content img{
+  width: 15px;
 }
 
-.second-sidebar-content li {
-  list-style: none;
-  padding: 0;
-}
-
-.second-sidebar-content ul li a{
-    color: #1D143D;
-    font-size: 14px;
-    text-decoration: none;
-}
-
-.second-sidebar-content ul li img{
-    width: 15px;
-}
-
-.steps {
-    height: 34px;
-    display: flex;
-    align-items: center;
-    border-radius: 8px;
+.sidebar-line {
+  margin: 0;
 }
 
 .icons-container {
@@ -288,29 +290,25 @@
 }
 
 .icon-container img{
-    width: 23px;
-    height: 23px;
+  width: 23px;
+  height: 23px;
 }
 
 .add-step-btn {
-  margin-top: 69px;
+  margin: 69px 18px 24px;
   height: 32px;
   width: 220px;
   padding: 6px;
+  background-color: white;
+  color: #372F9D;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 6px;
-  background-color: white;
-  color: #372F9D;
   font-size: 14px;
   font-weight: 500;
   border: 1px solid #372F9D;
   border-radius: 8px;
-}
-
-.add-step-btn img {
-  fill: #372F9D;
 }
 
   </style>
