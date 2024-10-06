@@ -26,41 +26,13 @@
         </div>
   
         <main class="checklist-main">
-          <section class="section" v-for="(section, index) in sections" :key="index">
-            <div class="top-section">
-                <div class="section-name"> 
-                  <img src="@/assets/icons/DotsNine-Dark.svg"/>
-                  <p>{{ section.title }}</p>
-                </div>
-                <div class="section-actions">
-                <img src="@/assets/icons/PlusDown.svg"/>
-                <img src="@/assets/icons/Copy.svg"/>
-                <img src="@/assets/icons/Trash.svg"/>
-                </div>
-            </div>
-            <div class="bottom-section">
-                <aside class="line">
-                  <img src="@/assets/icons/VerticalLine.svg"/>
-                </aside>
-                <div class="questions">
-                  <div class="question-container" v-for="(question, idx) in section.questions" :key="idx">
-                    <div class="top-section">
-                      <img class="dots-nine-icon" src="@/assets/icons/DotsNine-Dark.svg"/>
-                      <div class="question-actions">
-                        <label class="dropdown" >Si/No <img src="@/assets/icons/DownCaret.svg"/></label>
-                        <img src="@/assets/icons/Gear.svg"/>
-                        <img src="@/assets/icons/Copy.svg"/>
-                        <img src="@/assets/icons/Trash.svg"/>
-                      </div>
-                    </div>
-                    <div class="question-section">
-                      <div class="question-number">{{ idx + 1 }}</div>
-                      <div class="question-content"><label>{{ question.label }}</label></div>
-                    </div>
-                  </div>
-                </div>
-            </div>
-          </section>
+          <Section 
+            v-for="(section, index) in sections" 
+            :key="index" 
+            :section="section"
+            :index="index"
+            @add-question="addQuestion(index)"
+          />
         </main>
   
         <div class="checklist-footer">
@@ -74,10 +46,12 @@
   
   <script>
   import Sidebar from '@/components/Sidebar.vue';
+  import Section from '@/components/ChecklistSection.vue';
 
   export default {
     components: {
-      Sidebar
+      Sidebar,
+      Section
     },
     data() {
       return {
@@ -260,54 +234,6 @@ body {
   border-radius: 5px;
 }
 
-.section {
-  height: 280px;
-  background-color: white;
-  padding: 0px 10px 0 10px;
-  margin-bottom: 20px;
-  box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
-}
-
-.top-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-  height: 40px;
-}
-
-.section-name {
-  display: flex;
-  align-items: center;
-}
-
-.section-name img {
-  margin-right: 26px;
-}
-
-.section-actions {
-  height: 100%;
-  width: 120px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.section-actions img {
-  cursor: pointer;
-  margin: 0;
-}
-
-.bottom-section {
-  display: flex;
-}
-
-.line {
-  width: 20px;
-  margin-right: 14px;
-  display: flex;
-  justify-content: flex-end;
-}
-
 .checklist-footer {
   width: 100%;
   display: flex;
@@ -345,51 +271,6 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-
-.question-container {
-  width: 948.11px;
-  height: 105px;
-  padding: 2px;
-  border-radius: 5px;
-  box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
-}
-
-.question-actions {
-  height: 100px;
-  width: 202.03px;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 600;
-  color: #372F9D;
-}
-
-.question-section {
-  height: 44px;
-  margin-top: 2px;
-  display: flex;
-  align-items: flex-start;
-}
-
-.question-number {
-  display: flex;
-  justify-content: center;
-  font-size: 20px;
-  height: 100%;
-  width: 34.2px;
-}
-
-.question-content {
-  height: 100%;
-  width: 898.49px;
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 400;
-  border: 1px solid #D0D5DD;
 }
 
 </style>
