@@ -1,12 +1,12 @@
 <template>
-    <div class="question-container">
+    <div :class="['question-container', { 'expanded': clickedConfig }]">
       <div class="top-section">
-        <img class="dots-nine-icon" src="@/assets/icons/DotsNine-Dark.svg"/>
+        <img class="dots-nine-icon" src="@/assets/icons/DotsNine-Dark.svg" />
         <div class="question-actions">
-          <label class="dropdown">Si/No <img src="@/assets/icons/DownCaret.svg"/></label>
-          <img src="@/assets/icons/Gear.svg"/>
-          <img src="@/assets/icons/Copy.svg"/>
-          <img src="@/assets/icons/Trash.svg"/>
+          <label class="dropdown">Si/No <img src="@/assets/icons/DownCaret.svg" /></label>
+          <img :src="isChecked ? coloredGearIcon : gearIcon" @click="openOptionalQuestion" />
+          <img src="@/assets/icons/Copy.svg" />
+          <img src="@/assets/icons/Trash.svg" />
         </div>
       </div>
       <div class="question-section">
@@ -15,17 +15,50 @@
           <label>{{ question.label }}</label>
         </div>
       </div>
+      <div class="optional-question" v-if="clickedConfig">
+        <label class="custom-checkbox">
+            <input type="checkbox" :checked="isChecked" @change="toggleCheckbox" />
+          <span class="checkmark"></span>
+          Pregunta opcional
+        </label>
+      </div>
     </div>
   </template>
   
   <script>
+  import gearIcon from '@/assets/icons/Gear.svg';
+  import coloredGearIcon from '@/assets/icons/ColoredGear.svg';
+  
   export default {
     props: {
-        question: Object,
-        index: Number,
-        sectionIndex: Number
+      question: Object,
+      index: Number,
+      sectionIndex: Number,
     },
-  }
+    data() {
+      return {
+        clickedConfig: false,
+        isChecked: false,
+      };
+    },
+    computed: {
+      gearIcon() {
+        return gearIcon;
+      },
+      coloredGearIcon() {
+        return coloredGearIcon;
+      },
+    },
+    methods: {
+      openOptionalQuestion() {
+        this.clickedConfig = !this.clickedConfig;
+        this.$emit('toggle-config', this.clickedConfig, this.sectionIndex);
+      },
+      toggleCheckbox(event) {
+        this.isChecked = event.target.checked;
+      },
+    },
+  };
   </script>
   
   <style scoped>
@@ -35,6 +68,11 @@
     padding: 2px;
     border-radius: 5px;
     box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
+    transition: height 0.3s;
+  }
+  
+  .question-container.expanded {
+    height: 147px;
   }
   
   .question-actions {
@@ -72,6 +110,52 @@
     font-size: 14px;
     font-weight: 400;
     border: 1px solid #D0D5DD;
+  }
+  
+  .optional-question {
+    height: 42px;
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 20px 0;
+    font-size: 13px;
+  }
+  
+  .custom-checkbox {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  .custom-checkbox input {
+    display: none;
+  }
+  
+  .checkmark {
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid #372F9D; /* Border color */
+    border-radius: 1px; /* Optional: to make it square */
+    margin-right: 8px;
+    position: relative;
+    background-color: #FFF; /* Background color of unchecked state */
+    transition: background-color 0.1s, border-color 0.3s;
+  }
+  
+  .custom-checkbox input:checked + .checkmark {
+    background-color: #372F9D; /* Background color when checked */
+    border-color: #372F9D; /* Border color when checked */
+  }
+  
+  .custom-checkbox input:checked + .checkmark::after {
+    content: '';
+    position: absolute;
+    top: 0.5px; /* Adjusted for centering */
+    left: 4px; /* Adjusted for centering */
+    width: 4px; /* Thinner checkmark */
+    height: 8px; /* Adjusted height */
+    border: solid white;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
   }
   </style>
   
