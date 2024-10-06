@@ -6,12 +6,12 @@
           <p>{{ section.title }}</p>
         </div>
         <div class="section-actions">
-          <img src="@/assets/icons/PlusDown.svg" @click="addQuestion" />
-          <img src="@/assets/icons/Copy.svg" />
-          <img src="@/assets/icons/Trash.svg" />
+          <div class="action" @click="addQuestion"><img src="@/assets/icons/PlusDown.svg"></div>
+          <div class="action"><img src="@/assets/icons/Copy.svg" /></div>
+          <div class="action" @click="deleteSection"><img src="@/assets/icons/Trash.svg" /></div>
         </div>
       </div>
-      <div :class="['bottom-section', { 'expanded': clickedConfig }]">
+      <div :class="['bottom-section', { 'expanded': isExpanded }]">
         <aside class="line">
           <img src="@/assets/icons/VerticalLine.svg" />
         </aside>
@@ -48,20 +48,46 @@
     data() {
       return {
         clickedConfig: false,
+        addedQuestion: false,
       };
     },
+    computed: {
+      isExpanded() {
+      return this.clickedConfig || this.addedQuestion;
+      }
+    },
     methods: {
-      addQuestion() {
-        this.$emit('add-question', this.index);
+      getBottomSectionHeight() {
+        const currentHeight = getComputedStyle(document.documentElement).getPropertyValue('--bottom-section-height').trim();
+        return parseInt(currentHeight, 10);
+        },
+      updateBottomSectionHeight(newHeight) {
+        document.documentElement.style.setProperty('--bottom-section-height', `${newHeight}px`);
       },
       handleToggleConfig(clickedConfig, sectionIndex) {
         this.clickedConfig = clickedConfig;
       },
+      addQuestion() {
+        const newQuestion = {
+            label: 'New Question',
+        };
+        this.section.questions.push(newQuestion);
+        this.addedQuestion = true;
+        const number = this.getBottomSectionHeight() + 105;
+        this.updateBottomSectionHeight(number);
+      },
+      deleteSection() {
+        this.$emit('delete-section', this.section.title);
+      }
     }
   };
   </script>
 
 <style>
+:root {
+  --bottom-section-height: 240px;
+}
+
 .section {
   background-color: white;
   padding: 0px 10px 0 10px;
@@ -93,9 +119,16 @@
   justify-content: space-between;
 }
 
-.section-actions img {
+.section-actions .action {
+  height: 20px;
+  width: 20px;
   cursor: pointer;
   margin: 0;
+}
+
+.section-actions .action img {
+  width: 100%; 
+  height: 100%;
 }
 
 .bottom-section {
@@ -104,7 +137,7 @@
 }
 
 .bottom-section.expanded{
-  height: 282px;
+  height: var(--bottom-section-height);
 }
 
 .line {
@@ -113,6 +146,10 @@
   margin-bottom: 10px;
   display: flex;
   justify-content: flex-end;
+}
+
+.questions {
+  gap: 8px;
 }
 
 </style>

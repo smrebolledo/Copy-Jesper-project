@@ -31,7 +31,7 @@
             :key="index" 
             :section="section"
             :index="index"
-            @add-question="addQuestion(index)"
+            @delete-section="handleDeleteSection"
           />
         </main>
   
@@ -82,16 +82,13 @@
       setFlowViewAsDefault() {
         this.$refs.sidebarComponent.setFlowView();
       },
+      handleDeleteSection(sectionTitle) {
+        this.sections = this.sections.filter(section => section.title !== sectionTitle);
+      },
       addSection() {
         this.sections.push({
           title: `Nombre de la sección ${this.sections.length + 1}`,
           questions: [{ label: "Pregunta nueva", answer: "" }],
-        });
-      },
-      addQuestion(sectionIndex) {
-        this.sections[sectionIndex].questions.push({
-          label: `Pregunta ${this.sections[sectionIndex].questions.length + 1}`,
-          answer: "",
         });
       },
     },
