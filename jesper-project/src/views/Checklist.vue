@@ -26,7 +26,7 @@
         </div>
   
         <main class="checklist-main">
-          <Section 
+          <Section ref="sectionComponent"
             v-for="(section, index) in sections" 
             :key="index" 
             :section="section"
@@ -84,12 +84,23 @@
       },
       handleDeleteSection(sectionTitle) {
         this.sections = this.sections.filter(section => section.title !== sectionTitle);
+        this.sections.forEach((section, index) => {
+          section.title = `Nombre de la sección ${index + 1}`;
+        });
+        recalculateHeights();
       },
       addSection() {
         this.sections.push({
           title: `Nombre de la sección ${this.sections.length + 1}`,
           questions: [{ label: "Pregunta nueva", answer: "" }],
         });
+      },
+      recalculateHeights() {
+        this.$nextTick(() => {
+          this.sections.forEach((_, index) => {
+            this.$refs.sectionComponent[index].bottomSectionHeight = this.$refs.sectionComponent[index].calculateHeight();
+          });
+        })
       },
     },
   };
@@ -264,10 +275,13 @@ body {
   background-color: var(--save-button);
 }
 
-.sidebar-icons {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.sidebar-icon {
+  margin-top: 19px;
+  margin-left: 32px;
+  width: 100%;
+  height: 64px;
+  background-color: var(--background);
+  cursor: pointer;
 }
 
 </style>

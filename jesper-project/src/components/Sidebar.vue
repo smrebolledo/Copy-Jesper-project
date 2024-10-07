@@ -54,16 +54,14 @@
         <div class="second-sidebar-content">
           <h1>Listado de etapas</h1>
           <div class="phases-list">
-            <a href="#">
-              <div class="phase" @click="setActiveList('caracterizacion')" :class="{ 'active-step': activeList === 'caracterizacion' }">
-                <img src="@/assets/icons/DotsNine.svg" class="open-icon">Caracterización objeto
-              </div></a>
-            <router-link to="/checklist">
-              <div class="phase" @click="setActiveList('checklist')" :class="{ 'active-step': activeList === 'checklist' }">
-                <img src="@/assets/icons/DotsNine.svg" class="open-icon">Checklist objeto
-              </div></router-link>
+            <div v-for="(phase, index) in phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(phase.router) }]">
+              <router-link :to="phase.router">
+                <img class="icon" :src="isActiveRoute(phase.router) ? dotsNineWhiteIcon : dotsNineIcon">
+                <span>{{ phase.name }}</span>
+              </router-link>
+            </div>
           </div>
-          <button class="add-step-btn"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
+          <button class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
         </div>
         <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
       </div>
@@ -72,13 +70,28 @@
   
   <script>
   import { useRoute } from 'vue-router';
+  import dotsNineIcon from '@/assets/icons/DotsNine.svg';
+  import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
   
   export default {
     data() {
       return {
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
+        isChecked: false,
+        phases: [
+          { name: "Caracterización objeto", router: "/" },
+          { name: "Checklist objeto", router: "/checklist" },
+        ],
       };
+    },
+    computed: {
+      dotsNineIcon() {
+        return dotsNineIcon;
+      },
+      dotsNineWhiteIcon() {
+        return dotsNineWhiteIcon;
+      },
     },
     methods: {
       isActiveRoute(path) {
@@ -98,11 +111,16 @@
         this.isSecondSidebarOpen = false;
       },
       clickIcon(iconName) {
-      this.clickedIcon = iconName;
-    },
+        this.clickedIcon = iconName;
+      },
       setActive(list) {
-      this.activeList = list;
-    },
+        this.activePhase = list;
+      },
+      addPhase() {
+        const newPhaseName = `Nueva fase ${this.phases.length + 1}`;
+        const newPhaseRouter = `/fase${this.phases.length + 1}`;
+        this.phases.push({ name: newPhaseName, router: newPhaseRouter });
+      },
       setFlowView() {
         this.setActiveList('checklist');
         this.openSecondSidebar();
@@ -169,13 +187,10 @@
   background-color: var(--purple); 
 }
 
-.sidebar-icon {
-  margin-top: 19px;
-  margin-left: 32px;
-  width: 100%;
-  height: 64px;
-  background-color: var(--background);
-  cursor: pointer;
+.sidebar-icons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .sidebar-content {
@@ -200,29 +215,6 @@
 
 .sidebar-content ul li a.active {
     font-weight: bold;
-}
-
-.phases-list {
-  font-size: 14px;
-  padding: 11px 9px 0px;
-}
-
-.phases-list a {
-  color: #1D143D;
-  text-decoration: none;
-}
-
-.phases-list a.active {
-    font-weight: bold;
-}
-
-.phase {
-  height: 34px;
-  width: 238px;
-  padding: 7px 13px;
-  display: flex;
-  align-items: center;
-  border-radius: 8px;
 }
 
 .second-sidebar {
@@ -264,6 +256,35 @@
 
 .sidebar-line {
   margin: 0;
+}
+
+.phases-list {
+  font-size: 14px;
+  padding: 11px 9px 0px;
+}
+
+.phases-list a {
+  color: #1D143D;
+  text-decoration: none;
+}
+
+.phase {
+  height: 34px;
+  width: 238px;
+  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.phase.active-phase {
+  color: white;
+  background-color: var(--purple);
+}
+
+.phase.active-phase span{
+  color: white;
 }
 
 .icons-container {

@@ -2,7 +2,7 @@
     <section class="section">
       <div class="top-section">
         <div class="section-name"> 
-          <img src="@/assets/icons/DotsNine-Dark.svg" />
+          <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
           <p>{{ section.title }}</p>
         </div>
         <div class="section-actions">
@@ -11,7 +11,7 @@
           <div class="action" @click="deleteSection"><img src="@/assets/icons/Trash.svg" /></div>
         </div>
       </div>
-      <div :class="['bottom-section', { 'expanded': isExpanded }]">
+      <div class="bottom-section" :style="{ height: `${bottomSectionHeight}px` }">
         <aside class="line">
           <img src="@/assets/icons/VerticalLine.svg" />
         </aside>
@@ -22,6 +22,7 @@
             :question="question"
             :index="idx"
             @toggle-config="handleToggleConfig"
+            @delete-question="handleDeleteQuestion"
           />
         </div>
       </div>
@@ -47,35 +48,46 @@
     },
     data() {
       return {
-        clickedConfig: false,
-        addedQuestion: false,
+        bottomSectionHeight: 30,
       };
     },
-    computed: {
-      isExpanded() {
-      return this.clickedConfig || this.addedQuestion;
-      }
+    mounted() {
+        this.bottomSectionHeight = this.calculateHeight();
     },
     methods: {
+      calculateHeight() {
+        const baseHeight = 30;
+        const questionHeight = 105;
+        const numberOfQuestions = this.section.questions.length;
+        return baseHeight + (numberOfQuestions * questionHeight);
+      },
       getBottomSectionHeight() {
         const currentHeight = getComputedStyle(document.documentElement).getPropertyValue('--bottom-section-height').trim();
         return parseInt(currentHeight, 10);
         },
+
       updateBottomSectionHeight(newHeight) {
         document.documentElement.style.setProperty('--bottom-section-height', `${newHeight}px`);
       },
-      handleToggleConfig(clickedConfig, sectionIndex) {
-        this.clickedConfig = clickedConfig;
+
+      handleToggleConfig(clickedConfig) {
+        const adjustment = clickedConfig ? 42 : -42;
+        this.bottomSectionHeight += adjustment;
       },
+
+      handleDeleteQuestion(questionIndex) {
+        this.section.questions.splice(questionIndex, 1);
+        this.bottomSectionHeight = this.calculateHeight();
+      },
+
       addQuestion() {
         const newQuestion = {
             label: 'New Question',
         };
         this.section.questions.push(newQuestion);
-        this.addedQuestion = true;
-        const number = this.getBottomSectionHeight() + 105;
-        this.updateBottomSectionHeight(number);
+        this.bottomSectionHeight = this.calculateHeight();
       },
+
       deleteSection() {
         this.$emit('delete-section', this.section.title);
       }
@@ -90,8 +102,8 @@
 
 .section {
   background-color: white;
-  padding: 0px 10px 0 10px;
-  margin-bottom: 20px;
+  padding: 0px 2.7px 0 2.7px;
+  margin-bottom: 10px;
   box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
 }
 
@@ -99,56 +111,56 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px;
   height: 40px;
 }
 
 .section-name {
+  padding: 10px;
   display: flex;
   align-items: center;
 }
 
-.section-name img {
-  margin-right: 26px;
+.section-name .dots-nine-icon {
+    padding: 2.5px;
+    margin-right: 26px;
 }
 
 .section-actions {
   height: 100%;
   width: 120px;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
 }
 
 .section-actions .action {
-  height: 20px;
-  width: 20px;
+  height: 100%;
+  width: 40px;
+  padding: 10px;
   cursor: pointer;
   margin: 0;
 }
 
-.section-actions .action img {
-  width: 100%; 
-  height: 100%;
-}
-
 .bottom-section {
-  height: 240px;
   display: flex;
 }
 
-.bottom-section.expanded{
-  height: var(--bottom-section-height);
-}
-
 .line {
-  width: 20px;
-  margin-right: 14px;
+  width: 24px;
+  margin-right: 12px;
   margin-bottom: 10px;
   display: flex;
   justify-content: flex-end;
 }
 
+.line img {
+  width: 5px;
+  height: 100%;
+  object-fit: cover;
+}
+
 .questions {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
