@@ -28,7 +28,7 @@
         <main class="checklist-main">
           <Section ref="sectionComponent"
             v-for="(section, index) in sections" 
-            :key="index" 
+            :key="section.title" 
             :section="section"
             :index="index"
             @delete-section="handleDeleteSection"
@@ -84,23 +84,25 @@
       },
       handleDeleteSection(sectionTitle) {
         this.sections = this.sections.filter(section => section.title !== sectionTitle);
+        recalculateHeights()
         this.sections.forEach((section, index) => {
           section.title = `Nombre de la sección ${index + 1}`;
         });
-        recalculateHeights();
+      },
+      recalculateHeights() {
+        this.$nextTick(() => {
+          this.sections.forEach((_, index) => {
+            const sectionComponent = this.$refs.sectionComponent[index];
+            sectionComponent.bottomSectionHeight = 0;
+            sectionComponent.bottomSectionHeight = sectionComponent.calculateHeight();
+          });
+        });
       },
       addSection() {
         this.sections.push({
           title: `Nombre de la sección ${this.sections.length + 1}`,
           questions: [{ label: "Pregunta nueva", answer: "" }],
         });
-      },
-      recalculateHeights() {
-        this.$nextTick(() => {
-          this.sections.forEach((_, index) => {
-            this.$refs.sectionComponent[index].bottomSectionHeight = this.$refs.sectionComponent[index].calculateHeight();
-          });
-        })
       },
     },
   };
