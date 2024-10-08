@@ -50,34 +50,48 @@
         <div class="second-sidebar-header"><a href="#">
           <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" @click="closeSecondSidebar">Flujos de trabajo</a>
         </div>
+        <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
         <div class="second-sidebar-content">
           <h1>Listado de etapas</h1>
-          <ul>
-            <li><a href="#">
-              <div class="steps" @click="setActiveList('caracterizacion')" :class="{ 'active-step': activeList === 'caracterizacion' }">
-                <img src="@/assets/icons/DotsNine.svg" class="open-icon">Caracterización objeto
-              </div></a>
-            </li>
-            <li><router-link to="/checklist">
-              <div class="steps" @click="setActiveList('checklist')" :class="{ 'active-step': activeList === 'checklist' }">
-                <img src="@/assets/icons/DotsNine.svg" class="open-icon">Checklist objeto
-              </div></router-link>
-            </li>
-          </ul>
+          <div class="phases-list">
+            <div v-for="(phase, index) in phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(phase.router) }]">
+              <router-link :to="phase.router">
+                <img class="icon" :src="isActiveRoute(phase.router) ? dotsNineWhiteIcon : dotsNineIcon">
+                <span>{{ phase.name }}</span>
+              </router-link>
+            </div>
+          </div>
+          <button class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
         </div>
+        <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
       </div>
     </div>
   </template>
   
   <script>
   import { useRoute } from 'vue-router';
+  import dotsNineIcon from '@/assets/icons/DotsNine.svg';
+  import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
   
   export default {
     data() {
       return {
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
+        isChecked: false,
+        phases: [
+          { name: "Caracterización objeto", router: "/caracterization" },
+          { name: "Checklist objeto", router: "/checklist" },
+        ],
       };
+    },
+    computed: {
+      dotsNineIcon() {
+        return dotsNineIcon;
+      },
+      dotsNineWhiteIcon() {
+        return dotsNineWhiteIcon;
+      },
     },
     methods: {
       isActiveRoute(path) {
@@ -97,11 +111,16 @@
         this.isSecondSidebarOpen = false;
       },
       clickIcon(iconName) {
-      this.clickedIcon = iconName;
-    },
+        this.clickedIcon = iconName;
+      },
       setActive(list) {
-      this.activeList = list;
-    },
+        this.activePhase = list;
+      },
+      addPhase() {
+        const newPhaseName = `Nueva fase ${this.phases.length + 1}`;
+        const newPhaseRouter = `/fase${this.phases.length + 1}`;
+        this.phases.push({ name: newPhaseName, router: newPhaseRouter });
+      },
       setFlowView() {
         this.setActiveList('checklist');
         this.openSecondSidebar();
@@ -121,17 +140,16 @@
 
 .sidebar-wrapper {
   display: flex;
-  height: 100vh;
 }
 
 .checklist-sidebar {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   background-color: var(--purple);
   color: white;
   transition: width 0.3s;
-  height: 100vh;
+  overflow-y: auto;
 }
 
 .logo-container {
@@ -149,9 +167,9 @@
 }
 
 .open-icon {
-    margin-right: 7px;
-    width: 20px;
-    height: 20px;
+  margin-right: 7px;
+  width: 20px;
+  height: 20px;
 }
 
 .link {
@@ -169,13 +187,10 @@
   background-color: var(--purple); 
 }
 
-.sidebar-icon {
-  margin-top: 19px;
-  margin-left: 32px;
-  width: 100%;
-  height: 64px;
-  background-color: var(--background);
-  cursor: pointer;
+.sidebar-icons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .sidebar-content {
@@ -183,6 +198,7 @@
 }
 
 .sidebar-content ul {
+  margin-top: 30px;
   list-style: none;
   padding: 0;
 }
@@ -192,9 +208,9 @@
 }
 
 .sidebar-content ul li a {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
 }
 
 .sidebar-content ul li a.active {
@@ -204,12 +220,12 @@
 .second-sidebar {
   width: 256px;
   background-color: white;
-  height: 100vh;
   position: relative;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
 }
 
 .second-sidebar-header {
+  height: 44px;
   display: flex;
   align-items: center;
   padding: 15px;
@@ -227,41 +243,48 @@
   margin-right: 4px;
 }
 
-.second-sidebar-content {
-    padding: 20px;
-}
-
 .second-sidebar-content h1 {
-    color: #372F9D;
-    font-size: 16px;
-    font-weight: 600;
+  margin: 26px 21px 0px;
+  color: #372F9D;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.second-sidebar-content ul {
-  list-style: none;
-  padding: 0;
+.second-sidebar-content img{
+  width: 15px;
 }
 
-.second-sidebar-content li {
-  list-style: none;
-  padding: 0;
+.sidebar-line {
+  margin: 0;
 }
 
-.second-sidebar-content ul li a{
-    color: #1D143D;
-    font-size: 14px;
-    text-decoration: none;
+.phases-list {
+  font-size: 14px;
+  padding: 11px 9px 0px;
 }
 
-.second-sidebar-content ul li img{
-    width: 15px;
+.phases-list a {
+  color: #1D143D;
+  text-decoration: none;
 }
 
-.steps {
-    height: 34px;
-    display: flex;
-    align-items: center;
-    border-radius: 8px;
+.phase {
+  height: 34px;
+  width: 238px;
+  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.phase.active-phase {
+  color: white;
+  background-color: var(--purple);
+}
+
+.phase.active-phase span{
+  color: white;
 }
 
 .icons-container {
@@ -288,8 +311,25 @@
 }
 
 .icon-container img{
-    width: 23px;
-    height: 23px;
+  width: 23px;
+  height: 23px;
+}
+
+.add-step-btn {
+  margin: 69px 18px 24px;
+  height: 32px;
+  width: 220px;
+  padding: 6px;
+  background-color: white;
+  color: #372F9D;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #372F9D;
+  border-radius: 8px;
 }
 
   </style>

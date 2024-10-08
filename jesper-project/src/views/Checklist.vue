@@ -5,7 +5,7 @@
         <div class="sidebar-icon" @click="toggleSidebarInSidebar">
           <img src="@/assets/icons/SideLines.svg" alt="Sidebar Toggle Icon" />
         </div>
-        <div class="main-header">
+        <div class="flow-header">
             <div class="flow-icon">
                 <img src="@/assets/icons/Flow.svg"/>
             </div>
@@ -16,50 +16,29 @@
         </div>
 
         <div class="top">
-            <div class="tags">
-                <div class="tag"><p>Checklist</p></div>
-                <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
-            </div>
-            <div class="titles">
-                <h1>Checklist con IA</h1>
-                <p>Descripción</p>
-            </div>
+          <img class="header-line" src="@/assets/icons/HeaderLine.svg"/>
+          <div class="tags">
+              <div class="tag"><p>Checklist</p></div>
+              <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
+          </div>
+          <h1>Checklist con IA</h1>
+          <p>Descripción</p>
         </div>
   
         <main class="checklist-main">
-          <section class="section" v-for="(section, index) in sections" :key="index">
-            <div class="top-section">
-                <div class="section-name"> 
-                <img src="@/assets/icons/DotsNine.svg"/>
-                <p>{{ section.title }}</p>
-                </div>
-                <div class="section-actions">
-                <img src="@/assets/icons/PlusDown.svg"/>
-                <img src="@/assets/icons/Copy.svg"/>
-                <img src="@/assets/icons/Trash.svg"/>
-                </div>
-            </div>
-            <div class="bottom-section">
-                <aside class="line">
-                <img src="@/assets/icons/VerticalLine.svg"/>
-                </aside>
-                <div class="questions">
-                <div class="question" v-for="(question, idx) in section.questions" :key="idx">
-                    <label>{{ question.label }}</label>
-                    <select v-model="question.answer">
-                    <option value="si">Sí</option>
-                    <option value="no">No</option>
-                    </select>
-                </div>
-                </div>
-            </div>
-          </section>
+          <Section ref="sectionComponent"
+            v-for="(section, index) in sections" 
+            :key="section.title" 
+            :section="section"
+            :index="index"
+            @delete-section="handleDeleteSection"
+          />
         </main>
   
         <div class="checklist-footer">
-          <button class="add-section-btn" @click="addSection">Añadir sección</button>
-          <button class="add-question-btn" @click="addQuestion">Añadir pregunta</button>
-          <button class="save-btn">Guardar</button>
+          <button class="add-section-btn" @click="addSection"><img src="@/assets/icons/Plus.svg"/>Añadir sección</button>
+          <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
+          <button class="save-btn"><img src="@/assets/icons/Save.svg"/>Guardar</button>
         </div>
       </div>
     </div>
@@ -67,10 +46,12 @@
   
   <script>
   import Sidebar from '@/components/Sidebar.vue';
+  import Section from '@/components/ChecklistSection.vue';
 
   export default {
     components: {
-      Sidebar
+      Sidebar,
+      Section
     },
     data() {
       return {
@@ -101,16 +82,25 @@
       setFlowViewAsDefault() {
         this.$refs.sidebarComponent.setFlowView();
       },
+      handleDeleteSection(sectionTitle) {
+        this.sections = this.sections.filter(section => section.title !== sectionTitle);
+        recalculateHeights()
+        this.sections.forEach((section, index) => {
+          section.title = `Nombre de la sección ${index + 1}`;
+        });
+      },
+      recalculateHeights() {
+        this.$nextTick(() => {
+          this.sections.forEach((_, index) => {
+            const sectionComponent = this.$refs.sectionComponent[index];
+            sectionComponent.bottomSectionHeight = sectionComponent.calculateHeight();
+          });
+        });
+      },
       addSection() {
         this.sections.push({
           title: `Nombre de la sección ${this.sections.length + 1}`,
           questions: [{ label: "Pregunta nueva", answer: "" }],
-        });
-      },
-      addQuestion(sectionIndex) {
-        this.sections[sectionIndex].questions.push({
-          label: `Pregunta ${this.sections[sectionIndex].questions.length + 1}`,
-          answer: "",
         });
       },
     },
@@ -127,20 +117,21 @@
 
 body {
   margin: 0;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM';
   background-color: var(--background);
 }
 
 .checklist-container {
   display: flex;
-  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .checklist-main-content {
   width: 100%;
 }
 
-.main-header {
+.flow-header {
   display: flex;
   align-items: center;
   max-width: 1016px;
@@ -151,7 +142,7 @@ body {
   box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
 }
 
-.main-header .flow-icon {
+.flow-header .flow-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -162,23 +153,23 @@ body {
     background-color: #372F9D;
 }
 
-.main-header .flow-icon img{
+.flow-header .flow-icon img{
     height: 20px;
 }
 
-.main-header .new-flow {
+.flow-header .new-flow {
   display: flex;
   flex-direction: column;
   margin-left: 10px; /* Add space between icon and text */
 }
 
-.main-header .new-flow h1 {
+.flow-header .new-flow h1 {
   font-size: 18px;
   font-weight: 600;
   margin: 0;
 }
 
-.main-header .new-flow p {
+.flow-header .new-flow p {
   font-size: 14px;
   font-weight: 400;
   margin: 0;
@@ -187,9 +178,22 @@ body {
 .top {
     max-width: 1016px;
     margin: 0 auto;
-    padding: 20px;
     display: flex;
     flex-direction: column;
+}
+
+.top .header-line {
+  margin: 25px 0px;
+}
+
+.top h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 16px 0px;
+}
+
+.top p {
+  font-size: 14px;
 }
 
 .tags {
@@ -235,94 +239,50 @@ body {
   background-color: #FAFAFB;
   max-width: 1016px;
   padding: 8px;
-  margin: 0 auto;
+  margin: 29px auto 0;
   border-radius: 5px;
-}
-
-.section {
-  background-color: white;
-  padding: 0px 10px 0 10px;
-  margin-bottom: 20px;
-  box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
-}
-
-.top-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.section-name {
-  display: flex;
-  align-items: center;
-}
-
-.section-name img {
-  margin-right: 10px;
-}
-
-.section-actions img {
-  cursor: pointer;
-  margin-left: 10px;
-}
-
-.bottom-section {
-  display: flex;
-}
-
-.line {
-  width: 4px;
-  margin-left: 7px;
-  margin-right: 20px;
-}
-
-.questions {
-  flex: 1;
-}
-
-.question {
-  margin-bottom: 15px;
-}
-
-.question label {
-  display: block;
-  margin-bottom: 5px;
-}
-
-.question select {
-  width: 100%;
-  padding: 5px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
 }
 
 .checklist-footer {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
   padding: 20px;
-  border-top: 1px solid #ddd;
-  background-color: white;
+  gap: 6px;
+  border-top: 1px solid rgba(55, 47, 157, 0.1);
+  background-color: #FAFAFB;
+}
+
+.checklist-footer img {
+  margin-right: 8px;
 }
 
 .add-section-btn,
 .add-question-btn,
 .save-btn {
-  background-color: var(--save-button);
+  height: 44px;
+  display: flex;
+  align-items: center;
   border: none;
-  color: white;
-  padding: 10px 20px;
+  border-radius: 8px;
+  background-color: #FAFAFB;
+  color: #1D143D;
+  padding: 7px 20px;
   cursor: pointer;
 }
 
-.add-question-btn {
-  background-color: var(--mint);
+.save-btn {
+  background-color: var(--save-button);
 }
 
-.sidebar-icons {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.sidebar-icon {
+  margin-top: 19px;
+  margin-left: 32px;
+  width: 100%;
+  height: 64px;
+  background-color: var(--background);
+  cursor: pointer;
 }
 
 </style>
