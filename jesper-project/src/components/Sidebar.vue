@@ -80,7 +80,7 @@
         isSecondSidebarOpen: false,
         isChecked: false,
         phases: [
-          { name: "Caracterización objeto", router: "/" },
+          { name: "Caracterización objeto", router: "/caracterization" },
           { name: "Checklist objeto", router: "/checklist" },
         ],
       };

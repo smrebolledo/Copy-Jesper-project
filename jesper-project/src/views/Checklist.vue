@@ -93,7 +93,6 @@
         this.$nextTick(() => {
           this.sections.forEach((_, index) => {
             const sectionComponent = this.$refs.sectionComponent[index];
-            sectionComponent.bottomSectionHeight = 0;
             sectionComponent.bottomSectionHeight = sectionComponent.calculateHeight();
           });
         });
