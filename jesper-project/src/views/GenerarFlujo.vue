@@ -1,16 +1,6 @@
 <template>
     <div class="app">
-      <aside class="sidebar">
-        <div class="logo">
-            <h2>Jesper</h2>
-        </div>
-        <ul>
-          <li><a href="#">Dashboard</a></li>
-          <li><a href="#">Flujos de trabajo</a></li>
-          <li><a href="#">Miembros</a></li>
-          <li><a href="#" class="active">Objetos</a></li>
-        </ul>
-      </aside>
+      <Sidebar></Sidebar>
   
       <div class="content">
         <header class="header">
@@ -79,7 +69,12 @@
   </template>
   
   <script>
+  import Sidebar from '@/components/Sidebar.vue';
+
   export default {
+    components: {
+      Sidebar,
+    },
     data() {
       return {
         selectedPreset: "Checklist mantención",
