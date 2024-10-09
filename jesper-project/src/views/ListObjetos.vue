@@ -7,7 +7,7 @@
           <h2>Objetos</h2>
           <span class="count">{{ objetos.length }} objetos registrados</span>
           <button class="create-btn" @click="crearNuevoObjeto">
-            <router-link class="create-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
+            <router-link class="btn-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
         </header>
   
         <div class="filter">
@@ -88,11 +88,6 @@ export default {
       padding: 10px 20px;
       border-radius: 5px;
       cursor: pointer;
-  }
-
-  .create-link {
-    color: white;
-    text-decoration: none;
   }
   
   .header .count {

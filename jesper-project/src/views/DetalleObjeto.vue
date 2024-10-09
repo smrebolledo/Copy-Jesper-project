@@ -52,7 +52,8 @@
                     <h3>Archivos asociados</h3>
                     <div>
                         <button class="add-file-btn" @click="agregarArchivo">Añadir</button>
-                        <button class="generate-flow-btn" @click="generarFlujo">Generar flujo</button>
+                        <button class="generate-flow-btn">
+                          <router-link class="btn-link" :to="{name: 'GenerarFlujo'}"> Generar flujo </router-link> </button>
                     </div>  
                 </div>                  
                 <div class="files">
@@ -120,9 +121,6 @@
       },
       agregarArchivo() {
         alert("Añadir archivo");
-      },
-      generarFlujo() {
-        alert("Generar flujo clickeado");
       },
     },
   };
