@@ -21,7 +21,7 @@
       <div class="question-section">
         <div class="question-number">{{ index + 1 }}</div>
         <div class="question-content">
-          <label>{{ question.label }}</label>
+          <label>{{ question.description }}</label>
         </div>
       </div>
       <div class="optional-question" v-if="clickedConfig">

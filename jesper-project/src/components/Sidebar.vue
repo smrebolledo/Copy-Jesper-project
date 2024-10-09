@@ -52,16 +52,24 @@
         </div>
         <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
         <div class="second-sidebar-content">
-          <h1>Listado de etapas</h1>
+          <h1 v-if="!showChecklists">Listado de etapas</h1>
+          <h1 v-if="showChecklists">Listado de checklists</h1>
           <div class="phases-list">
-            <div v-for="(phase, index) in phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(phase.router) }]">
+            <div v-if="!showChecklists" v-for="(phase, index) in phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(phase.router) }]">
               <router-link :to="phase.router">
                 <img class="icon" :src="isActiveRoute(phase.router) ? dotsNineWhiteIcon : dotsNineIcon">
                 <span>{{ phase.name }}</span>
               </router-link>
             </div>
+            <div v-if="showChecklists" v-for="(checklist, index) in checklists" :key="index" class="phase">
+              <router-link :to="{ name: 'ChecklistDetail', params: { id: checklist.id } }" class="phase">
+                <img class="icon" src="@/assets/icons/DotsNine.svg" />
+                <span>{{ checklist.name }}</span>
+              </router-link>
+            </div>
           </div>
-          <button class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
+          <button v-if="!showChecklists" class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
+          <button v-if="showChecklists" class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir checklist</button>
         </div>
         <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
       </div>
@@ -72,6 +80,7 @@
   import { useRoute } from 'vue-router';
   import dotsNineIcon from '@/assets/icons/DotsNine.svg';
   import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
+  import { getChecklists } from '@/api/api.js';
   
   export default {
     data() {
@@ -79,6 +88,8 @@
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
         isChecked: false,
+        showChecklists: true,
+        checklists: [],
         phases: [
           { name: "Caracterización objeto", router: "/caracterization" },
           { name: "Checklist objeto", router: "/checklist" },
@@ -93,7 +104,20 @@
         return dotsNineWhiteIcon;
       },
     },
+    mounted() {
+      this.loadChecklists();
+    },
     methods: {
+      loadChecklists() {
+        getChecklists()
+          .then((response) => {
+            this.checklists = response.data;
+            console.log("CHECKLISTS", response.data);
+          })
+          .catch((error) => {
+            console.error("Error fetching checklists:", error);
+          });
+      },
       isActiveRoute(path) {
         const route = useRoute();
         return route.path === path;

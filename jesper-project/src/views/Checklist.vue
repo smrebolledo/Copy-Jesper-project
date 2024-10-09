@@ -21,8 +21,8 @@
               <div class="tag"><p>Checklist</p></div>
               <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
           </div>
-          <h1>Checklist con IA</h1>
-          <p>Descripción</p>
+          <h1>{{this.name}}</h1>
+          <p>{{this.description}}</p>
         </div>
   
         <main class="checklist-main">
@@ -47,6 +47,7 @@
   <script>
   import Sidebar from '@/components/Sidebar.vue';
   import Section from '@/components/ChecklistSection.vue';
+  import { getChecklistbyId, getStepbyChecklistId } from '@/api/api.js';
 
   export default {
     components: {
@@ -57,25 +58,53 @@
       return {
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
+        id: null,
+        name: '',
+        description: '',
+        steps: [],
         sections: [
           {
             title: "Nombre de la sección 1",
             questions: [
-              { label: "Pregunta 1", answer: "" },
-              { label: "Pregunta 2", answer: "" },
-            ],
-          },
-          {
-            title: "Nombre de la sección 2",
-            questions: [
-              { label: "Pregunta 3", answer: "" },
-              { label: "Pregunta 4", answer: "" },
+              { description: "Pregunta 1", answer: "" },
+              { description: "Pregunta 2", answer: "" },
             ],
           },
         ],
       };
     },
+    created() {
+      this.fetchChecklist();
+    },
+    watch: {
+      '$route'(to, from) {
+        this.fetchChecklist();
+      }
+    },
     methods: {
+      async fetchChecklist() {
+        this.id = this.$route.params.id;
+        try {
+          const response = await getChecklistbyId(this.id);
+          this.name = response.data.name;
+          this.description = response.data.description;
+          this.fetchSteps(this.id);
+          console.log("INFO: ", response.data);
+        } catch (error) {
+          console.error("Error fetching checklist:", error);
+        }
+      },
+      async fetchSteps() {
+        const check_id = this.$route.params.id;
+        try {
+          const response = await getStepbyChecklistId(check_id);
+          this.sections[0].questions = response.data;
+          this.recalculateHeights();
+          console.log("STEPS: ", response.data);
+        } catch (error) {
+          console.error("Error fetching checklist:", error);
+        }
+      },
       toggleSidebarInSidebar() {
         this.$refs.sidebarComponent.toggleSidebar();
       },
@@ -84,10 +113,10 @@
       },
       handleDeleteSection(sectionTitle) {
         this.sections = this.sections.filter(section => section.title !== sectionTitle);
-        recalculateHeights()
         this.sections.forEach((section, index) => {
           section.title = `Nombre de la sección ${index + 1}`;
         });
+        this.recalculateHeights(); //changed position
       },
       recalculateHeights() {
         this.$nextTick(() => {
@@ -123,6 +152,7 @@ body {
 
 .checklist-container {
   display: flex;
+  min-height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
 }
