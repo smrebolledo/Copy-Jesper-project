@@ -51,8 +51,9 @@
         bottomSectionHeight: 30,
       };
     },
-    mounted() {
+    created() {
         this.bottomSectionHeight = this.calculateHeight();
+        console.log("HEIGHT", this.bottomSectionHeight);
     },
     methods: {
       calculateHeight() {
@@ -61,6 +62,7 @@
         const numberOfQuestions = this.section.questions.length;
         return baseHeight + (numberOfQuestions * questionHeight);
       },
+
       getBottomSectionHeight() {
         const currentHeight = getComputedStyle(document.documentElement).getPropertyValue('--bottom-section-height').trim();
         return parseInt(currentHeight, 10);
@@ -160,6 +162,7 @@
 
 .questions {
   display: flex;
+  margin-bottom: 20px;
   flex-direction: column;
   gap: 8px;
 }
