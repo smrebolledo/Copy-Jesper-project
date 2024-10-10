@@ -69,7 +69,7 @@
   
   <script>
   import { postNewChecklist } from '@/api/api';
-import Sidebar from '@/components/Sidebar.vue';
+  import Sidebar from '@/components/Sidebar.vue';
 
   export default {
     components: {
@@ -94,8 +94,12 @@ import Sidebar from '@/components/Sidebar.vue';
       usarBase() {
         this.docAdded = false;
         this.newChecklist = true;
-        postNewChecklist(this.selectedPrompt);
+        postNewChecklist(this.selectedPrompt).then(() => {
         this.$refs.sidebarComponent.loadChecklists();
+        }).catch((error) => {
+          console.error("Error creating checklist:", error);
+        });
+        
         console.log(this.selectedPrompt);
       },
       definePrompt(prompt) {

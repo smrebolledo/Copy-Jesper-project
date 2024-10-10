@@ -88,17 +88,23 @@
         token: null,
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
-        isChecked: false,
+        clickedIcon: null,
         showChecklists: true,
         checklists: [],
         phases: [
           { name: "Caracterización objeto", router: "/caracterization" },
           { name: "Checklist objeto", router: "/checklist" },
         ],
+        fetchInterval: null, // To hold the interval ID
       };
     },
     created() {
       this.token = sessionStorage.getItem('token');
+      this.loadChecklists();
+      this.startFetchingChecklists(); // Start the continuous fetch
+    },
+    beforeDestroy() {
+      clearInterval(this.fetchInterval); // Clear the interval when the component is destroyed
     },
     computed: {
       dotsNineIcon() {
@@ -107,9 +113,6 @@
       dotsNineWhiteIcon() {
         return dotsNineWhiteIcon;
       },
-    },
-    mounted() {
-      this.loadChecklists();
     },
     methods: {
       loadChecklists() {
@@ -121,6 +124,11 @@
           .catch((error) => {
             console.error("Error fetching checklists:", error);
           });
+      },
+      startFetchingChecklists() {
+        this.fetchInterval = setInterval(() => {
+          this.loadChecklists(); // Fetch checklists continuously
+        }, 5000); // Fetch every 5 seconds (adjust as necessary)
       },
       isActiveRoute(path) {
         const route = useRoute();
@@ -140,9 +148,6 @@
       },
       clickIcon(iconName) {
         this.clickedIcon = iconName;
-      },
-      setActive(list) {
-        this.activePhase = list;
       },
       addPhase() {
         const newPhaseName = `Nueva fase ${this.phases.length + 1}`;
