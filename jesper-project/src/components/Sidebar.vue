@@ -47,17 +47,20 @@
         </div>
       </aside>
       <div v-if="isSecondSidebarOpen" class="second-sidebar">
-        <div class="second-sidebar-header"><a href="#">
-          <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" @click="closeSecondSidebar">{{showChecklists ? 'Atrás' : 'Flujos de trabajo'}}</a>
+        <div class="second-sidebar-header">
+          <a href="#" @click="showChecklists ? closeSecondSidebar() : showChecklists = true">
+            <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" />
+            {{ showChecklists ? 'Atrás' : 'Flujos de trabajo' }}
+          </a>
         </div>
         <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
         <div class="second-sidebar-content">
           <h1 v-if="!showChecklists">Listado de etapas</h1>
           <h1 v-if="showChecklists">Flujos de trabajo</h1>
           <div class="phases-list">
-            <div v-if="showChecklists" v-for="(checklist, index) in checklists" :key="index" class="phase">
+            <div v-if="showChecklists" v-for="(checklist, index) in checklists" :key="index" :class="['phase', { 'active-phase': isActiveRoute(`/checklist/${checklist.id}`) }]">
               <a href="#" @click="handleChecklistClick(checklist.id)">
-                <img class="icon" src="@/assets/icons/DotsNine.svg" />
+                <img class="icon" :src="isActiveRoute(`/checklist/${checklist.id}`) ? dotsNineWhiteIcon : dotsNineIcon">
                 <span>{{ checklist.name }}</span>
               </a>
             </div>
