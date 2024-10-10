@@ -4,29 +4,33 @@
       <div class="form-container">
         <h2 class="form-title">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</h2>
         <form @submit.prevent="handleSubmit" class="login-register-form">
-            <input
+          <input
             type="text"
             v-model="name"
             placeholder="Name"
             class="form-input"
             required
-            />
-            <input
+          />
+          <input
             type="email"
             v-model="email"
             placeholder="Email"
             class="form-input"
             required
-            />
-            <input
+          />
+          <input
             type="password"
             v-model="password"
             placeholder="Password"
             class="form-input"
             required
-            />
-            <button type="submit" class="submit-button">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</button>
+          />
+          <button type="submit" class="submit-button">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</button>
         </form>
+        
+        <!-- Error Message -->
+        <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
+        
         <button class="toggle-button" @click="toggleForm">{{ isLogin ? 'Registrarse' : 'Iniciar Sesión' }}</button>
       </div>
     </div>
@@ -45,29 +49,34 @@
         isLogin: true,
         name: '',
         email: '',
-        password: ''
+        password: '',
+        errorMessage: '' // Error message state
       };
     },
     methods: {
       async handleSubmit() {
+        this.errorMessage = ''; // Reset error message on each submit
         try {
-            if (this.isLogin) {
-            const response = await postLogin(this.name, this.password, this.email);
+          let response;
+          if (this.isLogin) {
+            response = await postLogin(this.name, this.password, this.email);
             console.log('Login successful:', response.data);
-            } else {
-            const response = await postRegister(this.name, this.password, this.email);
+          } else {
+            response = await postRegister(this.name, this.password, this.email);
             console.log('Registration successful:', response.data);
-            }
-            this.$router.push('/');
-            const token = response.data.token;
-            sessionStorage.setItem('authToken', token);
+          }
+          this.$router.push('/');
+          const token = response.data.token;
+          sessionStorage.setItem('authToken', token);
         } catch (error) {
-            console.error('Error during login/registration:', error);
+          console.error('Error during login/registration:', error);
+          this.errorMessage = 'La información ingresada es incorrecta. Por favor, inténtelo nuevamente.'; // Set error message
         }
       },
       toggleForm() {
         this.isLogin = !this.isLogin;
         this.name = '';
+        this.errorMessage = ''; // Clear error when toggling forms
       }
     }
   };
@@ -76,18 +85,18 @@
   <style scoped>
   .login-register-page {
     display: flex;
-    height: 100vh; /* Full screen height */
+    height: 100vh;
     background-color: var(--background);
   }
   
   .form-container {
-    margin: auto; /* Center the form */
+    margin: auto;
     background-color: white;
     border-radius: 8px;
     padding: 20px;
     box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-    max-width: 400px; /* Set max width for the form */
-    width: 100%; /* Make it responsive */
+    max-width: 400px;
+    width: 100%;
   }
   
   .form-title {
@@ -106,13 +115,12 @@
   .submit-button {
     width: 100%;
     padding: 10px;
-    background-color: var(--purple); /* Use the purple color from the root variables */
+    background-color: var(--purple);
     color: white;
     border: none;
     border-radius: 8px;
     cursor: pointer;
   }
-
   
   .toggle-button {
     display: block;
@@ -126,6 +134,13 @@
   
   .toggle-button:hover {
     text-decoration: underline;
+  }
+  
+  /* Error Message Style */
+  .error-message {
+    color: red;
+    text-align: center;
+    margin-top: 10px;
   }
   </style>
   

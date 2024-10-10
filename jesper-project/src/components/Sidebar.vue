@@ -12,7 +12,7 @@
                   <div class="link"><img src="@/assets/icons/Home.svg" class="open-icon">Dashboard</div>
                 </router-link>
               </li>
-              <li :class="{ active: isActiveRoute('/checklist') }">
+              <li :class="{ active: isActiveRoute('/checklist/:id') }">
                 <a href="#" @click="openSecondSidebar">
                   <div class="link"><img src="@/assets/icons/Flow.svg" class="open-icon">Flujos de trabajo</div>
                 </a>
@@ -48,30 +48,29 @@
       </aside>
       <div v-if="isSecondSidebarOpen" class="second-sidebar">
         <div class="second-sidebar-header"><a href="#">
-          <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" @click="closeSecondSidebar">Flujos de trabajo</a>
+          <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" @click="closeSecondSidebar">{{showChecklists ? 'Atrás' : 'Flujos de trabajo'}}</a>
         </div>
         <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
         <div class="second-sidebar-content">
           <h1 v-if="!showChecklists">Listado de etapas</h1>
-          <h1 v-if="showChecklists">Listado de checklists</h1>
+          <h1 v-if="showChecklists">Flujos de trabajo</h1>
           <div class="phases-list">
-            <div v-if="!showChecklists" v-for="(phase, index) in phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(phase.router) }]">
-              <router-link :to="phase.router">
-                <img class="icon" :src="isActiveRoute(phase.router) ? dotsNineWhiteIcon : dotsNineIcon">
-                <span>{{ phase.name }}</span>
-              </router-link>
-            </div>
             <div v-if="showChecklists" v-for="(checklist, index) in checklists" :key="index" class="phase">
-              <router-link :to="{ name: 'ChecklistDetail', params: { id: checklist.id } }" class="phase">
+              <a href="#" @click="handleChecklistClick(checklist.id)">
                 <img class="icon" src="@/assets/icons/DotsNine.svg" />
                 <span>{{ checklist.name }}</span>
-              </router-link>
+              </a>
+            </div>
+            <div v-if="!showChecklists" v-for="(phase, index) in phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(`/checklist/${selectedChecklistId}`) }]">
+              <a href="#" @click="navigateToPhase()">
+                <img class="icon" :src="isActiveRoute(`/checklist/${selectedChecklistId}`) ? dotsNineWhiteIcon : dotsNineIcon">
+                <span>{{ phase.name }}</span>
+              </a>
             </div>
           </div>
           <button v-if="!showChecklists" class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
-          <button v-if="showChecklists" class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir checklist</button>
         </div>
-        <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
+        <img v-if="!showChecklists" src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
       </div>
     </div>
   </template>
@@ -89,11 +88,11 @@
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
         clickedIcon: null,
+        selectedChecklistId: null,
         showChecklists: true,
         checklists: [],
         phases: [
-          { name: "Caracterización objeto", router: "/caracterization" },
-          { name: "Checklist objeto", router: "/checklist" },
+          { name: "Checklist", router: "/checklist" },
         ],
         fetchInterval: null, // To hold the interval ID
       };
@@ -129,6 +128,13 @@
         this.fetchInterval = setInterval(() => {
           this.loadChecklists(); // Fetch checklists continuously
         }, 5000); // Fetch every 5 seconds (adjust as necessary)
+      },
+      handleChecklistClick(id) {
+        this.selectedChecklistId = id;
+        this.showChecklists = false;
+      },
+      navigateToPhase() {
+        this.$router.push(`/checklist/${this.selectedChecklistId}`);
       },
       isActiveRoute(path) {
         const route = useRoute();

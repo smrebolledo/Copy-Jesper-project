@@ -100,7 +100,6 @@
         const order = this.section.questions.length + 1;
 
         const newQuestion = {
-            id: newId,
             name: '',
             description: 'Nueva pregunta',
             action: 'create',
