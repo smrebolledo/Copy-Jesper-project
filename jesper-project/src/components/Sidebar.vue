@@ -85,6 +85,7 @@
   export default {
     data() {
       return {
+        token: null,
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
         isChecked: false,
@@ -95,6 +96,9 @@
           { name: "Checklist objeto", router: "/checklist" },
         ],
       };
+    },
+    created() {
+      this.token = sessionStorage.getItem('token');
     },
     computed: {
       dotsNineIcon() {
