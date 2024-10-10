@@ -79,14 +79,12 @@
     },
     methods: {
     onDragStart(event) {
+      this.question.action = 'move';
       event.dataTransfer.setData("text/plain", this.index);
       event.dataTransfer.effectAllowed = "move";
     },
     onDrop(event) {
       const draggedIndex = event.dataTransfer.getData("text/plain");
-      this.question.action = 'move';
-      this.question.order = this.index + 1;
-      console.log("ORDER", this.question.order);
       this.$emit('move-question', {
         from: draggedIndex,
         to: this.index,

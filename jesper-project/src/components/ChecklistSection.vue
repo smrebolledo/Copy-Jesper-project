@@ -116,7 +116,10 @@
 
       handleMoveQuestion({ from, to }) {
         const questionToMove = this.section.questions.splice(from, 1)[0];
+        questionToMove.order = to + 1;
+        console.log("moved", questionToMove.order);
         this.section.questions.splice(to, 0, questionToMove);
+        console.log("new steps", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
     }
