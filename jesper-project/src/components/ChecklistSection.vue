@@ -17,12 +17,13 @@
         </aside>
         <div class="questions">
           <Question 
-            v-for="(question, idx) in section.questions"
+            v-for="(question, idx) in filterQuestions"
             :key="idx"
             :question="question"
             :index="idx"
             @toggle-config="handleToggleConfig"
             @delete-question="handleDeleteQuestion"
+            @move-question="handleMoveQuestion"
           />
         </div>
       </div>
@@ -44,7 +45,18 @@
       index: {
         type: Number,
         required: true
-      }
+      },
+    },
+    computed: {
+      filterQuestions() {
+        this.section.questions.forEach(question => {
+            if (!question.action) {
+            question.action = ''; 
+            }
+        });
+
+        return this.section.questions.filter(question => question.action !== 'delete');
+      },
     },
     data() {
       return {
@@ -59,7 +71,7 @@
       calculateHeight() {
         const baseHeight = 30;
         const questionHeight = 105;
-        const numberOfQuestions = this.section.questions.length;
+        const numberOfQuestions = this.filterQuestions.length; 
         return baseHeight + (numberOfQuestions * questionHeight);
       },
 
@@ -78,13 +90,21 @@
       },
 
       handleDeleteQuestion(questionIndex) {
-        this.section.questions.splice(questionIndex, 1);
+        //this.section.questions.splice(questionIndex, 1);
         this.bottomSectionHeight = this.calculateHeight();
       },
 
       addQuestion() {
+        const lastQuestion = this.section.questions[this.section.questions.length - 1];
+        const newId = lastQuestion ? lastQuestion.id + 1 : 0;
+        const order = this.section.questions.length + 1;
+
         const newQuestion = {
-            label: 'New Question',
+            id: newId,
+            name: '',
+            description: 'Nueva pregunta',
+            action: 'create',
+            order: order,
         };
         this.section.questions.push(newQuestion);
         this.bottomSectionHeight = this.calculateHeight();
@@ -92,7 +112,13 @@
 
       deleteSection() {
         this.$emit('delete-section', this.section.title);
-      }
+      },
+
+      handleMoveQuestion({ from, to }) {
+        const questionToMove = this.section.questions.splice(from, 1)[0];
+        this.section.questions.splice(to, 0, questionToMove);
+        this.bottomSectionHeight = this.calculateHeight();
+      },
     }
   };
   </script>

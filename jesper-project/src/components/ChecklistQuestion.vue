@@ -1,5 +1,10 @@
 <template>
-    <div :class="['question-container', { 'expanded': clickedConfig }]">
+    <div :class="['question-container', { 'expanded': clickedConfig }]"
+        draggable="true" 
+        @dragstart="onDragStart" 
+        @dragover.prevent 
+        @drop="onDrop"
+    >
       <div class="top-section">
         <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
         <div class="question-actions">
@@ -21,7 +26,13 @@
       <div class="question-section">
         <div class="question-number">{{ index + 1 }}</div>
         <div class="question-content">
-          <label>{{ question.description }}</label>
+            <div
+            contenteditable="true"
+            class="editable-question"
+            @input="updateDescription"
+            @keydown.enter.prevent="saveDescription"
+            @blur="saveDescription"
+            >{{ question.description }}</div>
         </div>
       </div>
       <div class="optional-question" v-if="clickedConfig">
@@ -50,7 +61,13 @@
         isChecked: false,
         dropdownOpen: false,
         selectedOption: "",
+        editableDescription: this.question.description,
       };
+    },
+    mounted() {
+      if (!this.question.action) {
+        this.question.action = '';
+      }
     },
     computed: {
       gearIcon() {
@@ -61,6 +78,20 @@
       },
     },
     methods: {
+    onDragStart(event) {
+      event.dataTransfer.setData("text/plain", this.index);
+      event.dataTransfer.effectAllowed = "move";
+    },
+    onDrop(event) {
+      const draggedIndex = event.dataTransfer.getData("text/plain");
+      this.question.action = 'move';
+      this.question.order = this.index + 1;
+      console.log("ORDER", this.question.order);
+      this.$emit('move-question', {
+        from: draggedIndex,
+        to: this.index,
+      });
+    },
       openOptionalQuestion() {
         this.clickedConfig = !this.clickedConfig;
         this.$emit('toggle-config', this.clickedConfig);
@@ -75,7 +106,17 @@
       toggleCheckbox(event) {
         this.isChecked = event.target.checked;
       },
+      updateDescription(event) {
+        this.editableDescription = event.target.innerText;
+        console.log("NEW QUESTION EDIT", this.editableDescription);
+        this.question.description = this.editableDescription;
+        this.question.action = 'update';
+      },
+      saveDescription() {
+        this.$emit('update-description', { index: this.index, description: this.editableDescription });
+      },
       deleteQuestion() {
+        this.question.action = 'delete';
         this.$emit('delete-question', this.index);
       }
     },
@@ -227,5 +268,10 @@
 .dropdown-options li:hover {
   background-color: #f0f0f0;
 }
+
+.editable-question:focus {
+    outline: none;
+}
+
   </style>
   

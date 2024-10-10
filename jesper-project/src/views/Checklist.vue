@@ -38,7 +38,7 @@
         <div class="checklist-footer">
           <button class="add-section-btn" @click="addSection"><img src="@/assets/icons/Plus.svg"/>Añadir sección</button>
           <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
-          <button class="save-btn"><img src="@/assets/icons/Save.svg"/>Guardar</button>
+          <button class="save-btn" @click="saveChecklist"><img src="@/assets/icons/Save.svg"/>Guardar</button>
         </div>
       </div>
     </div>
@@ -47,7 +47,7 @@
   <script>
   import Sidebar from '@/components/Sidebar.vue';
   import Section from '@/components/ChecklistSection.vue';
-  import { getChecklistbyId, getStepbyChecklistId } from '@/api/api.js';
+  import { getChecklistbyId, getStepbyChecklistId, updateChecklistChanges } from '@/api/api.js';
 
   export default {
     components: {
@@ -56,6 +56,7 @@
     },
     data() {
       return {
+        token: null,
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
         id: null,
@@ -74,6 +75,7 @@
       };
     },
     created() {
+      this.token = sessionStorage.getItem('token');
       this.fetchChecklist();
     },
     watch: {
@@ -101,6 +103,15 @@
           this.sections[0].questions = response.data;
           this.recalculateHeights();
           console.log("STEPS: ", response.data);
+        } catch (error) {
+          console.error("Error fetching checklist:", error);
+        }
+      },
+      async saveChecklist() {
+        try {
+          const steps = this.sections[0].questions;
+          const response = await updateChecklistChanges(this.id, steps);
+          console.log("steps updated successfully");
         } catch (error) {
           console.error("Error fetching checklist:", error);
         }

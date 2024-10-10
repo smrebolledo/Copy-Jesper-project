@@ -58,6 +58,9 @@
             const response = await postRegister(this.name, this.password, this.email);
             console.log('Registration successful:', response.data);
             }
+            this.$router.push('/');
+            const token = response.data.token;
+            sessionStorage.setItem('authToken', token);
         } catch (error) {
             console.error('Error during login/registration:', error);
         }

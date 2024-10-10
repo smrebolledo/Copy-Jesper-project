@@ -53,3 +53,13 @@ export const postRegister = (username, password, mail) => {
       "mail": mail
   });
 };
+
+export const updateChecklistChanges = (checklistId, steps) => {
+  return axios.patch(`${API_URL}/checklist/${checklistId}/steps/batch/update`, 
+    { 'steps': steps },
+    {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+  });
+}
