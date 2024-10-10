@@ -4,12 +4,11 @@ const API_URL = 'http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/server
 const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyODUwODkxOCwiZXhwIjoxNzI4NTQ0OTE4fQ.4LmLylg63c6w72LLJu04FMqfYZbQaLGYOPkM40Uqhgg'
 
 export const postNewChecklist = (prompt) => {
-  return axios.post(
-    `http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/workers-api/add-checklist-job`, 
+  return axios.post(`http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/workers-api/add-checklist-job`, 
     { 'text': prompt },
     {
       headers: {
-        'Authorization': `Bearer ${token}`
+        'Authorization': `Bearer ${token}`,
       }
     }
   );

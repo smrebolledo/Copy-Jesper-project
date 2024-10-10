@@ -1,6 +1,6 @@
 <template>
     <div class="app">
-      <Sidebar></Sidebar>
+      <Sidebar ref="sidebarComponent"/>
   
       <div class="content">
         <header class="header">
@@ -24,8 +24,8 @@
             
             <div class="dropdown">
               <label>Preset prompts</label>
-              <select v-model="selectedPreset">              
-                <option v-for="(prompt, index) in prompts" :key="index" @click="definePrompt(prompt)"> {{prompt}} </option>
+              <select v-model="selectedPreset" @change="definePrompt(selectedPreset)">              
+                <option v-for="(prompt, index) in prompts" :key="index"> {{prompt}} </option>
               </select>
               
               <button @click="agregarPreset">+ Agregar</button>
@@ -95,9 +95,11 @@ import Sidebar from '@/components/Sidebar.vue';
         this.docAdded = false;
         this.newChecklist = true;
         postNewChecklist(this.selectedPrompt);
+        this.$refs.sidebarComponent.loadChecklists();
         console.log(this.selectedPrompt);
       },
       definePrompt(prompt) {
+        console.log(prompt);
         this.selectedPrompt = prompt;
       }
     }
