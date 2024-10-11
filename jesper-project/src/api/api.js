@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const API_URL = 'http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/server-api';
-const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyODU2NTM1OCwiZXhwIjoxNzI4NjAxMzU4fQ.DNwBXfB0W98-h4haHHRxm-31PD0I7Nmyqx_mXLRuRNc'
+const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyODYwNjUxOSwiZXhwIjoxNzI4NjQyNTE5fQ.lbKu6odsp-3B7gLn-m42RZgWTlmUEJ8jZN8ddKpHWtk'
 
 export const postNewChecklist = (prompt) => {
   return axios.post(`http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/workers-api/add-checklist-job`, 
