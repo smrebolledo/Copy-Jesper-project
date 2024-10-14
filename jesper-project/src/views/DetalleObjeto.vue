@@ -1,16 +1,6 @@
 <template>
     <div class="app">
-      <aside class="sidebar">
-        <div class="logo">
-          <h2>Jesper</h2>
-        </div>
-        <ul>
-          <li><a href="#">Dashboard</a></li>
-          <li><a href="#">Flujos de trabajo</a></li>
-          <li><a href="#">Miembros</a></li>
-          <li><a href="#" class="active">Objetos</a></li>
-        </ul>
-      </aside>
+      <Sidebar />
   
       <div class="content">
         <header class="header">
@@ -62,7 +52,8 @@
                     <h3>Archivos asociados</h3>
                     <div>
                         <button class="add-file-btn" @click="agregarArchivo">Añadir</button>
-                        <button class="generate-flow-btn" @click="generarFlujo">Generar flujo</button>
+                        <button class="generate-flow-btn">
+                          <router-link class="btn-link" :to="{name: 'GenerarFlujo'}"> Generar flujo </router-link> </button>
                     </div>  
                 </div>                  
                 <div class="files">
@@ -96,7 +87,12 @@
   </template>
   
   <script>
+  import Sidebar from '@/components/Sidebar.vue';
+
   export default {
+    components: {
+      Sidebar
+    },
     data() {
       return {
         objeto: {
@@ -125,9 +121,6 @@
       },
       agregarArchivo() {
         alert("Añadir archivo");
-      },
-      generarFlujo() {
-        alert("Generar flujo clickeado");
       },
     },
   };

@@ -1,16 +1,6 @@
 <template>
     <div class="app">
-      <aside class="sidebar">
-        <div class="logo">
-            <h2>Jesper</h2>
-        </div>
-        <ul>
-          <li><a href="#">Dashboard</a></li>
-          <li><a href="#">Flujos de trabajo</a></li>
-          <li><a href="#">Miembros</a></li>
-          <li><a href="#" class="active">Objetos</a></li>
-        </ul>
-      </aside>
+      <Sidebar ref="sidebarComponent"/>
   
       <div class="content">
         <header class="header">
@@ -34,27 +24,20 @@
             
             <div class="dropdown">
               <label>Preset prompts</label>
-              <select v-model="selectedPreset">
-                <option>Checklist mantención</option>
-                <option>Checklist inspección</option>
+              <select v-model="selectedPreset" @change="definePrompt(selectedPreset)">              
+                <option v-for="(prompt, index) in prompts" :key="index"> {{prompt}} </option>
               </select>
+              
               <button @click="agregarPreset">+ Agregar</button>
-            </div>
-  
+            </div>  
            
             <div class="textbox">
               <textarea v-model="inputPrompt" placeholder="Describe el checklist que necesitas..."></textarea>
             </div>
-  
-            
-            <div class="checkbox">
-              <input type="checkbox" id="confirm" v-model="isAgreed" />
-              <label for="confirm">De acuerdo</label>
-            </div>
-          </div>
-  
+          </div>  
+
           
-          <div class="right-panel">
+          <div v-if="docAdded" class="right-panel">
             <h4>Preview</h4>
             <p>Etapa Caracterización:</p>
             <ul>
@@ -71,7 +54,13 @@
               <li>Pregunta 3 (tipo sí/no - opcional)</li>
               <li>Pregunta 4 (tipo sí/no)</li>
             </ul>
-            <button class="use-template-btn">Utilizar esta base</button>
+            <button class="use-template-btn" @click="usarBase">Utilizar esta base</button>
+          </div>
+
+          <div v-if="newChecklist" class="right-panel">
+            <h3> Nueva Checklist creada</h3>
+            <br>
+            <p> Revisa tus checklists en </p> <h4> Flujos de Trabajo </h4> <p> para encontrarla </p>
           </div>
         </section>
       </div>
@@ -79,17 +68,43 @@
   </template>
   
   <script>
+  import { postNewChecklist } from '@/api/api';
+  import Sidebar from '@/components/Sidebar.vue';
+
   export default {
+    components: {
+      Sidebar,
+    },
     data() {
       return {
         selectedPreset: "Checklist mantención",
         inputPrompt: "",
-        isAgreed: false
+        selectedPrompt: "",
+        isAgreed: false,
+        docAdded: false,
+        newChecklist: false,
+        prompts: ["Checklist mantención", "Checklist inspección"]
       };
     },
     methods: {
       agregarPreset() {
-        console.log(`Agregando preset: ${this.selectedPreset}`);
+        this.newChecklist = false;
+        this.docAdded = true;
+      },
+      usarBase() {
+        this.docAdded = false;
+        this.newChecklist = true;
+        postNewChecklist(this.selectedPrompt).then(() => {
+        this.$refs.sidebarComponent.loadChecklists();
+        }).catch((error) => {
+          console.error("Error creating checklist:", error);
+        });
+        
+        console.log(this.selectedPrompt);
+      },
+      definePrompt(prompt) {
+        console.log(prompt);
+        this.selectedPrompt = prompt;
       }
     }
   };

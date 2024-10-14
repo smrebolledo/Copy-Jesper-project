@@ -1,9 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import ListObjetos from '../components/ListObjetos.vue';
-import DetalleObjeto from '../components/DetalleObjeto.vue';
-import Checklist from '@/components/Checklist.vue';
-import GenerarFlujo from '@/components/GenerarFlujo.vue';
-import EnProceso from '@/components/EnProceso.vue';
+import ListObjetos from '../views/ListObjetos.vue';
+import DetalleObjeto from '../views/DetalleObjeto.vue';
+import Checklist from '@/views/Checklist.vue';
+import GenerarFlujo from '@/views/GenerarFlujo.vue';
+import EnProceso from '@/views/EnProceso.vue';
+import Login from '@/views/Login.vue';
 
 const routes = [
   {
@@ -12,14 +13,25 @@ const routes = [
     component: ListObjetos,
   },
   {
+    path: '/login',
+    name: 'Login',
+    component: Login,
+  },
+  {
     path: '/detalle', 
     name: 'DetalleObjeto',
     component: DetalleObjeto,
   },
   {
     path: '/checklist',
-    name: Checklist,
+    name: 'Checklist',
     component: Checklist
+  },
+  {
+    path: '/checklist/:id',
+    name: 'ChecklistDetail',
+    component: Checklist,
+    props: true,
   },
   {
     path: '/generar',

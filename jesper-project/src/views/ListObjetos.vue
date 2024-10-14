@@ -1,27 +1,13 @@
 <template>
     <div class="app">      
-      <aside class="sidebar">
-        <div class="logo">
-          <img src="../icons/logoJesper.png" alt="Icono de ejemplo">
-        </div>
-        <ul>
-          <li><img class="icon" src="../icons/House.png" alt="Icono de ejemplo">
-            <a href="#">Dashboard</a></li>
-          <li><img class="icon" src="../icons/Vector.png" alt="Icono de ejemplo">
-            <a href="#"><router-link to="/checklist">Flujos de trabajo</router-link></a></li>
-          <li><img class="icon" src="../icons/Users.png" alt="Icono de ejemplo">
-            <a href="#">Miembros</a></li>
-          <li><img class="icon" src="../icons/Cube.png" alt="Icono de ejemplo">
-            <a href="#" class="active">Objetos</a></li>
-        </ul>
-      </aside>
+      <Sidebar />
   
       <div class="content">
         <header class="header">
           <h2>Objetos</h2>
           <span class="count">{{ objetos.length }} objetos registrados</span>
           <button class="create-btn" @click="crearNuevoObjeto">
-            <router-link class="create-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
+            <router-link class="btn-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
         </header>
   
         <div class="filter">
@@ -35,11 +21,11 @@
         <table>
           <thead>
             <tr>
-              <th>Nombre <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Tipo <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Código <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Creación <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Estado <img class="icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Nombre <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Tipo <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Código <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Creación <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Estado <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
               <th></th>
             </tr>
           </thead>
@@ -60,7 +46,12 @@
   </template>
 
 <script>
+import Sidebar from '@/components/Sidebar.vue';
+
 export default {
+  components: {
+      Sidebar
+    },
   data() {
     return {
       search: '',
@@ -97,11 +88,6 @@ export default {
       padding: 10px 20px;
       border-radius: 5px;
       cursor: pointer;
-  }
-
-  .create-link {
-    color: white;
-    text-decoration: none;
   }
   
   .header .count {
