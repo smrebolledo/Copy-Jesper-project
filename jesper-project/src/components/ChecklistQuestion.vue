@@ -61,6 +61,7 @@
         isChecked: false,
         dropdownOpen: false,
         selectedOption: "",
+        type: "binary",
         editableDescription: this.question.description,
       };
     },
@@ -86,7 +87,7 @@
     onDrop(event) {
       const draggedIndex = event.dataTransfer.getData("text/plain");
       this.$emit('move-question', {
-        from: draggedIndex,
+        from: parseInt(draggedIndex, 10),
         to: this.index,
       });
     },

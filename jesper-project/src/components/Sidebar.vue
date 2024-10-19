@@ -48,32 +48,30 @@
       </aside>
       <div v-if="isSecondSidebarOpen" class="second-sidebar">
         <div class="second-sidebar-header">
-          <a href="#" @click="showChecklists ? closeSecondSidebar() : showChecklists = true">
+          <a href="#" @click="showFlows ? closeSecondSidebar() : showFlows = true">
             <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" />
-            {{ showChecklists ? 'Atrás' : 'Flujos de trabajo' }}
+            {{ showFlows ? 'Atrás' : 'Flujos de trabajo' }}
           </a>
         </div>
         <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
         <div class="second-sidebar-content">
-          <h1 v-if="!showChecklists">Listado de etapas</h1>
-          <h1 v-if="showChecklists">Flujos de trabajo</h1>
+          <h1>{{ showFlows ? 'Flujos de trabajo' : 'Listado de etapas' }}</h1>
           <div class="phases-list">
-            <div v-if="showChecklists" v-for="(checklist, index) in checklists" :key="index" :class="['phase', { 'active-phase': isActiveRoute(`/checklist/${checklist.id}`) }]">
-              <a href="#" @click="handleChecklistClick(checklist.id)">
-                <img class="icon" :src="isActiveRoute(`/checklist/${checklist.id}`) ? dotsNineWhiteIcon : dotsNineIcon">
-                <span>{{ checklist.name }}</span>
-              </a>
-            </div>
-            <div v-if="!showChecklists" v-for="(phase, index) in phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(`/checklist/${selectedChecklistId}`) }]">
-              <a href="#" @click="navigateToPhase()">
-                <img class="icon" :src="isActiveRoute(`/checklist/${selectedChecklistId}`) ? dotsNineWhiteIcon : dotsNineIcon">
-                <span>{{ phase.name }}</span>
+            <div v-for="(item, index) in showFlows ? flows : phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(`/${item.type}/${showFlows ? item.id : selectedChecklistId}`) }]">
+              <a href="#" @click="showFlows ? handleChecklistClick(item.id) : navigateToPhase(item)">
+                <img class="icon" :src="isActiveRoute(`/${item.type}/${showFlows ? item.id : selectedChecklistId}`) ? dotsNineWhiteIcon : dotsNineIcon">
+                <span>{{ item.name }}</span>
               </a>
             </div>
           </div>
-          <button v-if="!showChecklists" class="add-step-btn" @click="addPhase"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
+          <button v-if="!showFlows" class="add-step-btn" @click="showPopup = true"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
+          <AddPhasePopup 
+            :isOpen="showPopup" 
+            @add-phase="handleAddPhase" 
+            @close-popup="showPopup = false"
+          />
         </div>
-        <img v-if="!showChecklists" src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
+        <img v-if="!showFlows" src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
       </div>
     </div>
   </template>
@@ -83,8 +81,12 @@
   import dotsNineIcon from '@/assets/icons/DotsNine.svg';
   import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
   import { getChecklists } from '@/api/api.js';
+  import AddPhasePopup from './PopUp.vue';
   
   export default {
+    components: {
+      AddPhasePopup,
+    },
     data() {
       return {
         token: null,
@@ -92,21 +94,22 @@
         isSecondSidebarOpen: false,
         clickedIcon: null,
         selectedChecklistId: null,
-        showChecklists: true,
-        checklists: [],
+        showFlows: true,
+        flows: [],
         phases: [
-          { name: "Checklist", router: "/checklist" },
+          { id: 0, name: "Checklist", content: [], type: "checklist" },
         ],
-        fetchInterval: null, // To hold the interval ID
+        showPopup: false,
+        fetchInterval: null, 
       };
     },
     created() {
-      this.token = sessionStorage.getItem('token');
-      this.loadChecklists();
-      this.startFetchingChecklists(); // Start the continuous fetch
+      this.token = sessionStorage.getItem('authToken');
+      this.loadFlows();
+      this.startFetchingFlows();
     },
     beforeDestroy() {
-      clearInterval(this.fetchInterval); // Clear the interval when the component is destroyed
+      clearInterval(this.fetchInterval);
     },
     computed: {
       dotsNineIcon() {
@@ -117,27 +120,28 @@
       },
     },
     methods: {
-      loadChecklists() {
-        getChecklists()
+      loadFlows() {
+        getChecklists(this.token)
           .then((response) => {
-            this.checklists = response.data;
-            console.log("CHECKLISTS", response.data);
+            this.flows = response.data;
+            console.log("FLOWS", response.data);
           })
           .catch((error) => {
-            console.error("Error fetching checklists:", error);
+            console.error("Error fetching flows:", error);
           });
       },
-      startFetchingChecklists() {
+      startFetchingFlows() {
         this.fetchInterval = setInterval(() => {
-          this.loadChecklists(); // Fetch checklists continuously
-        }, 5000); // Fetch every 5 seconds (adjust as necessary)
+          this.loadFlows();
+        }, 5000);
       },
       handleChecklistClick(id) {
         this.selectedChecklistId = id;
-        this.showChecklists = false;
+        this.showFlows = false;
       },
-      navigateToPhase() {
-        this.$router.push(`/checklist/${this.selectedChecklistId}`);
+      navigateToPhase(phase) {
+        const routeType = phase.type;
+        this.$router.push(`/${routeType}/${this.selectedChecklistId}`);
       },
       isActiveRoute(path) {
         const route = useRoute();
@@ -157,6 +161,10 @@
       },
       clickIcon(iconName) {
         this.clickedIcon = iconName;
+      },
+      handleAddPhase(newPhase) {
+        this.phases.push(newPhase);
+        this.showPopup = false;
       },
       addPhase() {
         const newPhaseName = `Nueva fase ${this.phases.length + 1}`;

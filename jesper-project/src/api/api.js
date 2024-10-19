@@ -1,39 +1,39 @@
 import axios from 'axios';
 
-const API_URL = 'http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/server-api';
-const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyODYwNjUxOSwiZXhwIjoxNzI4NjQyNTE5fQ.lbKu6odsp-3B7gLn-m42RZgWTlmUEJ8jZN8ddKpHWtk'
+const API_URL = 'http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com';
+//const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyOTE3NTM1NiwiZXhwIjoxNzI5MjExMzU2fQ.EPbvudw9lAsQMN54PGZzHU14AlPJ_CaeWha56V9uG6U'
 
-export const postNewChecklist = (prompt) => {
-  return axios.post(`http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/workers-api/add-checklist-job`, 
+export const postNewChecklist = (authToken, prompt) => {
+  return axios.post(`${API_URL}/add-checklist-job`, 
     { 'text': prompt },
     {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        'Authorization': `Bearer ${authToken}`,
       }
     }
   );
 };
 
-export const getChecklists = () => {
+export const getChecklists = (authToken) => {
   return axios.get(`${API_URL}/checklist`, {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 };
 
-export const getChecklistbyId = (checklistId) => {
+export const getChecklistbyId = (authToken, checklistId) => {
   return axios.get(`${API_URL}/checklist/${checklistId}`, {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 }
 
-export const getStepbyChecklistId = (checklistId) => {
+export const getStepbyChecklistId = (authToken, checklistId) => {
   return axios.get(`${API_URL}/checklist/${checklistId}/steps`, {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 }
@@ -54,12 +54,12 @@ export const postRegister = (username, password, mail) => {
   });
 };
 
-export const updateChecklistChanges = (checklistId, steps) => {
+export const updateChecklistChanges = (authToken, checklistId, steps) => {
   return axios.patch(`${API_URL}/checklist/${checklistId}/steps/batch/update`, 
     { 'steps': steps },
     {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 }

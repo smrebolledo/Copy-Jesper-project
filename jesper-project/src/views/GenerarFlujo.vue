@@ -77,6 +77,7 @@
     },
     data() {
       return {
+        token: null,
         selectedPreset: "Checklist mantención",
         inputPrompt: "",
         selectedPrompt: "",
@@ -86,6 +87,9 @@
         prompts: ["Checklist mantención", "Checklist inspección"]
       };
     },
+    created() {
+      this.token = sessionStorage.getItem('authToken');
+    },
     methods: {
       agregarPreset() {
         this.newChecklist = false;
@@ -94,7 +98,7 @@
       usarBase() {
         this.docAdded = false;
         this.newChecklist = true;
-        postNewChecklist(this.selectedPrompt).then(() => {
+        postNewChecklist(this.token, this.selectedPrompt).then(() => {
         this.$refs.sidebarComponent.loadChecklists();
         }).catch((error) => {
           console.error("Error creating checklist:", error);
@@ -135,7 +139,6 @@
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   }
   
-  /* Estilos de los componentes dentro del panel izquierdo */
   .info-box {
     background-color: #e6f7ff;
     padding: 20px;
@@ -168,9 +171,8 @@
     background-color: #5a55d3;
   }
   
-  /* Añadir estilos adicionales para mejor diseño */
   select {
-    width: calc(100% - 100px); /* Deja espacio para el botón de agregar */
+    width: calc(100% - 100px);
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 5px;

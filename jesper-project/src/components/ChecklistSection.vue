@@ -73,6 +73,7 @@
         const questionHeight = 105;
         const numberOfQuestions = this.filterQuestions.length; 
         return baseHeight + (numberOfQuestions * questionHeight);
+        
       },
 
       getBottomSectionHeight() {
@@ -106,6 +107,7 @@
             order: order,
         };
         this.section.questions.push(newQuestion);
+        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
 
@@ -115,10 +117,11 @@
 
       handleMoveQuestion({ from, to }) {
         const questionToMove = this.section.questions.splice(from, 1)[0];
-        questionToMove.order = to + 1;
-        console.log("moved", questionToMove.order);
+        const questionMoved = this.section.questions[to];
         this.section.questions.splice(to, 0, questionToMove);
-        console.log("new steps", this.section.questions);
+        questionToMove.order = to + 1;
+        questionMoved.order = from + 1;
+        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
     }

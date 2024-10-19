@@ -5,6 +5,7 @@ import Checklist from '@/views/Checklist.vue';
 import GenerarFlujo from '@/views/GenerarFlujo.vue';
 import EnProceso from '@/views/EnProceso.vue';
 import Login from '@/views/Login.vue';
+import Caracterizacion from '@/views/Caracterizacion.vue';
 
 const routes = [
   {
@@ -23,6 +24,16 @@ const routes = [
     component: DetalleObjeto,
   },
   {
+    path: '/generar',
+    name: 'GenerarFlujo',
+    component: GenerarFlujo,
+  },
+  {
+    path: '/enproceso',
+    name: 'EnProceso',
+    component: EnProceso,
+  },
+  {
     path: '/checklist',
     name: 'Checklist',
     component: Checklist
@@ -34,14 +45,10 @@ const routes = [
     props: true,
   },
   {
-    path: '/generar',
-    name: 'GenerarFlujo',
-    component: GenerarFlujo,
-  },
-  {
-    path: '/enproceso',
-    name: 'EnProceso',
-    component: EnProceso,
+    path: '/caracterizacion/:id',
+    name: 'Caracterizacion',
+    component: Caracterizacion,
+    props: true,
   }
 ];
 

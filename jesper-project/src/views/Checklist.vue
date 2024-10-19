@@ -75,7 +75,7 @@
       };
     },
     created() {
-      this.token = sessionStorage.getItem('token');
+      this.token = sessionStorage.getItem('authToken');
       this.fetchChecklist();
     },
     watch: {
@@ -87,7 +87,7 @@
       async fetchChecklist() {
         this.id = this.$route.params.id;
         try {
-          const response = await getChecklistbyId(this.id);
+          const response = await getChecklistbyId(this.token, this.id);
           this.name = response.data.name;
           this.description = response.data.description;
           this.fetchSteps(this.id);
@@ -99,7 +99,7 @@
       async fetchSteps() {
         const check_id = this.$route.params.id;
         try {
-          const response = await getStepbyChecklistId(check_id);
+          const response = await getStepbyChecklistId(this.token, check_id);
           this.sections[0].questions = response.data;
           this.recalculateHeights();
           console.log("STEPS: ", response.data);
@@ -110,7 +110,7 @@
       async saveChecklist() {
         try {
           const steps = this.sections[0].questions;
-          const response = await updateChecklistChanges(this.id, steps);
+          const response = await updateChecklistChanges(this.token, this.id, steps);
           console.log("steps updated successfully");
         } catch (error) {
           console.error("Error fetching checklist:", error);
@@ -127,7 +127,7 @@
         this.sections.forEach((section, index) => {
           section.title = `Nombre de la sección ${index + 1}`;
         });
-        this.recalculateHeights(); //changed position
+        this.recalculateHeights();
       },
       recalculateHeights() {
         this.$nextTick(() => {
@@ -201,7 +201,7 @@ body {
 .flow-header .new-flow {
   display: flex;
   flex-direction: column;
-  margin-left: 10px; /* Add space between icon and text */
+  margin-left: 10px; 
 }
 
 .flow-header .new-flow h1 {
