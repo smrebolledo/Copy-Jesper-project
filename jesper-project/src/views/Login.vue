@@ -28,7 +28,6 @@
           <button type="submit" class="submit-button">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</button>
         </form>
         
-        <!-- Error Message -->
         <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
         
         <button class="toggle-button" @click="toggleForm">{{ isLogin ? 'Registrarse' : 'Iniciar Sesión' }}</button>
@@ -50,12 +49,12 @@
         name: '',
         email: '',
         password: '',
-        errorMessage: '' // Error message state
+        errorMessage: '' 
       };
     },
     methods: {
       async handleSubmit() {
-        this.errorMessage = ''; // Reset error message on each submit
+        this.errorMessage = '';
         try {
           let response;
           if (this.isLogin) {
@@ -66,17 +65,18 @@
             console.log('Registration successful:', response.data);
           }
           this.$router.push('/');
-          const token = response.data.token;
+          const token = response.data.access_token;
+          console.log("TOKEN", token);
           sessionStorage.setItem('authToken', token);
         } catch (error) {
           console.error('Error during login/registration:', error);
-          this.errorMessage = 'La información ingresada es incorrecta. Por favor, inténtelo nuevamente.'; // Set error message
+          this.errorMessage = 'La información ingresada es incorrecta. Por favor, inténtelo nuevamente.';
         }
       },
       toggleForm() {
         this.isLogin = !this.isLogin;
         this.name = '';
-        this.errorMessage = ''; // Clear error when toggling forms
+        this.errorMessage = '';
       }
     }
   };
@@ -136,7 +136,6 @@
     text-decoration: underline;
   }
   
-  /* Error Message Style */
   .error-message {
     color: red;
     text-align: center;

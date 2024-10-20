@@ -3,7 +3,7 @@
       <div class="top-section">
         <div class="section-name"> 
           <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
-          <p>{{ section.title }}</p>
+          <p>{{ section.name }}</p>
         </div>
         <div class="section-actions">
           <div class="action" @click="addQuestion"><img src="@/assets/icons/PlusDown.svg"></div>
@@ -49,12 +49,15 @@
     },
     computed: {
       filterQuestions() {
+        if (!Array.isArray(this.section.questions)) {
+          return []
+        }
+      
         this.section.questions.forEach(question => {
             if (!question.action) {
             question.action = ''; 
             }
         });
-
         return this.section.questions.filter(question => question.action !== 'delete');
       },
     },
@@ -73,6 +76,7 @@
         const questionHeight = 105;
         const numberOfQuestions = this.filterQuestions.length; 
         return baseHeight + (numberOfQuestions * questionHeight);
+        
       },
 
       getBottomSectionHeight() {
@@ -106,6 +110,7 @@
             order: order,
         };
         this.section.questions.push(newQuestion);
+        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
 
@@ -115,10 +120,11 @@
 
       handleMoveQuestion({ from, to }) {
         const questionToMove = this.section.questions.splice(from, 1)[0];
-        questionToMove.order = to + 1;
-        console.log("moved", questionToMove.order);
+        const questionMoved = this.section.questions[to];
         this.section.questions.splice(to, 0, questionToMove);
-        console.log("new steps", this.section.questions);
+        questionToMove.order = to + 1;
+        questionMoved.order = from + 1;
+        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
     }

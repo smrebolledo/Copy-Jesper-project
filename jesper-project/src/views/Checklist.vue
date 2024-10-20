@@ -47,7 +47,7 @@
   <script>
   import Sidebar from '@/components/Sidebar.vue';
   import Section from '@/components/ChecklistSection.vue';
-  import { getChecklistbyId, getStepbyChecklistId, updateChecklistChanges } from '@/api/api.js';
+  import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
 
   export default {
     components: {
@@ -60,12 +60,14 @@
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
         id: null,
+        workflowId: null,
         name: '',
         description: '',
         steps: [],
         sections: [
           {
-            title: "Nombre de la sección 1",
+            id: 0,
+            name: "Nombre de la sección 1",
             questions: [
               { description: "Pregunta 1", answer: "" },
               { description: "Pregunta 2", answer: "" },
@@ -74,44 +76,56 @@
         ],
       };
     },
-    created() {
-      this.token = sessionStorage.getItem('token');
-      this.fetchChecklist();
-    },
-    watch: {
-      '$route'(to, from) {
-        this.fetchChecklist();
-      }
+    async created() {
+      this.id = this.$route.params.checklistId;
+      this.workflowId = this.$route.params.workflowId;
+      this.token = sessionStorage.getItem('authToken');
+      await this.fetchWorkflows();
     },
     methods: {
-      async fetchChecklist() {
-        this.id = this.$route.params.id;
+      async fetchWorkflows() {
         try {
-          const response = await getChecklistbyId(this.id);
+          const response = await getWorkflowChecklistbyId(this.token, this.workflowId, this.id);
           this.name = response.data.name;
           this.description = response.data.description;
-          this.fetchSteps(this.id);
           console.log("INFO: ", response.data);
+          await this.fetchSections();
         } catch (error) {
           console.error("Error fetching checklist:", error);
         }
       },
-      async fetchSteps() {
-        const check_id = this.$route.params.id;
+      async fetchSections() {
         try {
-          const response = await getStepbyChecklistId(check_id);
-          this.sections[0].questions = response.data;
-          this.recalculateHeights();
-          console.log("STEPS: ", response.data);
+          const response = await getChecklistSections(this.token, this.id);
+          this.sections = response.data;
+          console.log("SECTIONS: ", response.data);
+
+          await Promise.all(
+            this.sections.map(async (section) => {
+              await this.fetchQuestions(section.id);
+            })
+          );
+
         } catch (error) {
-          console.error("Error fetching checklist:", error);
+          console.error("Error fetching sections:", error);
+        }
+      },
+      async fetchQuestions(sectionId) {
+        try {
+          const response = await getSectionQuestions(this.token, sectionId);
+          const sectionIndex = this.sections.findIndex((s) => s.id === sectionId);
+          this.sections[sectionIndex].questions = response.data;
+          console.log("QUESTIONS: ", response.data);
+          this.recalculateHeights();
+        } catch (error) {
+          console.error("Error fetching questions:", error);
         }
       },
       async saveChecklist() {
         try {
           const steps = this.sections[0].questions;
-          const response = await updateChecklistChanges(this.id, steps);
-          console.log("steps updated successfully");
+          const response = await updateChecklistChanges(this.token, this.id, steps);
+          console.log("questions updated successfully");
         } catch (error) {
           console.error("Error fetching checklist:", error);
         }
@@ -127,7 +141,7 @@
         this.sections.forEach((section, index) => {
           section.title = `Nombre de la sección ${index + 1}`;
         });
-        this.recalculateHeights(); //changed position
+        this.recalculateHeights();
       },
       recalculateHeights() {
         this.$nextTick(() => {
@@ -201,7 +215,7 @@ body {
 .flow-header .new-flow {
   display: flex;
   flex-direction: column;
-  margin-left: 10px; /* Add space between icon and text */
+  margin-left: 10px; 
 }
 
 .flow-header .new-flow h1 {

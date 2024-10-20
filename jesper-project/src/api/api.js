@@ -1,39 +1,79 @@
 import axios from 'axios';
 
-const API_URL = 'http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/server-api';
-const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyODYwNjUxOSwiZXhwIjoxNzI4NjQyNTE5fQ.lbKu6odsp-3B7gLn-m42RZgWTlmUEJ8jZN8ddKpHWtk'
+const API_URL = 'https://jesperai-api.acroventus.com';
+//const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyOTE3NTM1NiwiZXhwIjoxNzI5MjExMzU2fQ.EPbvudw9lAsQMN54PGZzHU14AlPJ_CaeWha56V9uG6U'
 
-export const postNewChecklist = (prompt) => {
-  return axios.post(`http://ec2-18-219-185-10.us-east-2.compute.amazonaws.com/workers-api/add-checklist-job`, 
+export const postNewChecklist = (authToken, prompt) => {
+  return axios.post(`${API_URL}/add-checklist-job`, 
     { 'text': prompt },
     {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        'Authorization': `Bearer ${authToken}`,
       }
     }
   );
 };
 
-export const getChecklists = () => {
-  return axios.get(`${API_URL}/checklist`, {
+export const getWorkflows = (authToken) => {
+  return axios.get(`${API_URL}/workflows`, {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 };
 
-export const getChecklistbyId = (checklistId) => {
-  return axios.get(`${API_URL}/checklist/${checklistId}`, {
+export const getWorkflowbyId = (authToken, workflowId) => {
+  return axios.get(`${API_URL}/workflows/${workflowId}`, {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 }
 
-export const getStepbyChecklistId = (checklistId) => {
+export const getWorkflowChecklists = (authToken, workflowId) => {
+  return axios.get(`${API_URL}/workflows/${workflowId}/checklists`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getWorkflowChecklistbyId = (authToken, workflowId, checklistId) => {
+  return axios.get(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getChecklistSections = (authToken, checklistId) => {
+  return axios.get(`${API_URL}/checklists/${checklistId}/sections`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getChecklistSectionbyId = (authToken, checklistId, sectionId) => {
+  return axios.get(`${API_URL}/checklists/${checklistId}/sections/${sectionId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getSectionQuestions = (authToken, sectionId) => {
+  return axios.get(`${API_URL}/sections/${sectionId}/questions`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getStepbyChecklistId = (authToken, checklistId) => {
   return axios.get(`${API_URL}/checklist/${checklistId}/steps`, {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 }
@@ -54,12 +94,12 @@ export const postRegister = (username, password, mail) => {
   });
 };
 
-export const updateChecklistChanges = (checklistId, steps) => {
+export const updateChecklistChanges = (authToken, checklistId, steps) => {
   return axios.patch(`${API_URL}/checklist/${checklistId}/steps/batch/update`, 
     { 'steps': steps },
     {
     headers: {
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 }
