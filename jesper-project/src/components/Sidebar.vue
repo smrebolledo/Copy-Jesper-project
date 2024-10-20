@@ -46,46 +46,22 @@
           </div>
         </div>
       </aside>
-      <div v-if="isSecondSidebarOpen" class="second-sidebar">
-        <div class="second-sidebar-header">
-          <a href="#" @click="showFlows ? closeSecondSidebar() : showFlows = true">
-            <img src="@/assets/icons/LeftArrow.svg" alt="Back Icon" />
-            {{ showFlows ? 'Atrás' : 'Flujos de trabajo' }}
-          </a>
-        </div>
-        <img src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
-        <div class="second-sidebar-content">
-          <h1>{{ showFlows ? 'Flujos de trabajo' : 'Listado de etapas' }}</h1>
-          <div class="phases-list">
-            <div v-for="(item, index) in showFlows ? flows : phases" :key="index" :class="['phase', { 'active-phase': isActiveRoute(`/${item.type}/${showFlows ? item.id : selectedChecklistId}`) }]">
-              <a href="#" @click="showFlows ? handleChecklistClick(item.id) : navigateToPhase(item)">
-                <img class="icon" :src="isActiveRoute(`/${item.type}/${showFlows ? item.id : selectedChecklistId}`) ? dotsNineWhiteIcon : dotsNineIcon">
-                <span>{{ item.name }}</span>
-              </a>
-            </div>
-          </div>
-          <button v-if="!showFlows" class="add-step-btn" @click="showPopup = true"><img src="@/assets/icons/Plus-Purple.svg"/>Añadir etapa</button>
-          <AddPhasePopup 
-            :isOpen="showPopup" 
-            @add-phase="handleAddPhase" 
-            @close-popup="showPopup = false"
-          />
-        </div>
-        <img v-if="!showFlows" src="@/assets/icons/SidebarLine.svg" class="sidebar-line">
-      </div>
+      <SecondSidebar 
+        v-if="isSecondSidebarOpen" 
+        :flows="flows"
+        @close-sidebar="closeSecondSidebar" 
+      />
     </div>
   </template>
   
   <script>
   import { useRoute } from 'vue-router';
-  import dotsNineIcon from '@/assets/icons/DotsNine.svg';
-  import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
-  import { getChecklists } from '@/api/api.js';
-  import AddPhasePopup from './PopUp.vue';
+  import { getWorkflows } from '@/api/api.js';
+  import SecondSidebar from './SecondSidebar.vue';
   
   export default {
     components: {
-      AddPhasePopup,
+      SecondSidebar,
     },
     data() {
       return {
@@ -93,13 +69,9 @@
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
         clickedIcon: null,
+        selectedFlowId: null,
         selectedChecklistId: null,
-        showFlows: true,
         flows: [],
-        phases: [
-          { id: 0, name: "Checklist", content: [], type: "checklist" },
-        ],
-        showPopup: false,
         fetchInterval: null, 
       };
     },
@@ -111,17 +83,9 @@
     beforeDestroy() {
       clearInterval(this.fetchInterval);
     },
-    computed: {
-      dotsNineIcon() {
-        return dotsNineIcon;
-      },
-      dotsNineWhiteIcon() {
-        return dotsNineWhiteIcon;
-      },
-    },
     methods: {
       loadFlows() {
-        getChecklists(this.token)
+        getWorkflows(this.token)
           .then((response) => {
             this.flows = response.data;
             console.log("FLOWS", response.data);
@@ -134,14 +98,6 @@
         this.fetchInterval = setInterval(() => {
           this.loadFlows();
         }, 5000);
-      },
-      handleChecklistClick(id) {
-        this.selectedChecklistId = id;
-        this.showFlows = false;
-      },
-      navigateToPhase(phase) {
-        const routeType = phase.type;
-        this.$router.push(`/${routeType}/${this.selectedChecklistId}`);
       },
       isActiveRoute(path) {
         const route = useRoute();
@@ -161,19 +117,6 @@
       },
       clickIcon(iconName) {
         this.clickedIcon = iconName;
-      },
-      handleAddPhase(newPhase) {
-        this.phases.push(newPhase);
-        this.showPopup = false;
-      },
-      addPhase() {
-        const newPhaseName = `Nueva fase ${this.phases.length + 1}`;
-        const newPhaseRouter = `/fase${this.phases.length + 1}`;
-        this.phases.push({ name: newPhaseName, router: newPhaseRouter });
-      },
-      setFlowView() {
-        this.setActiveList('checklist');
-        this.openSecondSidebar();
       },
     },
   };
@@ -267,76 +210,6 @@
     font-weight: bold;
 }
 
-.second-sidebar {
-  width: 256px;
-  background-color: white;
-  position: relative;
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-}
-
-.second-sidebar-header {
-  height: 44px;
-  display: flex;
-  align-items: center;
-  padding: 15px;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.second-sidebar-header a {
-  color: #1D143D;
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.second-sidebar-header img {
-  margin-right: 4px;
-}
-
-.second-sidebar-content h1 {
-  margin: 26px 21px 0px;
-  color: #372F9D;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.second-sidebar-content img{
-  width: 15px;
-}
-
-.sidebar-line {
-  margin: 0;
-}
-
-.phases-list {
-  font-size: 14px;
-  padding: 11px 9px 0px;
-}
-
-.phases-list a {
-  color: #1D143D;
-  text-decoration: none;
-}
-
-.phase {
-  height: 34px;
-  width: 238px;
-  padding: 7px 13px;
-  display: flex;
-  align-items: center;
-  border-radius: 8px;
-  text-decoration: none;
-}
-
-.phase.active-phase {
-  color: white;
-  background-color: var(--purple);
-}
-
-.phase.active-phase span{
-  color: white;
-}
-
 .icons-container {
   display: flex;
   flex-direction: column;
@@ -355,7 +228,7 @@
   border-radius: 7px;
 }
 
-.icon {
+.icons-containe .icon {
   width: 100%;
   height: 100%;
 }
@@ -363,23 +236,6 @@
 .icon-container img{
   width: 23px;
   height: 23px;
-}
-
-.add-step-btn {
-  margin: 69px 18px 24px;
-  height: 32px;
-  width: 220px;
-  padding: 6px;
-  background-color: white;
-  color: #372F9D;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  border: 1px solid #372F9D;
-  border-radius: 8px;
 }
 
   </style>

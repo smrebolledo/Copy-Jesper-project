@@ -3,7 +3,7 @@
       <div class="top-section">
         <div class="section-name"> 
           <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
-          <p>{{ section.title }}</p>
+          <p>{{ section.name }}</p>
         </div>
         <div class="section-actions">
           <div class="action" @click="addQuestion"><img src="@/assets/icons/PlusDown.svg"></div>
@@ -49,12 +49,15 @@
     },
     computed: {
       filterQuestions() {
+        if (!Array.isArray(this.section.questions)) {
+          return []
+        }
+      
         this.section.questions.forEach(question => {
             if (!question.action) {
             question.action = ''; 
             }
         });
-
         return this.section.questions.filter(question => question.action !== 'delete');
       },
     },

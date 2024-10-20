@@ -48,7 +48,7 @@
   <script>
   import Sidebar from '@/components/Sidebar.vue';
   import Question from '@/components/ChecklistQuestion.vue';
-  import { getChecklistbyId, getStepbyChecklistId, updateChecklistChanges } from '@/api/api.js';
+  import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
 
   export default {
     components: {
@@ -73,7 +73,7 @@
     created() {
       this.token = sessionStorage.getItem('token');
       this.id = this.$route.params.id;
-      this.fetchChecklist();
+      //this.fetchChecklist();
     },
     watch: {
       '$route'(to, from) {

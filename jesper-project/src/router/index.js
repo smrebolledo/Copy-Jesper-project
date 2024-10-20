@@ -39,17 +39,17 @@ const routes = [
     component: Checklist
   },
   {
-    path: '/checklist/:id',
+    path: '/workflow/:workflowId/checklist/:checklistId',
     name: 'ChecklistDetail',
     component: Checklist,
     props: true,
   },
   {
-    path: '/caracterizacion/:id',
+    path: '/workflow/:workflowId/caracterizacion/:caracterizacionId',
     name: 'Caracterizacion',
     component: Caracterizacion,
     props: true,
-  }
+  },
 ];
 
 const router = createRouter({
