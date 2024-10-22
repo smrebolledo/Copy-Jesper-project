@@ -22,7 +22,7 @@
                   <div class="link"><img src="@/assets/icons/Members.svg" class="open-icon">Miembros</div>
                 </router-link>
               </li>
-              <li :class="{ active: isActiveRoute('/') }">
+              <li :class="{ active: isActiveRoute('/objetos') }">
                 <router-link to="/">
                   <div class="link"><img src="@/assets/icons/Cube.svg" class="open-icon">Objetos</div>
                 </router-link>

@@ -1,16 +1,9 @@
 <template>
     <div class="login-register-page">
-      <Sidebar ref="sidebarComponent"/>
+      
       <div class="form-container">
         <h2 class="form-title">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</h2>
         <form @submit.prevent="handleSubmit" class="login-register-form">
-          <input
-            type="text"
-            v-model="name"
-            placeholder="Name"
-            class="form-input"
-            required
-          />
           <input
             type="email"
             v-model="email"
@@ -64,7 +57,7 @@
             response = await postRegister(this.name, this.password, this.email);
             console.log('Registration successful:', response.data);
           }
-          this.$router.push('/');
+          this.$router.push('/objetos');
           const token = response.data.access_token;
           console.log("TOKEN", token);
           sessionStorage.setItem('authToken', token);
@@ -86,7 +79,7 @@
   .login-register-page {
     display: flex;
     height: 100vh;
-    background-color: var(--background);
+    background-color: var(--purple);
   }
   
   .form-container {
