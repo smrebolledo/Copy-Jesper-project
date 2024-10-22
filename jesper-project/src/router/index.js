@@ -10,16 +10,16 @@ import Caracterizacion from '@/views/Caracterizacion.vue';
 const routes = [
   {
     path: '/',
-    name: 'ListObjetos',
-    component: ListObjetos,
-  },
-  {
-    path: '/login',
     name: 'Login',
     component: Login,
   },
   {
-    path: '/detalle', 
+    path: '/objetos',
+    name: 'ListObjetos',
+    component: ListObjetos,
+  },
+  {
+    path: '/detalle',
     name: 'DetalleObjeto',
     component: DetalleObjeto,
   },
