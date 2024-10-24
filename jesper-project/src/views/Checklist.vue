@@ -54,6 +54,12 @@
       Sidebar,
       Section
     },
+    watch: {
+      '$route'(to, from) {
+        // When route changes, reload the checklist data.
+        this.fetchWorkflows();
+      },
+    },
     data() {
       return {
         token: null,
@@ -82,6 +88,7 @@
       this.token = sessionStorage.getItem('authToken');
       await this.fetchWorkflows();
     },
+    
     methods: {
       async fetchWorkflows() {
         try {
