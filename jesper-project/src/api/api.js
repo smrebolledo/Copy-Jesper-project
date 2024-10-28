@@ -3,15 +3,17 @@ import axios from 'axios';
 const API_URL = 'https://jesperai-api.acroventus.com';
 //const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyOTE3NTM1NiwiZXhwIjoxNzI5MjExMzU2fQ.EPbvudw9lAsQMN54PGZzHU14AlPJ_CaeWha56V9uG6U'
 
-export const postNewChecklist = (authToken, prompt) => {
-  return axios.post(`${API_URL}/add-checklist-job`, 
-    { 'text': prompt },
+export const postNewChecklist = (authToken, workflowId, name) => {
+  return axios.post(`${API_URL}/workflows/${workflowId}/checklists`, 
+    { 
+      'name': name,
+      'description': ''
+    },
     {
       headers: {
         'Authorization': `Bearer ${authToken}`,
       }
-    }
-  );
+    });
 };
 
 export const getWorkflows = (authToken) => {

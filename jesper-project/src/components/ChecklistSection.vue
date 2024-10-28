@@ -1,14 +1,18 @@
 <template>
-    <section class="section">
+    <section class="section"
+        draggable="true" 
+        @dragstart="onDragStart" 
+        @dragover.prevent 
+        @drop="onDrop">
       <div class="top-section">
         <div class="section-name"> 
           <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
           <p>{{ section.name }}</p>
         </div>
         <div class="section-actions">
-          <div class="action" @click="addQuestion"><img src="@/assets/icons/PlusDown.svg"></div>
-          <div class="action"><img src="@/assets/icons/Copy.svg" /></div>
-          <div class="action" @click="deleteSection"><img src="@/assets/icons/Trash.svg" /></div>
+          <img class="action" src="@/assets/icons/PlusDown.svg" @click="addQuestion">
+          <img class="action" src="@/assets/icons/Copy.svg" />
+          <img class="action" src="@/assets/icons/Trash.svg" @click="deleteSection"/>
         </div>
       </div>
       <div class="bottom-section" :style="{ height: `${bottomSectionHeight}px` }">
@@ -76,7 +80,6 @@
         const questionHeight = 105;
         const numberOfQuestions = this.filterQuestions.length; 
         return baseHeight + (numberOfQuestions * questionHeight);
-        
       },
 
       getBottomSectionHeight() {
@@ -86,6 +89,16 @@
 
       updateBottomSectionHeight(newHeight) {
         document.documentElement.style.setProperty('--bottom-section-height', `${newHeight}px`);
+      },
+
+      onDragStart(event) {
+        //this.section.action = 'move';
+        event.dataTransfer.setData('sectionIndex', this.index);
+        event.dataTransfer.effectAllowed = "move";
+      },
+      onDrop(event) {
+        const draggedIndex = parseInt(event.dataTransfer.getData('sectionIndex'), 10);
+        this.$emit('move-section', { from: draggedIndex, to: this.index });
       },
 
       handleToggleConfig(clickedConfig) {
@@ -144,36 +157,38 @@
 }
 
 .top-section {
+  height: 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 40px;
 }
 
 .section-name {
+  z-index: 0;
   padding: 10px;
   display: flex;
   align-items: center;
 }
 
-.section-name .dots-nine-icon {
-    padding: 2.5px;
-    margin-right: 26px;
-}
-
 .section-actions {
-  height: 100%;
+  z-index: 1;
+  height: auto;
   width: 120px;
   display: flex;
   align-items: center;
 }
 
 .section-actions .action {
-  height: 100%;
+  height: auto;
   width: 40px;
   padding: 10px;
+  object-fit: contain;
   cursor: pointer;
-  margin: 0;
+}
+
+.section-name .dots-nine-icon {
+  width: 40px;
+  padding: 2.5px;
 }
 
 .bottom-section {
