@@ -23,7 +23,7 @@
             @input="updateDescription"
             @keydown.enter.prevent="saveDescription"
             @blur="saveDescription"
-            >{{ question.prompt }}</div>
+            >{{ question.name }}</div>
         </div>
       </div>
       <div class="optional-question" v-if="clickedConfig">
@@ -126,6 +126,13 @@
   .question-container.expanded {
     height: 147px;
   }
+
+  .top-section {
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
   .dots-nine-icon {
     width: 40px;

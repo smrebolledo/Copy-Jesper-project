@@ -1,17 +1,15 @@
 <template>
-    <div class="checklist-container">
+    <div class="checklist-container" :key="$route.params.checklistId">
       <Sidebar ref="sidebarComponent"/>
       <div class="checklist-main-content">
-        <div class="sidebar-icon" @click="toggleSidebarInSidebar">
-          <img src="@/assets/icons/SideLines.svg" alt="Sidebar Toggle Icon" />
-        </div>
+        <Header @toggle-sidebar="toggleSidebarInSidebar"></Header>
         <div class="flow-header">
             <div class="flow-icon">
                 <img src="@/assets/icons/Flow.svg"/>
             </div>
             <div class="new-flow">
-                <h1>Nuevo flujo de trabajo con IA</h1>
-                <p>Descripción</p>
+                <h1>{{ this.workflowName }}</h1>
+                <p>{{ this.workflowDescription }}</p>
             </div>
         </div>
 
@@ -24,15 +22,20 @@
           <h1>{{this.name}}</h1>
           <p>{{this.description}}</p>
         </div>
-  
-        <main class="checklist-main">
+
+        <div v-if="loading" class="checklist-main">
+          <p>Loading...</p>
+        </div>
+        
+        <main v-else class="checklist-main">
           <Section ref="sectionComponent"
             v-for="(section, index) in sections" 
             :key="section.title" 
             :section="section"
             :index="index"
+            @move-section="handleMoveSection"
             @delete-section="handleDeleteSection"
-          />
+          ></Section>
         </main>
   
         <div class="checklist-footer">
@@ -47,48 +50,57 @@
   <script>
   import Sidebar from '@/components/Sidebar.vue';
   import Section from '@/components/ChecklistSection.vue';
+  import Header from '@/components/Header.vue';
   import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
 
   export default {
     components: {
       Sidebar,
-      Section
-    },
-    watch: {
-      '$route'(to, from) {
-        // When route changes, reload the checklist data.
-        this.fetchWorkflows();
-      },
+      Section,
+      Header
     },
     data() {
       return {
-        token: null,
+        workflowId: this.$route.params.workflowId,
+        id: this.$route.params.checklistId,
+        token: sessionStorage.getItem('authToken'),
+        workflowName: sessionStorage.getItem('workflowName'),
+        workflowDescription: sessionStorage.getItem('workflowDescription'),
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
-        id: null,
-        workflowId: null,
         name: '',
         description: '',
+        loading: true,
         steps: [],
-        sections: [
-          {
-            id: 0,
-            name: "Nombre de la sección 1",
-            questions: [
-              { description: "Pregunta 1", answer: "" },
-              { description: "Pregunta 2", answer: "" },
-            ],
-          },
-        ],
+        sections: [],
       };
     },
     async created() {
-      this.id = this.$route.params.checklistId;
-      this.workflowId = this.$route.params.workflowId;
-      this.token = sessionStorage.getItem('authToken');
+      if (!this.token) {
+        console.error("No valid token found. Redirecting to login.");
+        this.$router.push({ name: 'Login' });
+        return;
+      }
+
       await this.fetchWorkflows();
     },
-    
+    watch: {
+      '$route.params': {
+        immediate: false,
+        handler(newParams, oldParams) {
+          if (newParams.workflowId !== oldParams.workflowId || 
+          newParams.checklistId !== oldParams.checklistId) 
+          {
+            this.loading = true;
+            this.workflowId = newParams.workflowId;
+            this.id = newParams.checklistId;
+            this.workflowName = sessionStorage.getItem('workflowName'),
+            this.workflowDescription = sessionStorage.getItem('workflowDescription'),
+            this.fetchWorkflows(); 
+          }
+        },
+      },
+    },
     methods: {
       async fetchWorkflows() {
         try {
@@ -112,6 +124,8 @@
               await this.fetchQuestions(section.id);
             })
           );
+
+          this.loading = false;
 
         } catch (error) {
           console.error("Error fetching sections:", error);
@@ -142,6 +156,16 @@
       },
       setFlowViewAsDefault() {
         this.$refs.sidebarComponent.setFlowView();
+      },
+      handleMoveSection({ from, to }) {
+        console.log("indexes: ", from, to);
+        const sectionToMove = this.sections.splice(from, 1)[0];
+        this.sections.splice(to, 0, sectionToMove);
+        this.sections.forEach((section, index) => { //implementing logic
+          section.order = index + 1;
+        });
+        console.log("new sections", this.sections);
+        //this.bottomSectionHeight = this.calculateHeight();
       },
       handleDeleteSection(sectionTitle) {
         this.sections = this.sections.filter(section => section.title !== sectionTitle);
@@ -193,6 +217,27 @@ body {
   width: 100%;
 }
 
+.sidebar-icon {
+  margin: 0 auto;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 68px;
+  max-width: 1016px;
+  background-color: var(--background);
+  cursor: pointer;
+}
+
+.sidebar-icon .sidelines {
+  height: 12px;
+}
+
+.sidebar-icon .user {
+  height: 30px;
+}
+
 .flow-header {
   display: flex;
   align-items: center;
@@ -205,18 +250,18 @@ body {
 }
 
 .flow-header .flow-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    margin: 0;
-    height: 100%;
-    width: 56px;
-    background-color: #372F9D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  width: 56px;
+  background-color: #372F9D;
 }
 
 .flow-header .flow-icon img{
-    height: 20px;
+  height: 20px;
 }
 
 .flow-header .new-flow {
@@ -336,15 +381,6 @@ body {
 
 .save-btn {
   background-color: var(--save-button);
-}
-
-.sidebar-icon {
-  margin-top: 19px;
-  margin-left: 32px;
-  width: 100%;
-  height: 64px;
-  background-color: var(--background);
-  cursor: pointer;
 }
 
 </style>

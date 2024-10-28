@@ -90,5 +90,9 @@
     background-color: #f0f0f0;
   }
 
+  .user {
+    height: 30px;
+  }
+
   </style>
   

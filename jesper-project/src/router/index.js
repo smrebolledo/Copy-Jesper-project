@@ -34,11 +34,6 @@ const routes = [
     component: EnProceso,
   },
   {
-    path: '/checklist',
-    name: 'Checklist',
-    component: Checklist
-  },
-  {
     path: '/workflow/:workflowId/checklist/:checklistId',
     name: 'ChecklistDetail',
     component: Checklist,
