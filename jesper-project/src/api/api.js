@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const API_URL = 'https://jesperai-api.acroventus.com';
-//const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyOTE3NTM1NiwiZXhwIjoxNzI5MjExMzU2fQ.EPbvudw9lAsQMN54PGZzHU14AlPJ_CaeWha56V9uG6U'
+const WORKER_URL = '';
 
 export const postNewChecklist = (authToken, workflowId, name) => {
   return axios.post(`${API_URL}/workflows/${workflowId}/checklists`, 
@@ -96,9 +96,9 @@ export const postRegister = (username, password, mail) => {
   });
 };
 
-export const updateChecklistChanges = (authToken, checklistId, steps) => {
-  return axios.patch(`${API_URL}/checklist/${checklistId}/steps/batch/update`, 
-    { 'steps': steps },
+export const updateChecklistChanges = (authToken, workflowId, checklistId, sections) => {
+  return axios.patch(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}/update-bulk`, 
+    { 'sections': sections },
     {
     headers: {
       'Authorization': `Bearer ${authToken}`,

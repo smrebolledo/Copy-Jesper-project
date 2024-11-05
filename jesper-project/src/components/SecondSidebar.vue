@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import AddPhasePopup from './PopUp.vue';
+import AddPhasePopup from './AddPhasePopUp.vue';
 import dotsNineIcon from '@/assets/icons/DotsNine.svg';
 import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
 import { useRoute } from 'vue-router';
