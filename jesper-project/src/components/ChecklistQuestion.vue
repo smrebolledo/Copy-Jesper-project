@@ -57,13 +57,8 @@
         dropdownOpen: false,
         selectedOption: "",
         type: "binary",
-        editableDescription: this.question.description,
+        editableDescription: this.question.name,
       };
-    },
-    mounted() {
-      if (!this.question.action) {
-        this.question.action = '';
-      }
     },
     computed: {
       gearIcon() {
@@ -75,7 +70,6 @@
     },
     methods: {
     onDragStart(event) {
-      this.question.action = 'move';
       event.dataTransfer.setData("text/plain", this.index);
       event.dataTransfer.effectAllowed = "move";
     },
@@ -98,15 +92,12 @@
       },
       updateDescription(event) {
         this.editableDescription = event.target.innerText;
-        console.log("NEW QUESTION EDIT", this.editableDescription);
-        this.question.description = this.editableDescription;
-        this.question.action = 'update';
+        this.question.name = this.editableDescription;
       },
       saveDescription() {
         this.$emit('update-description', { index: this.index, description: this.editableDescription });
       },
       deleteQuestion() {
-        this.question.action = 'delete';
         this.$emit('delete-question', this.index);
       }
     },

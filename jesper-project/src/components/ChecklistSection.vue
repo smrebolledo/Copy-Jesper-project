@@ -1,13 +1,19 @@
 <template>
     <section class="section"
         draggable="true" 
-        @dragstart="onDragStart" 
-        @dragover.prevent 
+        @dragstart="onDragStart"
+        @dragover.prevent="onDragOver"
         @drop="onDrop">
       <div class="top-section">
         <div class="section-name"> 
           <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
-          <p>{{ section.name }}</p>
+          <p
+            contenteditable="true"
+            class="editable-section"
+            @input="updateName"
+            @keydown.enter.prevent="saveDescription"
+            @blur="saveDescription"
+            >{{ section.name }}</p>
         </div>
         <div class="section-actions">
           <img class="action" src="@/assets/icons/PlusDown.svg" @click="addQuestion">
@@ -21,7 +27,7 @@
         </aside>
         <div class="questions">
           <Question 
-            v-for="(question, idx) in filterQuestions"
+            v-for="(question, idx) in section.questions"
             :key="idx"
             :question="question"
             :index="idx"
@@ -67,6 +73,7 @@
     },
     data() {
       return {
+        editableName: this.section.name,
         bottomSectionHeight: 30,
       };
     },
@@ -92,10 +99,12 @@
       },
 
       onDragStart(event) {
-        //this.section.action = 'move';
         event.dataTransfer.setData('sectionIndex', this.index);
         event.dataTransfer.effectAllowed = "move";
       },
+      /*onDragOver(event) {
+        this.$emit('dragging', event, this.bottomSectionHeight);
+      },*/
       onDrop(event) {
         const draggedIndex = parseInt(event.dataTransfer.getData('sectionIndex'), 10);
         this.$emit('move-section', { from: draggedIndex, to: this.index });
@@ -107,20 +116,16 @@
       },
 
       handleDeleteQuestion(questionIndex) {
-        //this.section.questions.splice(questionIndex, 1);
+        this.section.questions.splice(questionIndex, 1);
         this.bottomSectionHeight = this.calculateHeight();
       },
 
       addQuestion() {
-        const lastQuestion = this.section.questions[this.section.questions.length - 1];
-        const newId = lastQuestion ? lastQuestion.id + 1 : 0;
         const order = this.section.questions.length + 1;
-
         const newQuestion = {
-            name: '',
-            description: 'Nueva pregunta',
-            action: 'create',
             order: order,
+            name: 'Nueva pregunta',
+            type: 'yes_no',
         };
         this.section.questions.push(newQuestion);
         console.log("new questions", this.section.questions);
@@ -128,7 +133,7 @@
       },
 
       deleteSection() {
-        this.$emit('delete-section', this.section.title);
+        this.$emit('delete-section', this.section.name);
       },
 
       handleMoveQuestion({ from, to }) {
@@ -139,6 +144,11 @@
         questionMoved.order = from + 1;
         console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
+      },
+
+      updateName(event) {
+        this.editableName = event.target.innerText;
+        this.section.name = this.editableName;
       },
     }
   };
