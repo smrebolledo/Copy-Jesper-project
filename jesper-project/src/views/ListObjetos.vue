@@ -32,13 +32,13 @@
           <tbody> 
             <tr v-for="objeto in objects" :key="objeto.id">              
               <td>
-                <router-link :to="{ name: 'DetalleObjeto', params: { objetoId: objeto.id } }">
+                <router-link :to="{ name: 'DetalleObjeto', params: { objectId: objeto.id } }">
                  {{ objeto.name }}
                 </router-link></td>
               <td>{{ objeto.description }}</td>
               <td>{{ objeto.code }}</td>
               <td>{{ objeto.serialNumber }}</td>
-              <td>{{ objeto.id }}</td>
+              <td>{{ objeto.company }}</td>
               <td><button class="more-btn">...</button></td>
             </tr>
           </tbody>
