@@ -19,7 +19,7 @@ const routes = [
     component: ListObjetos,
   },
   {
-    path: '/detalle/:objetoId',
+    path: '/detalle/:objectId',
     name: 'DetalleObjeto',
     component: DetalleObjeto,
   },
@@ -32,6 +32,11 @@ const routes = [
     path: '/enproceso',
     name: 'EnProceso',
     component: EnProceso,
+  },
+  {
+    path: '/checklist',
+    name: 'Checklist',
+    component: Checklist
   },
   {
     path: '/workflow/:workflowId/checklist/:checklistId',
