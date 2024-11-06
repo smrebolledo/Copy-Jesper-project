@@ -1,17 +1,15 @@
 <template>
-    <div class="checklist-container">
+    <div class="checklist-container" ref="container" :key="$route.params.checklistId">
       <Sidebar ref="sidebarComponent"/>
       <div class="checklist-main-content">
-        <div class="sidebar-icon" @click="toggleSidebarInSidebar">
-          <img src="@/assets/icons/SideLines.svg" alt="Sidebar Toggle Icon" />
-        </div>
+        <Header @toggle-sidebar="toggleSidebarInSidebar"></Header>
         <div class="flow-header">
             <div class="flow-icon">
                 <img src="@/assets/icons/Flow.svg"/>
             </div>
             <div class="new-flow">
-                <h1>Nuevo flujo de trabajo con IA</h1>
-                <p>Descripción</p>
+                <h1>{{ this.workflowName }}</h1>
+                <p>{{ this.workflowDescription }}</p>
             </div>
         </div>
 
@@ -24,15 +22,29 @@
           <h1>{{this.name}}</h1>
           <p>{{this.description}}</p>
         </div>
-  
-        <main class="checklist-main">
+
+        <div v-if="loading" class="checklist-main">
+          <p>Loading...</p>
+        </div>
+        
+        <main v-else class="checklist-main">
           <Section ref="sectionComponent"
             v-for="(section, index) in sections" 
-            :key="section.title" 
+            :key="section.description" 
             :section="section"
             :index="index"
+            @move-section="handleMoveSection"
             @delete-section="handleDeleteSection"
-          />
+            @dragging="handleScrollOnDrag"
+          ></Section>
+
+          <Question ref="questionComponent"
+            v-for="(question, index) in (questions[0]?.questions || [])" 
+            :key="index"
+            :question="question"
+            :index="index"
+            @delete-question="handleDeleteQuestion"
+          ></Question>
         </main>
   
         <div class="checklist-footer">
@@ -47,40 +59,60 @@
   <script>
   import Sidebar from '@/components/Sidebar.vue';
   import Section from '@/components/ChecklistSection.vue';
+  import Question from '@/components/ChecklistQuestion.vue';
+  import Header from '@/components/Header.vue';
   import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
 
   export default {
     components: {
       Sidebar,
-      Section
+      Section,
+      Question,
+      Header
     },
     data() {
       return {
-        token: null,
+        workflowId: this.$route.params.workflowId,
+        id: this.$route.params.checklistId,
+        token: sessionStorage.getItem('authToken'),
+        workflowName: sessionStorage.getItem('workflowName'),
+        workflowDescription: sessionStorage.getItem('workflowDescription') || '',
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
-        id: null,
-        workflowId: null,
         name: '',
         description: '',
-        steps: [],
-        sections: [
-          {
-            id: 0,
-            name: "Nombre de la sección 1",
-            questions: [
-              { description: "Pregunta 1", answer: "" },
-              { description: "Pregunta 2", answer: "" },
-            ],
-          },
-        ],
+        loading: true,
+        questions: [],
+        sections: [],
+        scrollThreshold: 1000,
+        scrollSpeed: 10000,
       };
     },
     async created() {
-      this.id = this.$route.params.checklistId;
-      this.workflowId = this.$route.params.workflowId;
-      this.token = sessionStorage.getItem('authToken');
+      if (!this.token) {
+        console.error("No valid token found. Redirecting to login.");
+        this.$router.push({ name: 'Login' });
+        return;
+      }
+
       await this.fetchWorkflows();
+    },
+    watch: {
+      '$route.params': {
+        immediate: false,
+        handler(newParams, oldParams) {
+          if (newParams.workflowId !== oldParams.workflowId || 
+          newParams.checklistId !== oldParams.checklistId) 
+          {
+            this.loading = true;
+            this.workflowId = newParams.workflowId;
+            this.id = newParams.checklistId;
+            this.workflowName = sessionStorage.getItem('workflowName'),
+            this.workflowDescription = sessionStorage.getItem('workflowDescription'),
+            this.fetchWorkflows(); 
+          }
+        },
+      },
     },
     methods: {
       async fetchWorkflows() {
@@ -106,6 +138,8 @@
             })
           );
 
+          this.loading = false;
+
         } catch (error) {
           console.error("Error fetching sections:", error);
         }
@@ -123,9 +157,9 @@
       },
       async saveChecklist() {
         try {
-          const steps = this.sections[0].questions;
-          const response = await updateChecklistChanges(this.token, this.id, steps);
-          console.log("questions updated successfully");
+          console.log("SECTIONS", this.sections);
+          const response = await updateChecklistChanges(this.token, this.workflowId, this.id, this.sections);
+          console.log("questions updated successfully", response.data);
         } catch (error) {
           console.error("Error fetching checklist:", error);
         }
@@ -136,11 +170,30 @@
       setFlowViewAsDefault() {
         this.$refs.sidebarComponent.setFlowView();
       },
-      handleDeleteSection(sectionTitle) {
-        this.sections = this.sections.filter(section => section.title !== sectionTitle);
+      /*handleScrollOnDrag(event, height) {
+        const container = this.$refs.container;
+        const { top, bottom } = container.getBoundingClientRect();
+
+        if (event.clientY < top + this.scrollThreshold) {
+          console.log("Y, top:", event.clientY, top);
+          container.scrollTop -= this.scrollSpeed;
+        }
+        else if (event.clientY + height > bottom - this.scrollThreshold) {
+          console.log("Y, bottom:", event.clientY, bottom);
+          container.scrollTop += this.scrollSpeed;
+        }
+      },*/
+      handleMoveSection({ from, to }) {
+        const sectionToMove = this.sections.splice(from, 1)[0];
+        this.sections.splice(to, 0, sectionToMove);
+
         this.sections.forEach((section, index) => {
-          section.title = `Nombre de la sección ${index + 1}`;
+          section.order = index + 1;
         });
+        this.recalculateHeights();
+      },
+      handleDeleteSection(sectionTitle) {
+        this.sections = this.sections.filter(section => section.name !== sectionTitle);
         this.recalculateHeights();
       },
       recalculateHeights() {
@@ -153,9 +206,22 @@
       },
       addSection() {
         this.sections.push({
-          title: `Nombre de la sección ${this.sections.length + 1}`,
-          questions: [{ label: "Pregunta nueva", answer: "" }],
+          name: `Nueva sección`,
+          questions: [{ name: "Pregunta nueva", type: "yes_no" }],
         });
+      },
+      addQuestion() {
+        if (this.questions.length === 0) {
+          this.questions.push({
+            name: `Nueva sección`,
+            questions: [{ name: "Pregunta nueva", type: "yes_no" }],
+          });
+        } else {
+          this.questions[0].questions.push({ name: "Pregunta nueva", type: "yes_no" });
+        }
+      },
+      handleDeleteQuestion(questionIndex) {
+        this.questions[0].questions.splice(questionIndex, 1);
       },
     },
   };
@@ -186,6 +252,27 @@ body {
   width: 100%;
 }
 
+.sidebar-icon {
+  margin: 0 auto;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 68px;
+  max-width: 1016px;
+  background-color: var(--background);
+  cursor: pointer;
+}
+
+.sidebar-icon .sidelines {
+  height: 12px;
+}
+
+.sidebar-icon .user {
+  height: 30px;
+}
+
 .flow-header {
   display: flex;
   align-items: center;
@@ -198,18 +285,18 @@ body {
 }
 
 .flow-header .flow-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    margin: 0;
-    height: 100%;
-    width: 56px;
-    background-color: #372F9D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  width: 56px;
+  background-color: #372F9D;
 }
 
 .flow-header .flow-icon img{
-    height: 20px;
+  height: 20px;
 }
 
 .flow-header .new-flow {
@@ -329,15 +416,6 @@ body {
 
 .save-btn {
   background-color: var(--save-button);
-}
-
-.sidebar-icon {
-  margin-top: 19px;
-  margin-left: 32px;
-  width: 100%;
-  height: 64px;
-  background-color: var(--background);
-  cursor: pointer;
 }
 
 </style>

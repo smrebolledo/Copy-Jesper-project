@@ -4,6 +4,13 @@
       <div class="form-container">
         <h2 class="form-title">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</h2>
         <form @submit.prevent="handleSubmit" class="login-register-form">
+          <input v-if="!isLogin"
+            type="name"
+            v-model="name"
+            placeholder="Name"
+            class="form-input"
+            required
+          />
           <input
             type="email"
             v-model="email"
