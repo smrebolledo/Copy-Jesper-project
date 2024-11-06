@@ -24,7 +24,7 @@ const routes = [
     component: DetalleObjeto,
   },
   {
-    path: '/generar',
+    path: '/generar/:documentId',
     name: 'GenerarFlujo',
     component: GenerarFlujo,
   },
