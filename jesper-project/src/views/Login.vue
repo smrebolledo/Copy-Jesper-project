@@ -66,7 +66,6 @@
           }
           this.$router.push('/objetos');
           const token = response.data.access_token;
-          console.log("TOKEN", token);
           sessionStorage.setItem('authToken', token);
         } catch (error) {
           console.error('Error during login/registration:', error);

@@ -38,6 +38,7 @@
 
           
           <div v-if="docAdded" class="right-panel">
+            <div  v-for="(item, index) in this.preview" ></div>
             <h4>Preview</h4>
             <p>Etapa Caracterización:</p>
             <ul>
@@ -54,7 +55,7 @@
               <li>Pregunta 3 (tipo sí/no - opcional)</li>
               <li>Pregunta 4 (tipo sí/no)</li>
             </ul>
-            <button class="use-template-btn" @click="usarBase">Utilizar esta base</button>
+            <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
           </div>
 
           <div v-if="newChecklist" class="right-panel">
@@ -69,6 +70,7 @@
   
   <script>
   import { postNewChecklist } from '@/api/api';
+  import { getResultChecklist } from '@/api/api';
   import Sidebar from '@/components/Sidebar.vue';
 
   export default {
@@ -84,7 +86,9 @@
         isAgreed: false,
         docAdded: false,
         newChecklist: false,
-        prompts: ["Checklist mantención", "Checklist inspección"]
+        prompts: ["Checklist mantención", "Checklist inspección"],
+        jobId: "",
+        preview: []
       };
     },
     created() {
@@ -94,16 +98,24 @@
       agregarPreset() {
         this.newChecklist = false;
         this.docAdded = true;
+        postNewChecklist(this.token, this.selectedPrompt)
+          .then((response) => {
+            this.jobId = response.data.jobId;
+            this.showPreview();
+          });
       },
-      usarBase() {
+      async fetchPreview() {
+        try {
+          const response = await getResultChecklist(this.token, this.jobId);
+          this.preview = response.data;
+        } catch (error) {
+          console.error("Error fetching preview:", error);
+        }
+      },
+      useBase() {
         this.docAdded = false;
         this.newChecklist = true;
-        postNewChecklist(this.token, this.selectedPrompt).then(() => {
-        this.$refs.sidebarComponent.loadChecklists();
-        }).catch((error) => {
-          console.error("Error creating checklist:", error);
-        });
-        
+        this.$refs.sidebarComponent.loadChecklists();        
         console.log(this.selectedPrompt);
       },
       definePrompt(prompt) {

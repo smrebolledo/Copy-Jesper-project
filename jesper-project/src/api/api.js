@@ -1,20 +1,25 @@
 import axios from 'axios';
 
-const API_URL = 'https://jesperai-api.acroventus.com';
-const WORKER_URL = '';
+const API_URL = 'https://jesperai-api.acroventus.com'
+const WORKERS_URL = 'https://jesperai-workers.acroventus.com';
 
-export const postNewChecklist = (authToken, workflowId, name) => {
-  return axios.post(`${API_URL}/workflows/${workflowId}/checklists`, 
-    { 
-      'name': name,
-      'description': ''
-    },
+export const postNewChecklist = (authToken, prompt) => {
+  return axios.post(`${WORKERS_URL}/add-checklist-job-with-base`, 
+    { 'checklistName': prompt },
     {
       headers: {
         'Authorization': `Bearer ${authToken}`,
       }
     });
 };
+
+export const getResultChecklist = (authToken, jobId) => {
+  return axios.get(`${WORKERS_URL}/${jobId}/result`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  })
+}
 
 export const getWorkflows = (authToken) => {
   return axios.get(`${API_URL}/workflows`, {
@@ -100,6 +105,22 @@ export const updateChecklistChanges = (authToken, workflowId, checklistId, secti
   return axios.patch(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}/update-bulk`, 
     { 'sections': sections },
     {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getObjects = (authToken) => {
+  return axios.get(`${API_URL}/objects`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+};
+
+export const getObjectbyId = (authToken, objectId) => {
+  return axios.get(`${API_URL}/objects/${objectId}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },

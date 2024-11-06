@@ -88,6 +88,7 @@
   
   <script>
   import Sidebar from '@/components/Sidebar.vue';
+  import { getObjectbyId} from '@/api/api.js';
 
   export default {
     components: {
@@ -112,16 +113,12 @@
         },
       };
     },
+    created() {
+      this.id = this.$route.params.objectId;
+      this.token = sessionStorage.getItem('authToken');
+    },
     methods: {
-      editarObjeto() {
-        alert("Editar objeto");
-      },
-      agregarTag() {
-        alert("Añadir tag");
-      },
-      agregarArchivo() {
-        alert("Añadir archivo");
-      },
+      
     },
   };
   </script>
