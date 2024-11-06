@@ -19,7 +19,7 @@ const routes = [
     component: ListObjetos,
   },
   {
-    path: '/detalle',
+    path: '/detalle/:objetoId',
     name: 'DetalleObjeto',
     component: DetalleObjeto,
   },

@@ -112,3 +112,19 @@ export const updateChecklistChanges = (authToken, checklistId, steps) => {
     },
   });
 }
+
+export const getObjects = (authToken) => {
+  return axios.get(`${API_URL}/objects`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+};
+
+export const getObjectbyId = (authToken, objectId) => {
+  return axios.get(`${API_URL}/objects/${objectId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}

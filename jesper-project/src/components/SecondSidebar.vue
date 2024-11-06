@@ -72,8 +72,7 @@ export default {
         getWorkflowChecklists(this.token, this.selectedFlowId)
           .then((response) => {
             console.log("CHECKLISTS", response.data);
-            this.phases = response.data;
-            
+            this.phases = response.data;            
           })
           .catch((error) => {
             console.error("Error fetching flows:", error);
