@@ -42,18 +42,17 @@
                     <h3>Archivos asociados</h3>
                     <div>
                         <button class="add-file-btn" @click="addDocument">Añadir</button>
-                        <button class="generate-flow-btn">
-                          <router-link class="btn-link" :to="{name: 'GenerarFlujo'}"> Generar flujo </router-link> </button>
+                        <button class="generate-flow-btn" @click="generateFlow"> Generar flujo </button>
                     </div>  
                 </div>                  
                 <div class="files">
-                  <div v-for="document in this.documents" :key="document.id" class="file-item">
-                    <span class="file-icon">📄</span>
-                    <div>
-                      <p>{{ document.name }}</p>
-                    </div>
-                  </div>
-                                
+                  <div v-for="(doc, index) in this.documents" :key="doc.id" 
+                      :ref="'documentSection'"
+                      @click="selectDocument(index)"
+                      class="file-item">
+                      <span class="file-icon">📄</span>
+                      <p>{{ doc.name }}</p>
+                  </div>                                
                 </div>
               </div>
             </div>
@@ -90,6 +89,7 @@
         object: null,
         documents: [],
         newFile: "",
+        selectedDocumentId: null,
       };
     },
     async created() {
@@ -121,7 +121,33 @@
       },  
       addDocument() {
         postDocument(this.token, this.file);
-      }    
+      },
+      selectDocument(index) {
+        const section = this.$refs.documentSection[index];
+        if (this.selectedDocumentId === index){
+          section.style.backgroundColor = 'white';
+          this.selectedDocumentId = null;
+        }
+        else
+        {
+          if (this.selectedDocumentId !== null) {
+            this.$refs.documentSection[this.selectedDocumentId].style.backgroundColor = 'white';
+          }
+          section.style.backgroundColor = '#dbeaff';
+          this.selectedDocumentId = index;
+        }
+      },
+      generateFlow() {
+        if (this.selectedDocumentId !== null){
+          this.$router.push({
+            name: 'GenerarFlujo',
+            params: { documentId: this.selectedDocumentId},
+          });
+        }
+        else {
+          alert("Ningún documento ha sido seleccionado")
+        }      
+      }
     },
   };
   </script>
