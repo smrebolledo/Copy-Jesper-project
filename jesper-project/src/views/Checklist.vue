@@ -19,8 +19,8 @@
               <div class="tag"><p>Checklist</p></div>
               <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
           </div>
-          <h1>{{this.name}}</h1>
-          <p>{{this.description}}</p>
+          <h1 contenteditable="true" @input="updateChecklistName">{{this.name}}</h1>
+          <p contenteditable="true" @input="updateChecklistDescription">{{this.description}}</p>
         </div>
 
         <div v-if="loading" class="checklist-main">
@@ -77,10 +77,14 @@
         token: sessionStorage.getItem('authToken'),
         workflowName: sessionStorage.getItem('workflowName'),
         workflowDescription: sessionStorage.getItem('workflowDescription') || '',
-        isSidebarOpen: true,
-        isSecondSidebarOpen: false,
+
+        editableChecklistName: '',
+        editableChecklistDescription: '',
         name: '',
         description: '',
+
+        isSidebarOpen: true,
+        isSecondSidebarOpen: false,
         loading: true,
         questions: [],
         sections: [],
@@ -119,7 +123,9 @@
         try {
           const response = await getWorkflowChecklistbyId(this.token, this.workflowId, this.id);
           this.name = response.data.name;
+          this.editableChecklistName = response.data.name;
           this.description = response.data.description;
+          this.editableChecklistDescription = response.data.description;
           console.log("INFO: ", response.data);
           await this.fetchSections();
         } catch (error) {
@@ -223,6 +229,16 @@
       handleDeleteQuestion(questionIndex) {
         this.questions[0].questions.splice(questionIndex, 1);
       },
+
+      updateChecklistName(event) {
+        this.editableChecklistName = event.target.innerText;
+        this.name = this.editableChecklistName;
+      },
+      updateChecklistDescription(event) {
+        this.editableChecklistDescription = event.target.innerText;
+        this.description = this.editableChecklistDescription;
+      },
+      
     },
   };
   </script>
