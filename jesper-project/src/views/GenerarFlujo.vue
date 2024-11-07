@@ -65,7 +65,7 @@
   </template>
   
   <script>
-  import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow } from '@/api/api';
+  import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow } from '@/api/api';
   import Sidebar from '@/components/Sidebar.vue';
 
   export default {
@@ -88,7 +88,8 @@
         prompts: ["Checklist mantención", "Checklist inspección"],
         jobId: "",
         statusPreview: "",
-        preview: []
+        preview: [],
+        workflow: null,
       };
     },
     async created() {
@@ -120,7 +121,7 @@
           });
       },
       agregarPreset() {
-        console.log(this.token, this.selectedPrompt, this.inputPrompt, this.document.url);
+        console.log("Agregar", this.token, this.selectedPrompt, this.inputPrompt, this.document.url);
         postPreviewWorkflow(this.token, this.selectedPrompt, this.inputPrompt, this.document.url)
           .then((response) => {
             this.jobId = response.data.jobId;
@@ -156,6 +157,7 @@
       fetchPreview() {
         return getPreviewWorkflow(this.token, this.jobId)
         .then((response) => {
+          //this.workflow = response.data.result.workflow;
           this.statusPreview = response.data.status;
           this.preview = response.data.result.workflow;
         })
@@ -166,13 +168,23 @@
       useBase() {
         this.docAdded = false;
         this.newChecklist = true;
-        this.$refs.sidebarComponent.loadChecklists();        
+        this.postNewWorkflow();     
         console.log(this.selectedPrompt);
       },
       definePrompt(prompt) {
         console.log(prompt);
         this.selectedPrompt = prompt;
-      }
+      },
+      postNewWorkflow() {
+        console.log("POST", this.token, this.objectId, this.preview);
+        postWorkflow(this.token, parseInt(this.objectId, 10), this.preview)
+          .then((response) => {
+            console.log("RESPONSE WORKFLOW", response.data);
+          })
+          .catch((error) => {
+            console.error("Error posting preview:", error)
+          });
+      },
     }
   };
   </script>

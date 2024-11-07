@@ -17,7 +17,7 @@ export const postNewChecklist = (authToken, prompt) => {
 
 export const postPreviewWorkflow = (authToken, flowName, text, url) => {
   return axios.post(`${WORKERS_URL}/generate-workflow`,
-    {workflowName: flowName, promptedText: text, documentUrl: url},
+    {'workflowName': flowName, 'promptedText': text, 'documentUrl': url},
     {
       headers: {
         'Authorization': `Bearer ${authToken}`,
@@ -27,7 +27,7 @@ export const postPreviewWorkflow = (authToken, flowName, text, url) => {
 };
 
 export const getPreviewWorkflow = (authToken) => {
-  return axios.get(`${WORKERS_URL}/43/workflow-result`, {
+  return axios.get(`${WORKERS_URL}/14/workflow-result`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -151,6 +151,16 @@ export const getObjectDocuments = (authToken, objectId) => {
 
 export const getObjectDocumentbyId = (authToken, objectId, documentId) => {
   return axios.get(`${API_URL}/objects/${objectId}/document/${documentId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const postWorkflow = (authToken, objectId, workflow) => {
+  return axios.post(`${API_URL}/objects/${objectId}/workflows/ai-create`, 
+    workflow,
+    {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
