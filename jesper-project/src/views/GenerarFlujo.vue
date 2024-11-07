@@ -35,23 +35,22 @@
 
           
           <div v-if="docAdded" class="right-panel">
-            <div  v-for="(item, index) in this.preview" ></div>
-            <h4>Preview</h4>
-            <p>Etapa Caracterización:</p>
-            <ul>
-              <li>Nombre Inspector</li>
-              <li>Fecha inspección</li>
-              <li>Código del objeto</li>
-            </ul>
-            <p>Etapa Checklist:</p>
-            <ul>
-              <li>Nombre de la sección 1</li>
-              <li>Pregunta 1 (tipo sí/no)</li>
-              <li>Pregunta 2 (tipo sí/no)</li>
-              <li>Nombre de la sección 2</li>
-              <li>Pregunta 3 (tipo sí/no - opcional)</li>
-              <li>Pregunta 4 (tipo sí/no)</li>
-            </ul>
+            <h3>Preview</h3>
+            <h4>Nombre: {{ this.preview.name }}</h4>
+            <p> {{ this.preview.description }}</p>
+
+            <div v-for="list in this.preview.checklists" :key="list.name">
+              <p> {{ list.name }}</p>
+
+              <ul v-for="section in list.sections" :key="section.name">
+                <li> {{ section.name }}</li>
+
+                <ul v-for="question in section.questions" :key="question.name">
+                  <li> {{ question.name }} </li> 
+                </ul>
+              </ul>
+            </div>
+            
             <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
           </div>
 
@@ -158,7 +157,7 @@
         return getPreviewWorkflow(this.token, this.jobId)
         .then((response) => {
           this.statusPreview = response.data.status;
-          this.preview = response.data;
+          this.preview = response.data.result.workflow;
         })
         .catch((error) => {
           console.log("Error fetching preview:", error)

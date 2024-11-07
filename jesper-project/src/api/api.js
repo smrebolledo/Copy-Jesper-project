@@ -27,7 +27,7 @@ export const postPreviewWorkflow = (authToken, flowName, text, url) => {
 };
 
 export const getPreviewWorkflow = (authToken) => {
-  return axios.get(`${WORKERS_URL}/25/workflow-result`, {
+  return axios.get(`${WORKERS_URL}/43/workflow-result`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
