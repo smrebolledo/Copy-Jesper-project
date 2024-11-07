@@ -48,7 +48,7 @@
                 <div class="files">
                   <div v-for="(doc, index) in this.documents" :key="doc.id" 
                       :ref="'documentSection'"
-                      @click="selectDocument(index)"
+                      @click="selectDocument(doc.id, index)"
                       class="file-item">
                       <span class="file-icon">📄</span>
                       <p>{{ doc.name }}</p>
@@ -122,26 +122,26 @@
       addDocument() {
         postDocument(this.token, this.file);
       },
-      selectDocument(index) {
+      selectDocument(id, index) {
         const section = this.$refs.documentSection[index];
-        if (this.selectedDocumentId === index){
+        if (this.selectedDocumentId === id){
           section.style.backgroundColor = 'white';
           this.selectedDocumentId = null;
         }
         else
         {
           if (this.selectedDocumentId !== null) {
-            this.$refs.documentSection[this.selectedDocumentId].style.backgroundColor = 'white';
+            this.$refs.documentSection[index].style.backgroundColor = 'white';
           }
           section.style.backgroundColor = '#dbeaff';
-          this.selectedDocumentId = index;
+          this.selectedDocumentId = id;
         }
       },
       generateFlow() {
         if (this.selectedDocumentId !== null){
           this.$router.push({
             name: 'GenerarFlujo',
-            params: { documentId: this.selectedDocumentId},
+            params: { objectId: this.id, documentId: this.selectedDocumentId},
           });
         }
         else {
