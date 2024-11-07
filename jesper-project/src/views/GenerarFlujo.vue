@@ -4,7 +4,6 @@
   
       <div class="content">
         <header class="header">
-          <h2>Objeto: Nombre del objeto</h2>
           <h3>Generación de flujo con IA</h3>
         </header>
   
@@ -14,13 +13,11 @@
               <h4>Generar flujo</h4>
               <p>Para generar un flujo a partir de los archivos asociados, debes escribir cuál será el requerimiento del checklist y su respectiva caracterización.</p>
             </div>
-  
-            
+              
             <div class="object-info">
-              <label>Objeto</label>
-              <p>Nombre del objeto - COD1234</p>
-            </div>
-  
+              <h4>Objeto: {{ this.object.name }} - {{ this.object.code }}</h4>
+              <h4>Documento: {{ this.document.name }}</h4>
+            </div>  
             
             <div class="dropdown">
               <label>Preset prompts</label>
@@ -69,8 +66,7 @@
   </template>
   
   <script>
-  import { postNewChecklist } from '@/api/api';
-  import { getResultChecklist } from '@/api/api';
+  import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow } from '@/api/api';
   import Sidebar from '@/components/Sidebar.vue';
 
   export default {
@@ -80,6 +76,10 @@
     data() {
       return {
         token: null,
+        objectId: null,
+        object: null,
+        documentId: null,
+        document: null,
         selectedPreset: "Checklist mantención",
         inputPrompt: "",
         selectedPrompt: "",
@@ -88,29 +88,81 @@
         newChecklist: false,
         prompts: ["Checklist mantención", "Checklist inspección"],
         jobId: "",
+        statusPreview: "",
         preview: []
       };
     },
-    created() {
+    async created() {
+      this.objectId = this.$route.params.objectId;
+      this.documentId = this.$route.params.documentId;
       this.token = sessionStorage.getItem('authToken');
+      await this.loadData();
     },
     methods: {
-      agregarPreset() {
-        this.newChecklist = false;
-        this.docAdded = true;
-        postNewChecklist(this.token, this.selectedPrompt)
+      loadData() {
+        getObjectbyId(this.token, this.objectId)
           .then((response) => {
-            this.jobId = response.data.jobId;
-            this.showPreview();
+            this.object = response.data;
+            console.log("OBJECT", response.data);
+            this.loadDocument();
+          })
+          .catch((error) => {
+            console.error("Error fetching object:", error);
           });
       },
-      async fetchPreview() {
-        try {
-          const response = await getResultChecklist(this.token, this.jobId);
+      loadDocument() {
+        getObjectDocumentbyId(this.token, this.objectId, this.documentId)
+          .then((response) => {
+            this.document = response.data;
+            console.log("DOCUMENT", response.data);
+          })
+          .catch((error) => {
+            console.error("Error fetching document:", error)
+          });
+      },
+      agregarPreset() {
+        console.log(this.token, this.selectedPrompt, this.inputPrompt, this.document.url);
+        postPreviewWorkflow(this.token, this.selectedPrompt, this.inputPrompt, this.document.url)
+          .then((response) => {
+            this.jobId = response.data.jobId;
+            console.log(this.jobId);
+            this.showPreview();
+          })
+          .catch((error) => {
+            console.error("Error posting preview:", error)
+          });
+      },
+      showPreview() {
+        this.checkPreviewStatus();     
+        this.newChecklist = false;
+        this.docAdded = true;
+      },
+      checkPreviewStatus() {
+        this.fetchPreview()
+          .then(() => {
+            console.log(this.statusPreview);
+            if (this.statusPreview === "Job is active") {
+              console.log("El trabajo aún está activo, reintentando...");
+              setTimeout(() => {
+                this.checkPreviewStatus();
+              }, 1000); 
+            } else {
+              console.log("Trabajo completado:", this.preview);
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching preview:", error);
+          });
+      },
+      fetchPreview() {
+        return getPreviewWorkflow(this.token, this.jobId)
+        .then((response) => {
+          this.statusPreview = response.data.status;
           this.preview = response.data;
-        } catch (error) {
-          console.error("Error fetching preview:", error);
-        }
+        })
+        .catch((error) => {
+          console.log("Error fetching preview:", error)
+        })
       },
       useBase() {
         this.docAdded = false;
