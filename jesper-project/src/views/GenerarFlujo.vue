@@ -4,7 +4,6 @@
   
       <div class="content">
         <header class="header">
-          <h2>Objeto: Nombre del objeto</h2>
           <h3>Generación de flujo con IA</h3>
         </header>
   
@@ -14,13 +13,11 @@
               <h4>Generar flujo</h4>
               <p>Para generar un flujo a partir de los archivos asociados, debes escribir cuál será el requerimiento del checklist y su respectiva caracterización.</p>
             </div>
-  
-            
+              
             <div class="object-info">
-              <label>Objeto</label>
-              <p>Nombre del objeto - COD1234</p>
-            </div>
-  
+              <h4>Objeto: {{ this.object.name }} - {{ this.object.code }}</h4>
+              <h4>Documento: {{ this.document.name }}</h4>
+            </div>  
             
             <div class="dropdown">
               <label>Preset prompts</label>
@@ -38,23 +35,23 @@
 
           
           <div v-if="docAdded" class="right-panel">
-            <h4>Preview</h4>
-            <p>Etapa Caracterización:</p>
-            <ul>
-              <li>Nombre Inspector</li>
-              <li>Fecha inspección</li>
-              <li>Código del objeto</li>
-            </ul>
-            <p>Etapa Checklist:</p>
-            <ul>
-              <li>Nombre de la sección 1</li>
-              <li>Pregunta 1 (tipo sí/no)</li>
-              <li>Pregunta 2 (tipo sí/no)</li>
-              <li>Nombre de la sección 2</li>
-              <li>Pregunta 3 (tipo sí/no - opcional)</li>
-              <li>Pregunta 4 (tipo sí/no)</li>
-            </ul>
-            <button class="use-template-btn" @click="usarBase">Utilizar esta base</button>
+            <h3>Preview</h3>
+            <h4>Nombre: {{ this.preview.name }}</h4>
+            <p> {{ this.preview.description }}</p>
+
+            <div v-for="list in this.preview.checklists" :key="list.name">
+              <p> {{ list.name }}</p>
+
+              <ul v-for="section in list.sections" :key="section.name">
+                <li> {{ section.name }}</li>
+
+                <ul v-for="question in section.questions" :key="question.name">
+                  <li> {{ question.name }} </li> 
+                </ul>
+              </ul>
+            </div>
+            
+            <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
           </div>
 
           <div v-if="newChecklist" class="right-panel">
@@ -68,7 +65,7 @@
   </template>
   
   <script>
-  import { postNewChecklist } from '@/api/api';
+  import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow } from '@/api/api';
   import Sidebar from '@/components/Sidebar.vue';
 
   export default {
@@ -77,35 +74,117 @@
     },
     data() {
       return {
+        token: null,
+        objectId: null,
+        object: null,
+        documentId: null,
+        document: null,
         selectedPreset: "Checklist mantención",
         inputPrompt: "",
         selectedPrompt: "",
         isAgreed: false,
         docAdded: false,
         newChecklist: false,
-        prompts: ["Checklist mantención", "Checklist inspección"]
+        prompts: ["Checklist mantención", "Checklist inspección"],
+        jobId: "",
+        statusPreview: "",
+        preview: [],
+        workflow: null,
       };
     },
+    async created() {
+      this.objectId = this.$route.params.objectId;
+      this.documentId = this.$route.params.documentId;
+      this.token = sessionStorage.getItem('authToken');
+      await this.loadData();
+    },
     methods: {
+      loadData() {
+        getObjectbyId(this.token, this.objectId)
+          .then((response) => {
+            this.object = response.data;
+            console.log("OBJECT", response.data);
+            this.loadDocument();
+          })
+          .catch((error) => {
+            console.error("Error fetching object:", error);
+          });
+      },
+      loadDocument() {
+        getObjectDocumentbyId(this.token, this.objectId, this.documentId)
+          .then((response) => {
+            this.document = response.data;
+            console.log("DOCUMENT", response.data);
+          })
+          .catch((error) => {
+            console.error("Error fetching document:", error)
+          });
+      },
       agregarPreset() {
+        console.log("Agregar", this.token, this.selectedPrompt, this.inputPrompt, this.document.url);
+        postPreviewWorkflow(this.token, this.selectedPrompt, this.inputPrompt, this.document.url)
+          .then((response) => {
+            this.jobId = response.data.jobId;
+            console.log(this.jobId);
+            this.showPreview();
+          })
+          .catch((error) => {
+            console.error("Error posting preview:", error)
+          });
+      },
+      showPreview() {
+        this.checkPreviewStatus();     
         this.newChecklist = false;
         this.docAdded = true;
       },
-      usarBase() {
+      checkPreviewStatus() {
+        this.fetchPreview()
+          .then(() => {
+            console.log(this.statusPreview);
+            if (this.statusPreview === "Job is active") {
+              console.log("El trabajo aún está activo, reintentando...");
+              setTimeout(() => {
+                this.checkPreviewStatus();
+              }, 1000); 
+            } else {
+              console.log("Trabajo completado:", this.preview);
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching preview:", error);
+          });
+      },
+      fetchPreview() {
+        return getPreviewWorkflow(this.token, this.jobId)
+        .then((response) => {
+          //this.workflow = response.data.result.workflow;
+          this.statusPreview = response.data.status;
+          this.preview = response.data.result.workflow;
+        })
+        .catch((error) => {
+          console.log("Error fetching preview:", error)
+        })
+      },
+      useBase() {
         this.docAdded = false;
         this.newChecklist = true;
-        postNewChecklist(this.selectedPrompt).then(() => {
-        this.$refs.sidebarComponent.loadChecklists();
-        }).catch((error) => {
-          console.error("Error creating checklist:", error);
-        });
-        
+        this.postNewWorkflow();     
         console.log(this.selectedPrompt);
       },
       definePrompt(prompt) {
         console.log(prompt);
         this.selectedPrompt = prompt;
-      }
+      },
+      postNewWorkflow() {
+        console.log("POST", this.token, this.objectId, this.preview);
+        postWorkflow(this.token, parseInt(this.objectId, 10), this.preview)
+          .then((response) => {
+            console.log("RESPONSE WORKFLOW", response.data);
+          })
+          .catch((error) => {
+            console.error("Error posting preview:", error)
+          });
+      },
     }
   };
   </script>
@@ -135,7 +214,6 @@
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   }
   
-  /* Estilos de los componentes dentro del panel izquierdo */
   .info-box {
     background-color: #e6f7ff;
     padding: 20px;
@@ -168,9 +246,8 @@
     background-color: #5a55d3;
   }
   
-  /* Añadir estilos adicionales para mejor diseño */
   select {
-    width: calc(100% - 100px); /* Deja espacio para el botón de agregar */
+    width: calc(100% - 100px);
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 5px;

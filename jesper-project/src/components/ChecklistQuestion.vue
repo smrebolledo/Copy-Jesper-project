@@ -8,16 +8,7 @@
       <div class="top-section">
         <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
         <div class="question-actions">
-          <div class="dropdown-container">
-            <label class="dropdown" @click="toggleDropdown">
-            {{ selectedOption ? selectedOption : 'Si/No' }} 
-            <img src="@/assets/icons/DownCaret.svg" alt="caret" />
-            </label>
-            <ul v-if="dropdownOpen" class="dropdown-options">
-              <li @click="selectOption('Si')">Si</li>
-              <li @click="selectOption('No')">No</li>
-            </ul>
-          </div>
+          <Dropdown :options="['Si', 'No']" :title="'Si/No'" @select-option="handleDropdownSelection" />
           <img class="action" :src="isChecked ? coloredGearIcon : gearIcon" @click="openOptionalQuestion" />
           <img class="action" src="@/assets/icons/Copy.svg" />
           <img class="action" src="@/assets/icons/Trash.svg" @click="deleteQuestion"/>
@@ -32,7 +23,7 @@
             @input="updateDescription"
             @keydown.enter.prevent="saveDescription"
             @blur="saveDescription"
-            >{{ question.description }}</div>
+            >{{ question.name }}</div>
         </div>
       </div>
       <div class="optional-question" v-if="clickedConfig">
@@ -46,6 +37,7 @@
   </template>
   
   <script>
+  import Dropdown from '@/components/Dropdown.vue';
   import gearIcon from '@/assets/icons/Gear.svg';
   import coloredGearIcon from '@/assets/icons/ColoredGear.svg';
   
@@ -55,19 +47,18 @@
       index: Number,
       sectionIndex: Number,
     },
+    components: {
+      Dropdown,
+    },
     data() {
       return {
         clickedConfig: false,
         isChecked: false,
         dropdownOpen: false,
         selectedOption: "",
-        editableDescription: this.question.description,
+        type: "binary",
+        editableDescription: this.question.name,
       };
-    },
-    mounted() {
-      if (!this.question.action) {
-        this.question.action = '';
-      }
     },
     computed: {
       gearIcon() {
@@ -79,14 +70,13 @@
     },
     methods: {
     onDragStart(event) {
-      this.question.action = 'move';
       event.dataTransfer.setData("text/plain", this.index);
       event.dataTransfer.effectAllowed = "move";
     },
     onDrop(event) {
       const draggedIndex = event.dataTransfer.getData("text/plain");
       this.$emit('move-question', {
-        from: draggedIndex,
+        from: parseInt(draggedIndex, 10),
         to: this.index,
       });
     },
@@ -94,27 +84,20 @@
         this.clickedConfig = !this.clickedConfig;
         this.$emit('toggle-config', this.clickedConfig);
       },
-      toggleDropdown() {
-        this.dropdownOpen = !this.dropdownOpen;
-      },
-      selectOption(option) {
+      handleDropdownSelection(option) {
         this.selectedOption = option;
-        this.dropdownOpen = false;
       },
       toggleCheckbox(event) {
         this.isChecked = event.target.checked;
       },
       updateDescription(event) {
         this.editableDescription = event.target.innerText;
-        console.log("NEW QUESTION EDIT", this.editableDescription);
-        this.question.description = this.editableDescription;
-        this.question.action = 'update';
+        this.question.name = this.editableDescription;
       },
       saveDescription() {
         this.$emit('update-description', { index: this.index, description: this.editableDescription });
       },
       deleteQuestion() {
-        this.question.action = 'delete';
         this.$emit('delete-question', this.index);
       }
     },
@@ -134,6 +117,13 @@
   .question-container.expanded {
     height: 147px;
   }
+
+  .top-section {
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
   .dots-nine-icon {
     width: 40px;
@@ -228,44 +218,6 @@
     border-width: 0 1.5px 1.5px 0;
     transform: rotate(45deg);
   }
-
-.dropdown-container {
-  width: 82px;
-  padding: 0px 15px;
-  position: relative;
-  display: inline-block;
-}
-
-.dropdown {
-  cursor: pointer;
-  background-color: #FFF;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dropdown-options {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background-color: white;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  list-style-type: none;
-  padding: 0;
-  margin: 0;
-  width: 100%;
-}
-
-.dropdown-options li {
-  padding: 10px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.dropdown-options li:hover {
-  background-color: #f0f0f0;
-}
 
 .editable-question:focus {
     outline: none;

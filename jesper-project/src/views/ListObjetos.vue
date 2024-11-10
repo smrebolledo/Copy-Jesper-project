@@ -5,7 +5,7 @@
       <div class="content">
         <header class="header">
           <h2>Objetos</h2>
-          <span class="count">{{ objetos.length }} objetos registrados</span>
+          <span class="count">{{ this.objects.length }} objetos registrados</span>
           <button class="create-btn" @click="crearNuevoObjeto">
             <router-link class="btn-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
         </header>
@@ -22,21 +22,23 @@
           <thead>
             <tr>
               <th>Nombre <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Tipo <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Descripción <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
               <th>Código <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Creación <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th>Estado <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
-              <th></th>
+              <th>Número de serie <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th>Compañía <img class="up-down-arrow-icon" src="../icons/ArrowsDownUp.png" alt="Icono de ejemplo"></th>
+              <th></th> 
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="objeto in filteredObjetos" :key="objeto.codigo">              
-              <td><a href="#"> <router-link :to="{ name: 'DetalleObjeto'}">
-                    {{ objeto.nombre }} </router-link></a></td>
-              <td>{{ objeto.tipo }}</td>
-              <td>{{ objeto.codigo }}</td>
-              <td>{{ objeto.creacion }}</td>
-              <td><span class="status disponible"></span> {{ objeto.estado }}</td>
+          <tbody> 
+            <tr v-for="objeto in objects" :key="objeto.id">              
+              <td>
+                <router-link :to="{ name: 'DetalleObjeto', params: { objectId: objeto.id } }">
+                 {{ objeto.name }}
+                </router-link></td>
+              <td>{{ objeto.description }}</td>
+              <td>{{ objeto.code }}</td>
+              <td>{{ objeto.serialNumber }}</td>
+              <td>{{ objeto.company }}</td>
               <td><button class="more-btn">...</button></td>
             </tr>
           </tbody>
@@ -47,6 +49,7 @@
 
 <script>
 import Sidebar from '@/components/Sidebar.vue';
+import { getObjects } from '@/api/api.js';
 
 export default {
   components: {
@@ -54,17 +57,19 @@ export default {
     },
   data() {
     return {
+      token: null,
       search: '',
       selectedEstado: '',
-      objetos: [
-        { id: 1, nombre: 'Objeto 1', tipo: 'Tipo 1', codigo: 'COD1234', creacion: '08/30/2024', estado: 'Disponible' },
-        { id: 2, nombre: 'Objeto 2', tipo: 'Tipo 2', codigo: 'COD5678', creacion: '09/01/2024', estado: 'Disponible' },
-      ]
+      objects: [],
     }
+  },
+  created() {
+      this.token = sessionStorage.getItem('authToken');
+      this.loadObjects();
   },
   computed: {
     filteredObjetos() {
-      return this.objetos.filter(objeto => {
+      return this.objects.filter(objeto => {
         const searchMatch = objeto.nombre.toLowerCase().includes(this.search.toLowerCase());
         const estadoMatch = this.selectedEstado ? objeto.estado === this.selectedEstado : true;
         return searchMatch && estadoMatch;
@@ -72,6 +77,22 @@ export default {
     }
   },
   methods: {
+    loadObjects() {
+        getObjects(this.token)
+          .then((response) => {
+            this.objects = response.data;
+            console.log("OBJECTS", response.data);
+          })
+          .catch((error) => {
+            console.error("Error fetching objects:", error);
+          });
+      },
+    navigateToObject(object) {
+      this.$router.push({
+        name: 'DetalleObjeto',
+        params: { objetoId: object.id },
+      });
+    },
     crearNuevoObjeto(objeto) {
         this.objetos.add(objeto)
     }

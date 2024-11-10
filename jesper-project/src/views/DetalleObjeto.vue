@@ -10,39 +10,29 @@
         <div class="details">
           <div class="info-section">
             <div class="info-header">
-              <h2>{{ objeto.nombre }}</h2>
+              <h2>{{ this.object.name }}</h2>
               <button class="edit-btn" @click="editarObjeto">Editar</button>
             </div>
             <div class="info-grid">
               <div class="info-item">
-                <span>{{ objeto.tipo }}</span>
+                <span>{{ this.object.serialNumber }}</span>
               </div>
               <div class="info-item">
-                <span>{{ objeto.numeroSerie }}</span>
+                <span>{{ this.object.code }}</span>
               </div>
               <div class="info-item">
-                <span>{{ objeto.codigo }}</span>
-              </div>
-              <div class="info-item">
-                <span>{{ objeto.marca }}</span>
-              </div>
-              <div class="info-item">
-                <span>{{ objeto.modelo }}</span>
-              </div>
-              <div class="info-item">
-                <span>{{ objeto.dato }}</span>
+                <span>{{ this.object.company }}</span>
               </div>
             </div>
   
             <div class="description-section">
-              <p>{{ objeto.descripcion || 'Sin descripción' }}</p>
+              <p>{{ this.object.description || 'Sin descripción' }}</p>
             </div>
   
             <div class="tags-and-files">
               <div class="tags-section">
                 <h3>Tags</h3>
                 <div class="tags">
-                  <span v-for="tag in objeto.tags" :key="tag" class="tag">{{ tag }}</span>
                   <button class="add-tag-btn" @click="agregarTag">Añadir</button>
                 </div>
               </div>
@@ -51,20 +41,18 @@
                 <div style="display: flex;">
                     <h3>Archivos asociados</h3>
                     <div>
-                        <button class="add-file-btn" @click="agregarArchivo">Añadir</button>
-                        <button class="generate-flow-btn">
-                          <router-link class="btn-link" :to="{name: 'GenerarFlujo'}"> Generar flujo </router-link> </button>
+                        <button class="add-file-btn" @click="addDocument">Añadir</button>
+                        <button class="generate-flow-btn" @click="generateFlow"> Generar flujo </button>
                     </div>  
                 </div>                  
                 <div class="files">
-                  <div v-for="archivo in objeto.archivos" :key="archivo.id" class="file-item">
-                    <span class="file-icon">📄</span>
-                    <div>
-                      <p>{{ archivo.nombre }}</p>
-                      <span>{{ archivo.fecha }}</span>
-                    </div>
-                  </div>
-                                
+                  <div v-for="(doc, index) in this.documents" :key="doc.id" 
+                      :ref="'documentSection'"
+                      @click="selectDocument(doc.id, index)"
+                      class="file-item">
+                      <span class="file-icon">📄</span>
+                      <p>{{ doc.name }}</p>
+                  </div>                                
                 </div>
               </div>
             </div>
@@ -88,6 +76,7 @@
   
   <script>
   import Sidebar from '@/components/Sidebar.vue';
+  import { getObjectbyId, getObjectDocuments, postDocument } from '@/api/api.js';
 
   export default {
     components: {
@@ -95,33 +84,70 @@
     },
     data() {
       return {
-        objeto: {
-          nombre: "Nombre del objeto",
-          tipo: "Nombre del tipo",
-          numeroSerie: "COD1234",
-          codigo: "COD1234",
-          marca: "Marca",
-          modelo: "Modelo",
-          dato: "Dato",
-          descripcion: "",
-          tags: [],
-          archivos: [
-            { id: 1, nombre: "Nombre del documento", fecha: "12 sept 2024" },
-            { id: 2, nombre: "Nombre del documento", fecha: "12 sept 2024" },
-          ],
-        },
+        id: null,
+        token: null,
+        object: null,
+        documents: [],
+        newFile: "",
+        selectedDocumentId: null,
       };
     },
+    async created() {
+      this.id = this.$route.params.objectId;
+      this.token = sessionStorage.getItem('authToken');
+      await this.loadObject();
+    },
     methods: {
-      editarObjeto() {
-        alert("Editar objeto");
+      loadObject() {
+        getObjectbyId(this.token, this.id)
+          .then((response) => {
+            this.object = response.data;
+            console.log("OBJECT", response.data);
+            this.loadDocuments();
+          })
+          .catch((error) => {
+            console.error("Error fetching object:", error);
+          });
       },
-      agregarTag() {
-        alert("Añadir tag");
+      loadDocuments() {
+        getObjectDocuments(this.token, this.id)
+          .then((response) => {
+            this.documents = response.data;
+            console.log("DOCUMENTS", response.data);
+          })
+          .catch((error) => {
+            console.error("Error fetching Documents:", error)
+          });
+      },  
+      addDocument() {
+        postDocument(this.token, this.file);
       },
-      agregarArchivo() {
-        alert("Añadir archivo");
+      selectDocument(id, index) {
+        const section = this.$refs.documentSection[index];
+        if (this.selectedDocumentId === id){
+          section.style.backgroundColor = 'white';
+          this.selectedDocumentId = null;
+        }
+        else
+        {
+          if (this.selectedDocumentId !== null) {
+            this.$refs.documentSection[index].style.backgroundColor = 'white';
+          }
+          section.style.backgroundColor = '#dbeaff';
+          this.selectedDocumentId = id;
+        }
       },
+      generateFlow() {
+        if (this.selectedDocumentId !== null){
+          this.$router.push({
+            name: 'GenerarFlujo',
+            params: { objectId: this.id, documentId: this.selectedDocumentId},
+          });
+        }
+        else {
+          alert("Ningún documento ha sido seleccionado")
+        }      
+      }
     },
   };
   </script>

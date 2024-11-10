@@ -1,0 +1,98 @@
+<template>
+    <div class="dropdown-container" :style="{ width: width }">
+      <label class="dropdown" @click="toggleDropdown">
+        {{ selectedOption || title }}
+        <img src="@/assets/icons/DownCaret.svg" alt="caret" />
+      </label>
+      <ul v-if="dropdownOpen" class="dropdown-options">
+        <li v-for="(option, index) in options" :key="index" @click="selectOption(option)">
+          {{ option }}
+        </li>
+      </ul>
+    </div>
+  </template>
+  
+  <script>
+  export default {
+    props: {
+      options: {
+        type: Array,
+        required: true,
+      },
+      title: {
+        type: String,
+      },
+      width: {
+        type: String,
+        default: "82px", 
+        },
+    },
+    computed: {
+      containerWidth() {
+        return this.width;
+      },
+    },
+    data() {
+      return {
+        dropdownOpen: false,
+        selectedOption: "",
+      };
+    },
+    methods: {
+      toggleDropdown() {
+        this.dropdownOpen = !this.dropdownOpen;
+      },
+      selectOption(option) {
+        this.selectedOption = option;
+        this.dropdownOpen = false;
+        this.$emit('select-option', option);
+      },
+    },
+  };
+  </script>
+  
+  <style scoped>
+  .dropdown-container {
+    font-size: 13px;
+    padding: 0px 15px;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .dropdown {
+    cursor: pointer;
+    background-color: #FFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .dropdown-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+  
+  .dropdown-options li {
+    padding: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .dropdown-options li:hover {
+    background-color: #f0f0f0;
+  }
+
+  .user {
+    height: 30px;
+  }
+
+  </style>
+  

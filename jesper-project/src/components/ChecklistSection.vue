@@ -1,14 +1,24 @@
 <template>
-    <section class="section">
+    <section class="section"
+        draggable="true" 
+        @dragstart="onDragStart"
+        @dragover.prevent="onDragOver"
+        @drop="onDrop">
       <div class="top-section">
         <div class="section-name"> 
           <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
-          <p>{{ section.title }}</p>
+          <p
+            contenteditable="true"
+            class="editable-section"
+            @input="updateName"
+            @keydown.enter.prevent="saveDescription"
+            @blur="saveDescription"
+            >{{ section.name }}</p>
         </div>
         <div class="section-actions">
-          <div class="action" @click="addQuestion"><img src="@/assets/icons/PlusDown.svg"></div>
-          <div class="action"><img src="@/assets/icons/Copy.svg" /></div>
-          <div class="action" @click="deleteSection"><img src="@/assets/icons/Trash.svg" /></div>
+          <img class="action" src="@/assets/icons/PlusDown.svg" @click="addQuestion">
+          <img class="action" src="@/assets/icons/Copy.svg" />
+          <img class="action" src="@/assets/icons/Trash.svg" @click="deleteSection"/>
         </div>
       </div>
       <div class="bottom-section" :style="{ height: `${bottomSectionHeight}px` }">
@@ -17,7 +27,7 @@
         </aside>
         <div class="questions">
           <Question 
-            v-for="(question, idx) in filterQuestions"
+            v-for="(question, idx) in section.questions"
             :key="idx"
             :question="question"
             :index="idx"
@@ -49,17 +59,21 @@
     },
     computed: {
       filterQuestions() {
+        if (!Array.isArray(this.section.questions)) {
+          return []
+        }
+      
         this.section.questions.forEach(question => {
             if (!question.action) {
             question.action = ''; 
             }
         });
-
         return this.section.questions.filter(question => question.action !== 'delete');
       },
     },
     data() {
       return {
+        editableName: this.section.name,
         bottomSectionHeight: 30,
       };
     },
@@ -84,42 +98,57 @@
         document.documentElement.style.setProperty('--bottom-section-height', `${newHeight}px`);
       },
 
+      onDragStart(event) {
+        event.dataTransfer.setData('sectionIndex', this.index);
+        event.dataTransfer.effectAllowed = "move";
+      },
+      /*onDragOver(event) {
+        this.$emit('dragging', event, this.bottomSectionHeight);
+      },*/
+      onDrop(event) {
+        const draggedIndex = parseInt(event.dataTransfer.getData('sectionIndex'), 10);
+        this.$emit('move-section', { from: draggedIndex, to: this.index });
+      },
+
       handleToggleConfig(clickedConfig) {
         const adjustment = clickedConfig ? 42 : -42;
         this.bottomSectionHeight += adjustment;
       },
 
       handleDeleteQuestion(questionIndex) {
-        //this.section.questions.splice(questionIndex, 1);
+        this.section.questions.splice(questionIndex, 1);
         this.bottomSectionHeight = this.calculateHeight();
       },
 
       addQuestion() {
-        const lastQuestion = this.section.questions[this.section.questions.length - 1];
-        const newId = lastQuestion ? lastQuestion.id + 1 : 0;
         const order = this.section.questions.length + 1;
-
         const newQuestion = {
-            name: '',
-            description: 'Nueva pregunta',
-            action: 'create',
             order: order,
+            name: 'Nueva pregunta',
+            type: 'yes_no',
         };
         this.section.questions.push(newQuestion);
+        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
 
       deleteSection() {
-        this.$emit('delete-section', this.section.title);
+        this.$emit('delete-section', this.section.name);
       },
 
       handleMoveQuestion({ from, to }) {
         const questionToMove = this.section.questions.splice(from, 1)[0];
-        questionToMove.order = to + 1;
-        console.log("moved", questionToMove.order);
+        const questionMoved = this.section.questions[to];
         this.section.questions.splice(to, 0, questionToMove);
-        console.log("new steps", this.section.questions);
+        questionToMove.order = to + 1;
+        questionMoved.order = from + 1;
+        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
+      },
+
+      updateName(event) {
+        this.editableName = event.target.innerText;
+        this.section.name = this.editableName;
       },
     }
   };
@@ -138,36 +167,38 @@
 }
 
 .top-section {
+  height: 40px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 40px;
 }
 
 .section-name {
+  z-index: 0;
   padding: 10px;
   display: flex;
   align-items: center;
 }
 
-.section-name .dots-nine-icon {
-    padding: 2.5px;
-    margin-right: 26px;
-}
-
 .section-actions {
-  height: 100%;
+  z-index: 1;
+  height: auto;
   width: 120px;
   display: flex;
   align-items: center;
 }
 
 .section-actions .action {
-  height: 100%;
+  height: auto;
   width: 40px;
   padding: 10px;
+  object-fit: contain;
   cursor: pointer;
-  margin: 0;
+}
+
+.section-name .dots-nine-icon {
+  width: 40px;
+  padding: 2.5px;
 }
 
 .bottom-section {

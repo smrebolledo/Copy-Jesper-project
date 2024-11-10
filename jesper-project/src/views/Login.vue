@@ -1,11 +1,11 @@
 <template>
     <div class="login-register-page">
-      <Sidebar ref="sidebarComponent"/>
+      
       <div class="form-container">
         <h2 class="form-title">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</h2>
         <form @submit.prevent="handleSubmit" class="login-register-form">
-          <input
-            type="text"
+          <input v-if="!isLogin"
+            type="name"
             v-model="name"
             placeholder="Name"
             class="form-input"
@@ -28,7 +28,6 @@
           <button type="submit" class="submit-button">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</button>
         </form>
         
-        <!-- Error Message -->
         <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
         
         <button class="toggle-button" @click="toggleForm">{{ isLogin ? 'Registrarse' : 'Iniciar Sesión' }}</button>
@@ -50,12 +49,12 @@
         name: '',
         email: '',
         password: '',
-        errorMessage: '' // Error message state
+        errorMessage: '' 
       };
     },
     methods: {
       async handleSubmit() {
-        this.errorMessage = ''; // Reset error message on each submit
+        this.errorMessage = '';
         try {
           let response;
           if (this.isLogin) {
@@ -65,18 +64,18 @@
             response = await postRegister(this.name, this.password, this.email);
             console.log('Registration successful:', response.data);
           }
-          this.$router.push('/');
-          const token = response.data.token;
+          this.$router.push('/objetos');
+          const token = response.data.access_token;
           sessionStorage.setItem('authToken', token);
         } catch (error) {
           console.error('Error during login/registration:', error);
-          this.errorMessage = 'La información ingresada es incorrecta. Por favor, inténtelo nuevamente.'; // Set error message
+          this.errorMessage = 'La información ingresada es incorrecta. Por favor, inténtelo nuevamente.';
         }
       },
       toggleForm() {
         this.isLogin = !this.isLogin;
         this.name = '';
-        this.errorMessage = ''; // Clear error when toggling forms
+        this.errorMessage = '';
       }
     }
   };
@@ -86,7 +85,7 @@
   .login-register-page {
     display: flex;
     height: 100vh;
-    background-color: var(--background);
+    background-color: var(--purple);
   }
   
   .form-container {
@@ -136,7 +135,6 @@
     text-decoration: underline;
   }
   
-  /* Error Message Style */
   .error-message {
     color: red;
     text-align: center;

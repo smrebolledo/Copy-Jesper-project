@@ -5,36 +5,26 @@ import Checklist from '@/views/Checklist.vue';
 import GenerarFlujo from '@/views/GenerarFlujo.vue';
 import EnProceso from '@/views/EnProceso.vue';
 import Login from '@/views/Login.vue';
+import Caracterizacion from '@/views/Caracterizacion.vue';
 
 const routes = [
   {
     path: '/',
-    name: 'ListObjetos',
-    component: ListObjetos,
-  },
-  {
-    path: '/login',
     name: 'Login',
     component: Login,
   },
   {
-    path: '/detalle', 
+    path: '/objetos',
+    name: 'ListObjetos',
+    component: ListObjetos,
+  },
+  {
+    path: '/detalle/:objectId',
     name: 'DetalleObjeto',
     component: DetalleObjeto,
   },
   {
-    path: '/checklist',
-    name: 'Checklist',
-    component: Checklist
-  },
-  {
-    path: '/checklist/:id',
-    name: 'ChecklistDetail',
-    component: Checklist,
-    props: true,
-  },
-  {
-    path: '/generar',
+    path: '/detalle/:objectId/generar/:documentId',
     name: 'GenerarFlujo',
     component: GenerarFlujo,
   },
@@ -42,7 +32,24 @@ const routes = [
     path: '/enproceso',
     name: 'EnProceso',
     component: EnProceso,
-  }
+  },
+  {
+    path: '/checklist',
+    name: 'Checklist',
+    component: Checklist
+  },
+  {
+    path: '/workflow/:workflowId/checklist/:checklistId',
+    name: 'ChecklistDetail',
+    component: Checklist,
+    props: true,
+  },
+  {
+    path: '/workflow/:workflowId/caracterizacion/:caracterizacionId',
+    name: 'Caracterizacion',
+    component: Caracterizacion,
+    props: true,
+  },
 ];
 
 const router = createRouter({
