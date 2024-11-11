@@ -24,7 +24,7 @@
       <button v-if="!showFlows" class="add-step-btn" @click="showPopup = true">
         <img src="@/assets/icons/Plus-Purple.svg" /> Añadir etapa
       </button>
-      <AddPhasePopup :isOpen="showPopup" @add-phase="handleAddPhase" @navigateToNewPhase="navigateToNewPhase" @close-popup="showPopup = false"/>
+      <AddPhasePopup :isOpen="showPopup" :workflowId="computedWorkflowId" @add-phase="handleAddPhase" @navigateToNewPhase="navigateToNewPhase" @close-popup="showPopup = false"/>
     </div>
     <hr v-if="!showFlows" class="custom-hr" />
   </div>
@@ -64,6 +64,9 @@ export default {
     dotsNineWhiteIcon() {
       return dotsNineWhiteIcon;
     },
+    computedWorkflowId() {
+      return this.workflow ? this.workflow.id : null;
+    }
   },
   methods: {
     handleFlowClick(id) {
@@ -78,7 +81,6 @@ export default {
       this.workflow = selectedWorkflow;
       sessionStorage.setItem('workflowName', selectedWorkflow.name);
       sessionStorage.setItem('workflowDescription', selectedWorkflow.description);
-      console.log("name, description:", selectedWorkflow.name, selectedWorkflow.description);
     },
     loadChecklists() {
       getWorkflowChecklists(this.token, this.workflow.id)
@@ -91,18 +93,16 @@ export default {
           console.error("Error fetching flows:", error);
         });
     },
-    navigateToNewPhase(phaseId) {
-      const workflowId = this.$route.params.workflowId;
-      this.setWorkflow(workflowId);
+    navigateToNewPhase(workflowId, phase) {
       this.showPopup = false;
+      const route = phase.type;
       this.$router.push({
-        name: 'ChecklistDetail',
-        params: { workflowId: workflowId, checklistId: phaseId },
+        name: 'Caracterizacion',
+        params: { workflowId: workflowId, caracterizacionId: phase.id },
       });
     },
     navigateToPhase(phase) {
       const route = phase.type;
-      console.log("PHASE", phase.id);
       this.$router.push({
         name: 'ChecklistDetail',
         params: { workflowId: this.workflow.id, checklistId: phase.id},
