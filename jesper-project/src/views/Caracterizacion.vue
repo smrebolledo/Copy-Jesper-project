@@ -1,15 +1,15 @@
 <template>
-  <div class="checklist-container" :key="$route.params.checklistId">
+  <div class="charact-container" :key="$route.params.caracterizacionId">
     <Sidebar ref="sidebarComponent"/>
-    <div class="checklist-main-content">
+    <div class="charact-main-content">
       <Header @toggle-sidebar="toggleSidebarInSidebar"></Header>
       <div class="flow-header">
           <div class="flow-icon">
               <img src="@/assets/icons/Flow.svg"/>
           </div>
           <div class="new-flow">
-              <h1>Nuevo flujo de trabajo con IA</h1>
-              <p>Descripción</p>
+              <h1>{{ workflowName }}</h1>
+              <p>{{ workflowDescription }}</p>
           </div>
       </div>
 
@@ -19,30 +19,30 @@
             <div class="tag"><p>Caracterización</p></div>
             <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
         </div>
-        <h1>{{this.name}}</h1>
-        <p>{{this.description}}</p>
+        <h1 contenteditable="true" @input="updateCharacttName">{{this.name}}</h1>
+        <p contenteditable="true" @input="updateCharactDescription">{{this.description}}</p>
       </div>
 
-      <div v-if="loading" class="checklist-main">
+      <div v-if="loading" class="charact-main">
         <p>Loading...</p>
       </div>
       
-      <main v-else class="checklist-main">
-        <Question 
-          v-for="(question, idx) in filterQuestions"
+      <main v-else class="charact-main">
+        <Question
+          v-for="(question, idx) in (section[0]?.questions || [])"
           :key="idx"
           :question="question"
           :index="idx"
+          selectedDropdown="Texto"
           @toggle-config="handleToggleConfig"
           @delete-question="handleDeleteQuestion"
           @move-question="handleMoveQuestion"
         />
       </main>
 
-      <div class="checklist-footer">
-        <button class="add-section-btn" @click="addSection"><img src="@/assets/icons/Plus.svg"/>Añadir sección</button>
+      <div class="charact-footer">
         <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
-        <button class="save-btn" @click="saveChecklist"><img src="@/assets/icons/Save.svg"/>Guardar</button>
+        <button class="save-btn" @click="savecharact"><img src="@/assets/icons/Save.svg"/>Guardar</button>
       </div>
     </div>
   </div>
@@ -50,27 +50,33 @@
 
 <script>
 import Sidebar from '@/components/Sidebar.vue';
-import Section from '@/components/ChecklistSection.vue';
+import Question from '@/components/ChecklistQuestion.vue';
 import Header from '@/components/Header.vue';
-import { getWorkflowChecklistbyId, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
+import { getWorkflowbyId, getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
 
 export default {
   components: {
     Sidebar,
-    Section,
+    Question,
     Header
   },
   data() {
     return {
       workflowId: this.$route.params.workflowId,
-      id: this.$route.params.checklistId,
+      id: this.$route.params.caracterizacionId,
       token: sessionStorage.getItem('authToken'),
-      isSidebarOpen: true,
-      isSecondSidebarOpen: false,
+      workflowName: sessionStorage.getItem('workflowName'),
+      workflowDescription: sessionStorage.getItem('workflowDescription') || '',
+
+      editableCharactName: '',
+      editableCharactDescription: '',
       name: '',
       description: '',
+
+      isSidebarOpen: true,
+      isSecondSidebarOpen: false,
       loading: true,
-      questions: [],
+      section: [],
     };
   },
   async created() {
@@ -80,40 +86,53 @@ export default {
       return;
     }
 
-    await this.fetchWorkflows();
+    await this.fetchCharact();
   },
   watch: {
     '$route.params': {
       immediate: false,
       handler(newParams, oldParams) {
         if (newParams.workflowId !== oldParams.workflowId || 
-        newParams.checklistId !== oldParams.checklistId) 
+        newParams.caracterizacionId !== oldParams.caracterizacionId) 
         {
           this.loading = true;
           this.workflowId = newParams.workflowId;
-          this.id = newParams.checklistId;
-          this.fetchWorkflows(); 
+          this.id = newParams.caracterizacionId;
+          this.fetchCharact(); 
         }
       },
     },
   },
   methods: {
-    async fetchWorkflows() {
+    async fetchCharact() {
       try {
         const response = await getWorkflowChecklistbyId(this.token, this.workflowId, this.id);
-        console.log("workflow, checklist", this.workflowId, this.id);
         this.name = response.data.name;
         this.description = response.data.description;
-        console.log("INFO: ", response.data);
-        await this.fetchQuestions();
-        this.loading = false;
+        await this.fetchSections();
       } catch (error) {
-        console.error("Error fetching checklist:", error);
+        console.error("Error fetching charact:", error);
       }
     },
-    async fetchQuestions() {
+    async fetchSections() {
       try {
-        const response = await getSectionQuestions(this.token);
+        const response = await getChecklistSections(this.token, this.id);
+        this.section = response.data;
+        console.log("SECTIONS: ", this.section);
+
+        if (this.section.length > 0) {
+          await this.fetchQuestions(this.section[0].id);
+        }
+        this.loading = false;
+
+      } catch (error) {
+        console.error("Error fetching sections:", error);
+      }
+    },
+    async fetchQuestions(sectionId) {
+      try {
+        const response = await getSectionQuestions(this.token, sectionId);
+        this.section[0].questions = response.data;
         console.log("QUESTIONS: ", response.data);
       } catch (error) {
         console.error("Error fetching questions:", error);
@@ -121,7 +140,7 @@ export default {
     },
     async saveCharacterization() {
       try {
-        const response = await updateChecklistChanges(this.token, this.id, questions);
+        const response = await updateChecklistChanges(this.token, this.workflowId, this.id, this.section);
         console.log("Updated successfully");
       } catch (error) {
         console.error("Error updating:", error);
@@ -132,6 +151,25 @@ export default {
     },
     setFlowViewAsDefault() {
       this.$refs.sidebarComponent.setFlowView();
+    },
+    addQuestion() {
+      if (this.sections > 0) {
+        this.section[0].questions.push({ name: "Pregunta nueva", type: "text" });
+      }
+      else {
+        this.section.push({
+          name: "Nueva sección",
+          questions: [{ name: "Pregunta nueva", type: "text" }]
+        });
+      }
+    },
+    updateCharacttName(event) {
+      this.editableCharactName = event.target.innerText;
+      this.name = this.editableCharactName;
+    },
+    updateCharactDescription(event) {
+      this.editableCharactDescription = event.target.innerText;
+      this.description = this.editableCharactDescription;
     },
   },
 };
@@ -151,14 +189,14 @@ font-family: 'DM';
 background-color: var(--background);
 }
 
-.checklist-container {
+.charact-container {
 display: flex;
 min-height: 100vh;
 overflow-y: auto;
 overflow-x: hidden;
 }
 
-.checklist-main-content {
+.charact-main-content {
 width: 100%;
 }
 
@@ -287,7 +325,7 @@ font-size: 14px;
 }
 
 
-.checklist-main {
+.charact-main {
 background-color: #FAFAFB;
 max-width: 1016px;
 padding: 8px;
@@ -295,7 +333,7 @@ margin: 29px auto 0;
 border-radius: 5px;
 }
 
-.checklist-footer {
+.charact-footer {
 width: 100%;
 display: flex;
 align-items: center;
@@ -306,7 +344,7 @@ border-top: 1px solid rgba(55, 47, 157, 0.1);
 background-color: #FAFAFB;
 }
 
-.checklist-footer img {
+.charact-footer img {
 margin-right: 8px;
 }
 

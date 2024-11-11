@@ -99,6 +99,20 @@ export const getStepbyChecklistId = (authToken, checklistId) => {
   });
 }
 
+export const postChecklist = (authToken, workflowId, name, description, type) => {
+  return axios.post(`${API_URL}/workflows/${workflowId}/checklists`, 
+    {
+      "name": name,
+      "description": description,
+      "type": type
+    },
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  })
+}
+
 export const postLogin = (username, password, mail) => {
   return axios.post(`${API_URL}/auth/login`, {
       "userName": username,
@@ -115,9 +129,9 @@ export const postRegister = (username, password, mail) => {
   });
 };
 
-export const updateChecklistChanges = (authToken, checklistId, steps) => {
-  return axios.patch(`${API_URL}/checklist/${checklistId}/steps/batch/update`, 
-    { 'steps': steps },
+export const updateChecklistChanges = (authToken, workflowId, checklistId, sections) => {
+  return axios.patch(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}/update-bulk`, 
+    { 'sections': sections },
     {
     headers: {
       'Authorization': `Bearer ${authToken}`,

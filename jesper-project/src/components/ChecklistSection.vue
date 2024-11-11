@@ -31,6 +31,7 @@
             :key="idx"
             :question="question"
             :index="idx"
+            selectedDropdown="Si/No"
             @toggle-config="handleToggleConfig"
             @delete-question="handleDeleteQuestion"
             @move-question="handleMoveQuestion"

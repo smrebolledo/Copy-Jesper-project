@@ -1,7 +1,7 @@
 <template>
     <div class="dropdown-container" :style="{ width: width }">
       <label class="dropdown" @click="toggleDropdown">
-        {{ selectedOption || title }}
+        {{ selectedOption }}
         <img src="@/assets/icons/DownCaret.svg" alt="caret" />
       </label>
       <ul v-if="dropdownOpen" class="dropdown-options">
@@ -19,7 +19,7 @@
         type: Array,
         required: true,
       },
-      title: {
+      selectedOption: {
         type: String,
       },
       width: {
@@ -35,7 +35,7 @@
     data() {
       return {
         dropdownOpen: false,
-        selectedOption: "",
+        //selectedOption: "",
       };
     },
     methods: {
