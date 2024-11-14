@@ -8,8 +8,14 @@
                 <h2>{{ this.object.name }}</h2>
             </div>
             <div class="btn-box">
-                <button class="edit-btn" @click="editarObjeto">Editar</button>
-                <button class="grayish-btn" @click="editarObjeto">Volver</button>
+                <button class="edit-btn" @click="editarObjeto">
+                    <img src="@/assets/icons/Flow.svg" class="small-logo" alt="icono" />
+                    Editar
+                </button>
+                <button class="grayish-btn" @click="editarObjeto">
+                    <img src="@/assets/icons/LeftArrow.svg" class="small-logo" alt="icono" />
+                    Volver
+                </button>
             </div>
         </header>
         <hr />
@@ -147,6 +153,9 @@ export default {
 <style scoped>
 hr {
     color: #e2e2ef;
+}
+.small-logo {
+  max-width: 20px;
 }
 .content {
     display: flex;

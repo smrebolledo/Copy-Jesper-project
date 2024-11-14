@@ -1,10 +1,19 @@
 <template>
 <div class="files-section">
     <div class="files-head">
-        <h5>Archivos asociados</h5>
+        <h5>
+            <img src="@/assets/icons/Copy.svg" class="small-logo" alt="icono" />
+            Archivos asociados
+        </h5>
         <div class="btn-box">
-            <button class="add-file-btn" @click="addDocument">Añadir</button>
-            <button class="generate-flow-btn" @click="generateFlow"> Generar flujo </button>
+            <button class="add-file-btn" @click="addDocument">
+                <img src="@/assets/icons/Plus-Purple.svg" class="small-logo" alt="icono" />
+                Añadir
+            </button>
+            <button class="generate-flow-btn" @click="generateFlow">
+                <img src="@/assets/icons/Sparkle.svg" class="small-logo" alt="icono" />
+                Generar flujo
+            </button>
         </div>
     </div>
     <hr />       
@@ -87,6 +96,9 @@ hr {
     margin-top: 5px;
     color: #e2e2ef;
 }
+.small-logo {
+  max-width: 20px;
+}
 .files-section {
     width: auto;
     background-color: white;
@@ -117,7 +129,7 @@ hr {
     margin-right: 10px;
 }
 .generate-flow-btn {
-    background-color: #8affd4;;
+    background-color: #8affd4;
     color: #372f9d;
     border: none;
     padding: 10px 20px;
