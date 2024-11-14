@@ -1,13 +1,36 @@
 <template>
 <div class="show-chat-box">
-    <button id="chat-btn" class="show-chat-btn" @click="showChat">Chat AI</button>
+    <button id="chat-btn" class="show-chat-btn" @click="showChat">
+        <img src="@/assets/icons/Sparkle.svg" class="small-logo" alt="icono" />
+        Chat AI
+    </button>
 </div>
 <div ref="chatWindow" id="chat-window">
     <div class="chat-content">
-        <p><strong>Este objeto usa tornillos en su parte superior, ¿cuáles son las medidas de esos tornillos? ¿Cuántos hay?</strong></p>
-        <div class="ai-response">
-            <p>Según el manual, son tornillos M2×12 y necesitas 2 unidades.</p>
-        </div>
+        <ChatQuestion 
+        text="Este objeto usa tornillos en su parte superior, ¿cuáles son las medidas de esos tornillos? ¿Cuántos hay?"
+        />
+        <ChatAnswer 
+        text="Según el manual, son tornillos M2×12 y necesitas 2 unidades." 
+        />
+        <ChatQuestion 
+        text="Este objeto usa tornillos en su parte superior, ¿cuáles son las medidas de esos tornillos? ¿Cuántos hay?"
+        />
+        <ChatAnswer 
+        text="Según el manual, son tornillos M2×12 y necesitas 2 unidades." 
+        />
+        <ChatQuestion 
+        text="Este objeto usa tornillos en su parte superior, ¿cuáles son las medidas de esos tornillos? ¿Cuántos hay?"
+        />
+        <ChatAnswer 
+        text="Según el manual, son tornillos M2×12 y necesitas 2 unidades." 
+        />
+        <ChatQuestion 
+        text="Este objeto usa tornillos en su parte superior, ¿cuáles son las medidas de esos tornillos? ¿Cuántos hay?"
+        />
+        <ChatAnswer 
+        text="Según el manual, son tornillos M2×12 y necesitas 2 unidades." 
+        />
     </div>
     <div class="ai-input">
         <input type="text" placeholder="¿En qué puedo ayudarte?" />
@@ -18,7 +41,13 @@
   
     
 <script>
+    import ChatQuestion from './ChatQuestion.vue';
+    import ChatAnswer from './ChatAnswer.vue';
     export default {
+        components: {
+            ChatQuestion,
+            ChatAnswer
+        },
         data() {
             return {
                 chatVisible: false,
@@ -33,6 +62,11 @@
                 } else {
                     chat.style.display = "grid";
                     this.chatVisible = true;
+
+                    this.$nextTick(() => {
+                    const chatContent = this.$refs.chatWindow.querySelector(".chat-content");
+                    chatContent.scrollTop = chatContent.scrollHeight;
+                });
                 }
             }
         }
@@ -40,6 +74,9 @@
 </script>
     
 <style scoped>
+.small-logo {
+  max-width: 20px;
+}
 .show-chat-box {
     position: absolute;
     bottom: 10px;
@@ -61,10 +98,10 @@
     grid-template-rows: 5fr 1fr;
     position: absolute;
     bottom: 10px;
-    right: 100px;
+    right: 125px;
     z-index: 1;
-    width: 400px;
-    height: 200px;
+    width: 330px;
+    height: 260px;
     background-color: #fff;
     padding: 10px 10px 5px 10px;
     border-radius: 5px;
@@ -73,14 +110,6 @@
 
 .chat-content {
     overflow: auto;
-}
-    
-.chat-ai p {
-    margin-bottom: 10px;
-}
-    
-.ai-response {
-    margin-bottom: 20px;
 }
     
 .ai-input {

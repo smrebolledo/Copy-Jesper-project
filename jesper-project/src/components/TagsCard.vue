@@ -1,8 +1,14 @@
 <template>
 <div class="tags-section">
     <div class="tags-head">
-        <h5>Tags</h5>
-        <button class="add-tag-btn" @click="agregarTag">Añadir</button>
+        <h5>
+            <img src="@/assets/icons/Copy.svg" class="small-logo" alt="icono" />
+            Tags
+        </h5>
+        <button class="add-tag-btn" @click="agregarTag">
+            <img src="@/assets/icons/Plus-Purple.svg" class="small-logo" alt="icono" />
+            Añadir
+        </button>
     </div>
     <hr />
     <div class="tags">
@@ -12,10 +18,10 @@
     
 <script>
 export default {
-    props: {
-        'title': String,
-        'info': String
-    }
+    // props: {
+    //     'title': String,
+    //     'info': String
+    // }
 }
 </script>
 
@@ -26,6 +32,9 @@ h4, h5, h6 {
 hr {
     margin-top: 5px;
     color: #e2e2ef;
+}
+.small-logo {
+  max-width: 20px;
 }
 .tags-section {
     width: auto;
