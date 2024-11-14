@@ -35,15 +35,25 @@
         <hr />
         <div class="tags-and-files">
             <TagsCard />
-            <FilesCard id="my_files" :my_token="this.token" :my_id="this.id"/>
-            <!-- <div class="files-section">
-                <div style="display: flex;">
-                    <h3>Archivos asociados</h3>
+            <!-- <FilesCard id="my_files" :my_token="this.token" :my_id="this.id"/> -->
+            <div class="files-section">
+                <div class="files-head">
+                    <h5>
+                        <img src="@/assets/icons/Copy.svg" class="small-logo" alt="icono" />
+                        Archivos asociados
+                    </h5>
                     <div class="btn-box">
-                        <button class="add-file-btn" @click="addDocument">Añadir</button>
-                        <button class="generate-flow-btn" @click="generateFlow"> Generar flujo </button>
-                    </div>  
-                </div>             
+                        <button class="add-file-btn" @click="addDocument">
+                            <img src="@/assets/icons/Plus-Purple.svg" class="small-logo" alt="icono" />
+                            Añadir
+                        </button>
+                        <button class="generate-flow-btn" @click="generateFlow">
+                            <img src="@/assets/icons/Sparkle.svg" class="small-logo" alt="icono" />
+                            Generar flujo
+                        </button>
+                    </div>
+                </div>
+                <hr />              
                 <div class="files">
                     <div v-for="(doc, index) in this.documents" :key="doc.id" 
                         :ref="'documentSection'"
@@ -53,7 +63,7 @@
                         <p>{{ doc.name }}</p>
                     </div>                                
                 </div>
-            </div> -->
+            </div>
         </div>
         <Chat />
     </div>
@@ -64,7 +74,7 @@
 import Sidebar from '@/components/Sidebar.vue';
 import InfoCard from '@/components/InfoCard.vue';
 import TagsCard from '@/components/TagsCard.vue';
-import FilesCard from '@/components/FilesCard.vue';
+// import FilesCard from '@/components/FilesCard.vue';
 import Chat from '@/components/Chat.vue';
 import { getObjectbyId, getObjectDocuments, postDocument } from '@/api/api.js';
 
@@ -73,7 +83,7 @@ export default {
     Sidebar,
     InfoCard,
     TagsCard,
-    FilesCard,
+    // FilesCard,
     Chat
     },
     data() {
@@ -97,62 +107,66 @@ export default {
             .then((response) => {
                 this.object = response.data;
                 console.log("OBJECT", response.data);
-                // this.loadDocuments();
-                var f = document.getElementById("my_files");
-                if (f) {
-                    f.loadDocuments();
-                }
+                this.loadDocuments();
+                // var f = document.getElementById("my_files");
+                // if (f) {
+                //     f.loadDocuments();
+                // }
             })
             .catch((error) => {
                 console.error("Error fetching object:", error);
             });
         },
-        // loadDocuments() {
-        //     getObjectDocuments(this.token, this.id)
-        //     .then((response) => {
-        //         this.documents = response.data;
-        //         console.log("DOCUMENTS", response.data);
-        //     })
-        //     .catch((error) => {
-        //         console.error("Error fetching Documents:", error)
-        //     });
-        // },  
-        // addDocument() {
-        //     postDocument(this.token, this.file);
-        // },
-        // selectDocument(id, index) {
-        //     const section = this.$refs.documentSection[index];
-        //     if (this.selectedDocumentId === id){
-        //     section.style.backgroundColor = 'white';
-        //     this.selectedDocumentId = null;
-        //     }
-        //     else
-        //     {
-        //     if (this.selectedDocumentId !== null) {
-        //         this.$refs.documentSection[index].style.backgroundColor = 'white';
-        //     }
-        //     section.style.backgroundColor = '#dbeaff';
-        //     this.selectedDocumentId = id;
-        //     }
-        // },
-        // generateFlow() {
-        //     if (this.selectedDocumentId !== null){
-        //     this.$router.push({
-        //         name: 'GenerarFlujo',
-        //         params: { objectId: this.id, documentId: this.selectedDocumentId},
-        //     });
-        //     }
-        //     else {
-        //     alert("Ningún documento ha sido seleccionado")
-        //     }      
-        // }
+        loadDocuments() {
+            getObjectDocuments(this.token, this.id)
+            .then((response) => {
+                this.documents = response.data;
+                console.log("DOCUMENTS", response.data);
+            })
+            .catch((error) => {
+                console.error("Error fetching Documents:", error)
+            });
+        },  
+        addDocument() {
+            postDocument(this.token, this.file);
+        },
+        selectDocument(id, index) {
+            const section = this.$refs.documentSection[index];
+            if (this.selectedDocumentId === id){
+            section.style.backgroundColor = 'white';
+            this.selectedDocumentId = null;
+            }
+            else
+            {
+            if (this.selectedDocumentId !== null) {
+                this.$refs.documentSection[index].style.backgroundColor = 'white';
+            }
+            section.style.backgroundColor = '#dbeaff';
+            this.selectedDocumentId = id;
+            }
+        },
+        generateFlow() {
+            if (this.selectedDocumentId !== null){
+            this.$router.push({
+                name: 'GenerarFlujo',
+                params: { objectId: this.id, documentId: this.selectedDocumentId},
+            });
+            }
+            else {
+            alert("Ningún documento ha sido seleccionado")
+            }      
+        }
     },
 };
 </script>
   
 <style scoped>
 hr {
+    margin-top: 5px;
     color: #e2e2ef;
+}
+h5 {
+    color: #453da4;
 }
 .small-logo {
   max-width: 20px;
@@ -189,12 +203,17 @@ hr {
     grid-template-columns: 1fr 2fr;
     gap: 10px;
 }
-/* .files-section {
-    width: 55%;
+.files-section {
+    width: auto;
     background-color: white;
     padding: 15px;
     border-radius: 5px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.files-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 .files {
     display: flex;
@@ -214,18 +233,18 @@ hr {
     margin-right: 10px;
 }
 .generate-flow-btn {
-    margin-top: 10px;
-    background-color: #8affd4;;
+    background-color: #8affd4;
     color: #372f9d;
     border: none;
     padding: 10px 20px;
     border-radius: 5px;
     cursor: pointer;
-} */
+}
 .btn-box {
-    display: flex;
-    justify-content: space-around;
-}    
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+} 
 .edit-btn {
     background-color: #372F9D;
     color: white;
