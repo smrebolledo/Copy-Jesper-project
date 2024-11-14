@@ -2,7 +2,6 @@ import axios from 'axios';
 
 const API_URL = 'https://jesperai-api.acroventus.com';
 const WORKERS_URL = 'https://jesperai-workers.acroventus.com';
-// const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYmFyYmFyYSIsIm1haWwiOiJiYXJiYXJhQGdtYWlsLmNvbSIsImlhdCI6MTcyOTE3NTM1NiwiZXhwIjoxNzI5MjExMzU2fQ.EPbvudw9lAsQMN54PGZzHU14AlPJ_CaeWha56V9uG6U'
 
 export const postNewChecklist = (authToken, prompt) => {
   return axios.post(`${WORKERS_URL}/add-checklist-job-with-base`, 
@@ -34,9 +33,8 @@ export const getPreviewWorkflow = (authToken, jobId) => {
   })
 }
 
-
 export const getWorkflows = (authToken) => {
-  return axios.get(`${API_URL}/workflows`, {
+  return axios.get(`${API_URL}/object-workflows`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -173,7 +171,7 @@ export const getObjectDocumentbyId = (authToken, objectId, documentId) => {
 }
 
 export const postWorkflow = (authToken, objectId, workflow) => {
-  return axios.post(`${API_URL}/objects/${objectId}/workflows/ai-create`, 
+  return axios.post(`${API_URL}/object-workflows/${objectId}/ai-create`, 
     workflow,
     {
     headers: {
