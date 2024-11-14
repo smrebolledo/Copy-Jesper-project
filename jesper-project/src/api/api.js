@@ -131,7 +131,8 @@ export const postRegister = (username, password, mail) => {
 
 export const updateChecklistChanges = (authToken, workflowId, checklistId, sections) => {
   return axios.patch(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}/update-bulk`, 
-    { 'sections': sections },
+    { 
+      'sections': sections },
     {
     headers: {
       'Authorization': `Bearer ${authToken}`,
