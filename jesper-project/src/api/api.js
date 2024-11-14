@@ -36,7 +36,7 @@ export const getPreviewWorkflow = (authToken, jobId) => {
 
 
 export const getWorkflows = (authToken) => {
-  return axios.get(`${API_URL}/workflows`, {
+  return axios.get(`${API_URL}/object-workflows`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -172,7 +172,7 @@ export const getObjectDocumentbyId = (authToken, objectId, documentId) => {
 }
 
 export const postWorkflow = (authToken, objectId, workflow) => {
-  return axios.post(`${API_URL}/objects/${objectId}/workflows/ai-create`, 
+  return axios.post(`${API_URL}/object-workflows/${objectId}/ai-create`, 
     workflow,
     {
     headers: {
