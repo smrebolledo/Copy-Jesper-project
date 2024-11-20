@@ -42,7 +42,7 @@
 
       <div class="charact-footer">
         <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
-        <button class="save-btn" @click="savecharact"><img src="@/assets/icons/Save.svg"/>Guardar</button>
+        <button class="save-btn" @click="saveCharacterization"><img src="@/assets/icons/Save.svg"/>Guardar</button>
       </div>
     </div>
   </div>
@@ -153,7 +153,7 @@ export default {
       this.$refs.sidebarComponent.setFlowView();
     },
     addQuestion() {
-      if (this.sections > 0) {
+      if (this.section.length > 0) {
         this.section[0].questions.push({ name: "Pregunta nueva", type: "text" });
       }
       else {
@@ -163,6 +163,9 @@ export default {
         });
       }
     },
+    handleDeleteQuestion(questionIndex) {
+      this.section[0].questions.splice(questionIndex, 1);
+    },
     updateCharacttName(event) {
       this.editableCharactName = event.target.innerText;
       this.name = this.editableCharactName;
@@ -170,7 +173,7 @@ export default {
     updateCharactDescription(event) {
       this.editableCharactDescription = event.target.innerText;
       this.description = this.editableCharactDescription;
-    },
+    }
   },
 };
 </script>
