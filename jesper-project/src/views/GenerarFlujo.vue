@@ -1,6 +1,8 @@
 <template>
   <div class="app">
-    <Sidebar ref="sidebarComponent"/>
+    <Sidebar ref="sidebarComponent" />
+    <PresetPrompt v-if="showPopup" @closePopup="showPopup = false" @addPrompt="loadPrompts"
+     @deletePrompt="loadPrompts"/>
 
     <div class="content">
       <header class="header">
@@ -21,16 +23,18 @@
           
           <div class="dropdown">
             <label>Preset prompts</label>
-            <select v-model="selectedPreset" @change="definePrompt(selectedPreset)">              
-              <option v-for="(prompt, index) in prompts" :key="index"> {{prompt}} </option>
+            <select v-model="selectedPrompt" @change="definePrompt(selectedPrompt)">              
+              <option v-for="(prompt, index) in Object.entries(prompts)" :key="index"> {{prompt[0]}} </option>
             </select>
             
-            <button @click="agregarPreset">+ Agregar</button>
+            <button @click="addPreset"> + Agregar Prompt </button>
           </div>  
          
           <div class="textbox">
-            <textarea v-model="inputPrompt" placeholder="Describe el checklist que necesitas..."></textarea>
+            <textarea v-model="inputDescription" placeholder="Describe el checklist que necesitas..."></textarea>
           </div>
+
+          <button @click="sendPreset"> Enviar </button>
         </div>  
 
         
@@ -65,12 +69,14 @@
 </template>
 
 <script>
-import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow } from '@/api/api';
+import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow, getPresetPrompts } from '@/api/api';
+import PresetPrompt from '@/components/PresetPrompt.vue';
 import Sidebar from '@/components/Sidebar.vue';
 
 export default {
   components: {
     Sidebar,
+    PresetPrompt,
   },
   data() {
     return {
@@ -79,13 +85,15 @@ export default {
       object: null,
       documentId: null,
       document: null,
-      selectedPreset: "Checklist mantención",
-      inputPrompt: "",
+
+      prompts: {},
+      inputDescription: "",
       selectedPrompt: "",
+      showPopup: false,
+
       isAgreed: false,
       docAdded: false,
-      newChecklist: false,
-      prompts: ["Checklist mantención", "Checklist inspección"],
+      newChecklist: false,      
       jobId: "",
       statusPreview: "",
       preview: [],
@@ -105,6 +113,7 @@ export default {
           this.object = response.data;
           console.log("OBJECT", response.data);
           this.loadDocument();
+          this.loadPrompts();
         })
         .catch((error) => {
           console.error("Error fetching object:", error);
@@ -120,9 +129,29 @@ export default {
           console.error("Error fetching document:", error)
         });
     },
-    agregarPreset() {
-      console.log("Agregar", this.token, this.selectedPrompt, this.inputPrompt, this.document.url);
-      postPreviewWorkflow(this.token, this.selectedPrompt, this.inputPrompt, this.document.url)
+    loadPrompts() {
+      this.prompts = {};
+      getPresetPrompts(this.token)
+        .then((response) => {
+          response.data.forEach((d) => {
+            this.prompts[d.title] = d.description;
+          }); 
+          console.log("PROMPTS", response.data);
+        })
+        .catch((error) => {
+          console.log("Error fetching prompts:", error);
+        });
+    },
+    addPreset() {
+      this.showPopup = true;
+    },
+    definePrompt(prompt) {
+      this.selectedPrompt = prompt;
+      this.inputDescription = this.prompts[prompt];
+    },
+    sendPreset() {
+      console.log("Enviar", this.selectedPrompt, this.inputDescription, this.document.url);
+      postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
         .then((response) => {
           console.log(response.data);
           this.jobId = response.data.jobId;
@@ -171,10 +200,6 @@ export default {
       this.newChecklist = true;
       this.postNewWorkflow();     
       console.log(this.selectedPrompt);
-    },
-    definePrompt(prompt) {
-      console.log(prompt);
-      this.selectedPrompt = prompt;
     },
     postNewWorkflow() {
       console.log("POST", this.token, this.objectId, this.preview);
