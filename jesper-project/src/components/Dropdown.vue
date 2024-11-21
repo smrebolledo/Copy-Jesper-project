@@ -1,7 +1,7 @@
 <template>
     <div class="dropdown-container" :style="{ width: width }">
       <label class="dropdown" @click="toggleDropdown">
-        {{ selectedOption }}
+        {{ displayedTitle }}
         <img src="@/assets/icons/DownCaret.svg" alt="caret" />
       </label>
       <ul v-if="dropdownOpen" class="dropdown-options">
@@ -15,16 +15,17 @@
   <script>
   export default {
     props: {
+      title: {
+        type: String,
+        required: false
+      },
       options: {
         type: Array,
         required: true,
       },
-      selectedOption: {
-        type: String,
-      },
       width: {
         type: String,
-        default: "82px", 
+        default: "82px",
         },
     },
     computed: {
@@ -32,10 +33,15 @@
         return this.width;
       },
     },
+    computed: {
+      displayedTitle() {
+        return this.selectedOption || this.title;
+      },
+    },
     data() {
       return {
         dropdownOpen: false,
-        //selectedOption: "",
+        selectedOption: "",
       };
     },
     methods: {
