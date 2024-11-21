@@ -6,6 +6,7 @@ import GenerarFlujo from '@/views/GenerarFlujo.vue';
 import EnProceso from '@/views/EnProceso.vue';
 import Login from '@/views/Login.vue';
 import Caracterizacion from '@/views/Caracterizacion.vue';
+import DetalleEjecucion from '@/views/ExecutionDetails.vue';
 
 const routes = [
   {
@@ -44,6 +45,11 @@ const routes = [
     name: 'Caracterizacion',
     component: Caracterizacion,
     props: true,
+  },
+  {
+    path: '/ejecuciones/detalle',
+    name: 'DetalleEjecucion',
+    component: DetalleEjecucion,
   },
 ];
 

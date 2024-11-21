@@ -46,6 +46,7 @@ export default{
     data() {
         return {
             token: sessionStorage.getItem('authToken'),
+            worfklow: null,
             loading: true,
         }
     }
