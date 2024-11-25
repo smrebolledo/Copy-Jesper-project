@@ -7,6 +7,7 @@ import EnProceso from '@/views/EnProceso.vue';
 import Login from '@/views/Login.vue';
 import Caracterizacion from '@/views/Caracterizacion.vue';
 import DetalleEjecucion from '@/views/ExecutionDetails.vue';
+import Ejecuciones from '@/views/ListEjecuciones.vue';
 
 const routes = [
   {
@@ -50,6 +51,12 @@ const routes = [
     path: '/ejecuciones-detalle',
     name: 'DetalleEjecucion',
     component: DetalleEjecucion,
+  },
+  {
+    path: '/ejecuciones',
+    name: 'Ejecuciones',
+    component: Ejecuciones,
+    // props: true,
   },
 ];
 

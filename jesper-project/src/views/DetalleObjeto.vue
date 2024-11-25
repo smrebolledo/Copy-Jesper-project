@@ -20,7 +20,7 @@
         </header>
         <hr />
         <div class="details">
-            <div class="info-grid">
+            <!-- <div class="info-grid">
                 <InfoCard title="Tipo" :info="this.object.type || '-'"/>
                 <InfoCard title="N° de Serie" :info="this.object.serialNumber|| '-'"/>
                 <InfoCard title="Código" :info="this.object.code|| '-'"/>
@@ -30,7 +30,47 @@
             </div>
             <div class="description-section">
                 <InfoCard title="Descripción" :info="this.object.description || '-'" />
-            </div>
+            </div> -->
+
+            <div class="info-grid">
+            <InfoCard 
+                title="Tipo" 
+                :info="this.object.type || '-'" 
+                @update-info="updateObject('type', $event)" 
+            />
+            <InfoCard 
+                title="N° de Serie" 
+                :info="this.object.serialNumber || '-'" 
+                @update-info="updateObject('serialNumber', $event)" 
+            />
+            <InfoCard 
+                title="Código" 
+                :info="this.object.code || '-'" 
+                @update-info="updateObject('code', $event)" 
+            />
+            <InfoCard 
+                title="Marca" 
+                :info="this.object.company || '-'" 
+                @update-info="updateObject('company', $event)" 
+            />
+            <InfoCard 
+                title="Modelo" 
+                :info="this.object.company || '-'" 
+                @update-info="updateObject('company', $event)" 
+            />
+            <InfoCard 
+                title="Compañía" 
+                :info="this.object.company || '-'" 
+                @update-info="updateObject('company', $event)" 
+            />
+        </div>
+        <div class="description-section">
+            <InfoCard 
+                title="Descripción" 
+                :info="this.object.description || '-'" 
+                @update-info="updateObject('description', $event)" 
+            />
+        </div>
         </div>
         <hr />
         <div class="tags-and-files">
@@ -261,6 +301,7 @@ h5 {
     border-radius: 5px;
     cursor: pointer;
 }
+
 .porpol {
     color: #372F9D;
 }

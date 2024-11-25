@@ -128,7 +128,7 @@ export const postRegister = (username, password, mail) => {
 };
 
 export const updateChecklistChanges = (authToken, workflowId, checklistId, sections) => {
-  return axios.patch(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}/update-bulk`, 
+  return axios.put(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}/replace`, 
     { 
       'sections': sections },
     {
@@ -179,6 +179,35 @@ export const postWorkflow = (authToken, objectId, workflow) => {
     },
   });
 }
+
+export const postPresetPrompt = (authToken, title, description) => {
+  return axios.post(`${API_URL}/preset-prompt`, 
+    {'title': title, 'description': description},
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getPresetPrompts = (authToken) => {
+  return axios.get(`${API_URL}/preset-prompt`, 
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deletePresetPrompt = (authToken, promptId) => {
+  return axios.delete(`${API_URL}/preset-prompt/${promptId}`, 
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 
 export const postDocument = (authToken, file) => {
   return axios.post(`${WORKERS_URL}/pdfs/upload`, 

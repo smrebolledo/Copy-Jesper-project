@@ -95,18 +95,32 @@ export default {
     },
     navigateToNewPhase(workflowId, phase) {
       this.showPopup = false;
-      const route = phase.type;
-      this.$router.push({
-        name: 'Caracterizacion',
-        params: { workflowId: workflowId, caracterizacionId: phase.id },
-      });
+      if (phase.type == "Checklist") {
+        this.navigateToChecklist(workflowId, phase);
+      }
+      else {
+        this.navigateToCharacterization(workflowId, phase);
+      }
     },
     navigateToPhase(phase) {
-      const route = phase.type;
+      if (phase.type == "Checklist") {
+        this.navigateToChecklist(this.workflow.id, phase);
+      }
+      else {
+        this.navigateToCharacterization(this.workflow.id, phase);
+      }
+    },
+    navigateToCharacterization(worfklowId, phase) {
+      this.$router.push({
+        name: 'Caracterizacion',
+        params: { workflowId: worfklowId, caracterizacionId: phase.id },
+      })
+    },
+    navigateToChecklist(worfklowId, phase) {
       this.$router.push({
         name: 'ChecklistDetail',
-        params: { workflowId: this.workflow.id, checklistId: phase.id},
-    });
+        params: { workflowId: worfklowId, checklistId: phase.id},
+      })
     },
     isActiveRoute(path) {
       const route = useRoute();
