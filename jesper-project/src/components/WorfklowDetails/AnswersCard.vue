@@ -2,25 +2,25 @@
     <div class="wf-answers-container">
         <div class="wf-type-title">
             <div class="flag"><img src="../../assets/icons/Flag.svg"></div>
-            <p>{{ type }}: </p>
+            <p>{{ type }}: {{ phase.name }}</p>
         </div>
 
         <div v-if="type === 'Caracterización'" class="answers">
-            <div class="question-answer">
-                <p class="wf-question">¿Question?</p>
+            <div class="question-answer" v-for="(question) in sections[0].questions">
+                <p class="wf-question">{{ question.name }}</p>
                 <p class="wf-answer">answer</p>
             </div>
         </div>
 
         <div v-if="type === 'Checklist'" class="answers">
-            <div class="wf-section">
-                <p class="wf-section-name">Section name</p>
+            <div class="wf-section" v-for="(section) in sections">
+                <p class="wf-section-name">{{ section.name }}</p>
                 <div class="wf-checklist">
                     <div class="vertical-divider"></div>
                     <div class="question-answer-container">
-                        <div class="question-answer">
-                            <p class="wf-question">¿Question?</p>
-                            <p class="wf-answer">answer</p>
+                        <div class="question-answer" v-for="(question) in section.questions">
+                            <p class="wf-question">{{ question.name }}</p>
+                            <p class="wf-answer">{{ question.choices === null ? '-' : question.choices }}</p>
                         </div>
                     </div>
                 </div>
@@ -30,10 +30,50 @@
 </template>
 
 <script>
+import { getChecklistSections, getSectionQuestions } from '@/api/api'
+
 export default{
     props: {
-        type: String
+        type: String,
+        phase: Object
     },
+    data() {
+        return {
+            token: sessionStorage.getItem('authToken'),
+            sections: null,
+        }
+    },
+    async created() {
+        await this.fetchSections();
+    },
+    methods: {
+        async fetchSections() {
+        try {
+          const response = await getChecklistSections(this.token, this.phase.id);
+          this.sections = response.data;
+          console.log("SECTIONS: ", response.data);
+
+          await Promise.all(
+            this.sections.map(async (section) => {
+              await this.fetchQuestions(section.id);
+            })
+          );
+
+        } catch (error) {
+          console.error("Error fetching sections:", error);
+        }
+      },
+      async fetchQuestions(sectionId) {
+        try {
+          const response = await getSectionQuestions(this.token, sectionId);
+          const sectionIndex = this.sections.findIndex((s) => s.id === sectionId);
+          this.sections[sectionIndex].questions = response.data;
+          console.log("QUESTIONS: ", response.data);
+        } catch (error) {
+          console.error("Error fetching questions:", error);
+        }
+      },
+    }
 }
 </script>
 
@@ -103,7 +143,7 @@ export default{
 }
 
 .wf-section p {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
 }
 

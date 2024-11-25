@@ -17,7 +17,7 @@
             <button class="return-button"><img src="@/assets/icons/Back.svg">Volver</button>
           </div>
 
-          <WorkflowCard name="" description="" />
+          <WorkflowCard :name=worfklow.name :description=worfklow.description />
           <div class="workflow-meta">
             <WorkflowDetailCard type="user" title="Realizado por:" description="-"/>
             <WorkflowDetailCard type="time" title="Iniciado el:" description="-"/>
@@ -27,9 +27,9 @@
           <hr class="custom-hr"/>
 
           <div class="workflow-phases">
-            <WorkflowPhasesCard phasesList=[] />
+            <WorkflowPhasesCard :phasesList=phases />
             <div class="phases-answers">
-              <AnswersCard type="Caracterización"/>
+              <AnswersCard v-for="(phase) in phases" type="Checklist" :phase=phase />
             </div>
           </div>
         </div>
@@ -45,17 +45,46 @@ import AnswersCard from '@/components/WorfklowDetails/AnswersCard.vue';
 import WorkflowDetailCard from '@/components/WorfklowDetails/WorkflowDetailCard.vue';
 import WorkflowCard from '@/components/WorfklowDetails/WorkflowOverviewCard.vue';
 import WorkflowPhasesCard from '@/components/WorfklowDetails/WorkflowPhasesCard.vue';
+import { getWorkflowbyId, getWorkflowChecklists } from '@/api/api'
 
 export default{
     components: {
-        Sidebar, Header, WorkflowCard, WorkflowDetailCard, WorkflowPhasesCard, AnswersCard,ProgressBar
+        Sidebar, Header, WorkflowCard, WorkflowDetailCard, 
+        WorkflowPhasesCard, AnswersCard, ProgressBar
     },
     data() {
         return {
             token: sessionStorage.getItem('authToken'),
             worfklow: null,
+            phases: null,
             loading: false,
         }
+    },
+    created() {
+      this.loadWorfkow();
+      this.loadChecklists();
+    },
+    methods: {
+      async loadWorfkow() {
+        getWorkflowbyId(this.token, 1)
+          .then((response) => {
+            console.log("Workflow", response.data);
+            this.worfklow = response.data;
+          })
+          .catch((error) => {
+            console.error("Error fetching flows:", error);
+          });
+      },
+      async loadChecklists() {
+        getWorkflowChecklists(this.token, 1)
+          .then((response) => {
+            console.log("CHECKLISTS", response.data);
+            this.phases = response.data;
+          })
+          .catch((error) => {
+            console.error("Error fetching flows:", error);
+          });
+      },
     }
 }
 
@@ -114,6 +143,11 @@ export default{
 .workflow-phases{
   display: flex;
   gap: 10px;
+}
+
+.phases-answers {
+  display: flex;
+  flex-direction: column;
 }
 
 </style>
