@@ -1,6 +1,8 @@
 <template>
     <div class="wf-detail-card-container">
-        <div class="wf-icon-container"></div>
+        <div class="wf-icon-container">
+            <img :src="icon" alt="icon" />
+        </div>
         <div class="detail-info">
             <p class="title">{{ title }}</p>
             <p>{{ description }}</p>
@@ -9,6 +11,9 @@
 </template>
 
 <script>
+import clock from "../../assets/icons/Clock.svg";
+import person from "../../assets/icons/Person.svg";
+
 export default{
     props: {
         type: String,
@@ -19,7 +24,17 @@ export default{
         return {
             defaultDescription: "-"
         }
-    }
+    },
+    computed: {
+    icon() {
+      if (this.type === "user") {
+        return person;
+      } 
+      else if (this.type === "time") {
+        return clock;
+      }
+    },
+  },
 }
 </script>
 
@@ -37,6 +52,9 @@ export default{
     height: 100%;
     background-color: #E4E3F2;
     border: none;
+    padding: 7px;
+    display: flex;
+    align-items: center;
 }
 
 .detail-info{

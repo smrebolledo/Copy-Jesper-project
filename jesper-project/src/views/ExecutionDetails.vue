@@ -8,29 +8,31 @@
           <p>Loading...</p>
         </div>
 
-        <div class="workflow-top-bar">
-          <div class="title">
-            <h1>Ejecuciones de flujo</h1>
-            <ProgressBar percentage="100" state="Completado" />
+        <div v-if="!loading" class="workflow-details-main">
+          <div class="workflow-top-bar">
+            <div class="title">
+              <h1>Ejecuciones de flujo</h1>
+              <ProgressBar percentage=50 state="En progreso" />
+            </div>
+            <button class="return-button"><img src="@/assets/icons/Back.svg">Volver</button>
           </div>
-          <button class="return-button">Volver</button>
-        </div>
 
-        <WorkflowCard name="" description="" />
-        <div class="workflow-meta">
-          <WorkflowDetailCard type="" title="Realizado por:" description="-"/>
-          <WorkflowDetailCard type="" title="Iniciado el:" description="-"/>
-          <WorkflowDetailCard type="" title="Completado el:" description="-"/>
-        </div>
-        <hr class="custom-hr"/>
+          <WorkflowCard name="" description="" />
+          <div class="workflow-meta">
+            <WorkflowDetailCard type="user" title="Realizado por:" description="-"/>
+            <WorkflowDetailCard type="time" title="Iniciado el:" description="-"/>
+            <WorkflowDetailCard type="time" title="Completado el:" description="-"/>
+          </div>
 
-        <div class="workflow-phases">
-          <WorkflowPhasesCard phasesList=[] />
-          <div class="phases-answers">
-            <AnswersCard />
+          <hr class="custom-hr"/>
+
+          <div class="workflow-phases">
+            <WorkflowPhasesCard phasesList=[] />
+            <div class="phases-answers">
+              <AnswersCard type="Caracterización"/>
+            </div>
           </div>
         </div>
-
       </div>
     </div>
 </template>
@@ -46,13 +48,13 @@ import WorkflowPhasesCard from '@/components/WorfklowDetails/WorkflowPhasesCard.
 
 export default{
     components: {
-        Sidebar, Header, WorkflowCard, WorkflowDetailCard, WorkflowPhasesCard, AnswersCard
+        Sidebar, Header, WorkflowCard, WorkflowDetailCard, WorkflowPhasesCard, AnswersCard,ProgressBar
     },
     data() {
         return {
             token: sessionStorage.getItem('authToken'),
             worfklow: null,
-            loading: true,
+            loading: false,
         }
     }
 }
@@ -75,9 +77,28 @@ export default{
 
 .workflow-top-bar{
   display: flex;
+  margin-bottom: 8px;
+  justify-content: space-between;
+}
+
+.workflow-top-bar h1 {
+  font-size: 18px;
+}
+
+.return-button{
+  background-color: #D1D1D1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 550;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
 }
 
 .workflow-meta {
+  margin-top: 8px;
   display: flex;
   gap: 5px;
 }
@@ -94,4 +115,5 @@ export default{
   display: flex;
   gap: 10px;
 }
+
 </style>

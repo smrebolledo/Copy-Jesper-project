@@ -4,7 +4,10 @@
             <p>Etapas</p>
         </div>
         <div class="wf-phases-list">
-            <p v-for="(phase) in phasesList"></p>
+            <div class="wf-phase" v-for="(phase) in phasesList">
+                <div class="wf-flag"><img src="../../assets/icons/Flag-Filled.svg"></div>
+                <p>Hi</p>
+            </div>
         </div>
     </div>
 </template>
@@ -20,7 +23,6 @@ export default{
 <style>
 .wf-phases-list-container{
     width: 180px;
-    height: 138px;
 }
 
 .wf-phases-title{
@@ -34,7 +36,32 @@ export default{
 }
 
 .wf-phases-list{
-    height: 103px;
     background-color: white;
+    padding: 20px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
+
+.wf-phase {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.wf-flag{
+    background-color: #aea8da;
+    height: 15px;
+    width: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wf-flag img{
+    height: 10px;
+    width: 10px;
+}
+
 </style>
