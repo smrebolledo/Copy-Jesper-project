@@ -47,7 +47,7 @@ const routes = [
     props: true,
   },
   {
-    path: '/ejecuciones/detalle',
+    path: '/ejecuciones-detalle',
     name: 'DetalleEjecucion',
     component: DetalleEjecucion,
   },
