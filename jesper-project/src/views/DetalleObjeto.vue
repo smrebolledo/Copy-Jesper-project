@@ -82,8 +82,10 @@
                         <img src="@/assets/icons/Copy.svg" class="small-logo" alt="icono" />
                         Archivos asociados
                     </h5>
+
                     <div class="btn-box">
-                        <button class="add-file-btn" @click="addDocument">
+                        <input class="hidden-input" type="file" ref="fileInput" @change="handleFileUpload" accept=".pdf"/>
+                        <button class="add-file-btn" @click="triggerFileInput">
                             <img src="@/assets/icons/Plus-Purple.svg" class="small-logo" alt="icono" />
                             Añadir
                         </button>
@@ -166,9 +168,33 @@ export default {
             .catch((error) => {
                 console.error("Error fetching Documents:", error)
             });
-        },  
-        addDocument() {
-            postDocument(this.token, this.file);
+        }, 
+        triggerFileInput() {
+            this.$refs.fileInput.click();
+        }, 
+        handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const isPdf = file.type === 'application/pdf';
+                if (!isPdf) {
+                    alert('Solo se permiten archivos PDF.');
+                    return;
+                }
+                console.log('Archivo seleccionado:', file);
+                this.addDocument(file);
+            }            
+        },
+        addDocument(file) {
+            const formData = new FormData();
+            formData.append('files', file);
+            postDocument(this.token, formData)
+            .then(response => {
+                console.log('Archivo subido exitosamente:', response.data);
+                this.loadDocuments();
+            })
+            .catch(error => {
+                console.error('Error al subir el archivo:', error);
+            });
         },
         selectDocument(id, index) {
             const section = this.$refs.documentSection[index];
@@ -224,6 +250,9 @@ h5 {
     justify-content: space-between;
     align-items: center;
 }    
+.hidden-input {
+    display: none;
+}
 .details {
     display: flex;
     flex-flow: column nowrap
