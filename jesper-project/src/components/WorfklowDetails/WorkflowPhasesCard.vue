@@ -48,6 +48,7 @@ export default{
     align-items: center;
     gap: 5px;
     font-size: 10px;
+    font-weight: 600;
 }
 
 .wf-flag{

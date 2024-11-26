@@ -180,6 +180,14 @@ export const postWorkflow = (authToken, objectId, workflow) => {
   });
 }
 
+export const getUser = (authToken, workflow) => {
+  return axios.get(`${API_URL}/assignment/workflow/${workflow}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const postPresetPrompt = (authToken, title, description) => {
   return axios.post(`${API_URL}/preset-prompt`, 
     {'title': title, 'description': description},
