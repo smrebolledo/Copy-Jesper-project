@@ -40,10 +40,10 @@
         
         <div v-if="docAdded" class="right-panel">
           <h3>Preview</h3>
-          <h4>Nombre: {{ this.preview.name }}</h4>
-          <p> {{ this.preview.description }}</p>
+          <h4>Nombre: {{ this.previews[this.actualPreview].name }}</h4>
+          <p> {{ this.previews[this.actualPreview].description }}</p>
 
-          <div v-for="list in this.preview.checklists" :key="list.name">
+          <div v-for="list in this.previews[this.actualPreview].checklists" :key="list.name">
             <p> {{ list.name }}</p>
 
             <ul v-for="section in list.sections" :key="section.name">
@@ -54,8 +54,15 @@
               </ul>
             </ul>
           </div>
+
+          <div class="preview-btns">
+            <div class="other-previews">
+              <button class="other-preview-btn" @click="previousPreview"> Preview anterior</button>
+              <button class="other-preview-btn" @click="nextPreview"> Preview siguiente</button>
+            </div>
+            <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
+          </div>
           
-          <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
         </div>
 
         <div v-if="newChecklist" class="right-panel">
@@ -97,6 +104,9 @@ export default {
       jobId: "",
       statusPreview: "",
       preview: [],
+      previews: [[]],
+      actualPreview: -1,
+      lastPreview: -1,
       workflow: null,
     };
   },
@@ -105,6 +115,8 @@ export default {
     this.documentId = this.$route.params.documentId;
     this.token = sessionStorage.getItem('authToken');
     await this.loadData();
+    this.previews = [[]];
+    this.lastPreview = -1;
   },
   methods: {
     loadData() {
@@ -150,7 +162,6 @@ export default {
       this.inputDescription = this.prompts[prompt];
     },
     sendPreset() {
-      console.log("Enviar", this.selectedPrompt, this.inputDescription, this.document.url);
       postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
         .then((response) => {
           console.log(response.data);
@@ -178,6 +189,9 @@ export default {
             }, 1000); 
           } else {
             console.log("Trabajo completado:", this.preview);
+            this.lastPreview += 1;
+            this.actualPreview = this.lastPreview;
+            this.previews[this.lastPreview] = this.preview;
           }
         })
         .catch((error) => {
@@ -195,6 +209,12 @@ export default {
         console.log("Error fetching preview:", error)
       })
     },
+    previousPreview() {
+      this.actualPreview = Math.max(0, this.actualPreview - 1);
+    },
+    nextPreview() {
+      this.actualPreview = Math.min(this.lastPreview, this.actualPreview + 1);
+    },
     useBase() {
       this.docAdded = false;
       this.newChecklist = true;
@@ -203,7 +223,7 @@ export default {
     },
     postNewWorkflow() {
       console.log("POST", this.token, this.objectId, this.preview);
-      postWorkflow(this.token, parseInt(this.objectId, 10), this.preview)
+      postWorkflow(this.token, this.objectId, this.preview)
         .then((response) => {
           console.log("RESPONSE WORKFLOW", response.data);
         })
@@ -236,8 +256,11 @@ header h3 {
   width: 40%;
   background-color: #f8f8f8;
   padding: 20px;
+  margin: 15px;
   border-radius: 10px;
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  max-height: 80vh;
+  overflow-y: auto;
 }
 
 .info-box {
@@ -245,10 +268,30 @@ header h3 {
   padding: 20px;
   margin-bottom: 20px;
   border-radius: 5px;
+  margin-top: 15px;
 }
 
 .object-info, .dropdown, .textbox, .checkbox {
   margin-bottom: 20px;
+}
+
+.other-previews {
+  display: flex;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.other-preview-btn {
+  background-color: #8affd4;
+  color: #372f9d;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.other-preview-btn:hover {
+  background-color: #80d7b7;
 }
 
 textarea {
@@ -272,6 +315,12 @@ textarea {
   background-color: #5a55d3;
 }
 
+.preview-btns {
+  display: flex;
+  flex-direction: column;
+}
+
+
 select {
   width: calc(100% - 100px);
   padding: 10px;
@@ -285,7 +334,7 @@ button {
   color: white;
   border: none;
   cursor: pointer;
-  margin-left: 10px;
+  margin: 5px;
 }
 
 button:hover {
