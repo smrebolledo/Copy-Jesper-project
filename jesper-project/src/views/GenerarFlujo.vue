@@ -40,10 +40,10 @@
         
         <div v-if="docAdded" class="right-panel">
           <h3>Preview</h3>
-          <h4>Nombre: {{ this.previews[this.actualPreview].name }}</h4>
-          <p> {{ this.previews[this.actualPreview].description }}</p>
+          <h4>Nombre: {{ this.records[this.actualRecord][2].name }}</h4>
+          <p> {{ this.records[this.actualRecord][2].description }}</p>
 
-          <div v-for="list in this.previews[this.actualPreview].checklists" :key="list.name">
+          <div v-for="list in this.records[this.actualRecord][2].checklists" :key="list.name">
             <p> {{ list.name }}</p>
 
             <ul v-for="section in list.sections" :key="section.name">
@@ -104,9 +104,9 @@ export default {
       jobId: "",
       statusPreview: "",
       preview: [],
-      previews: [[]],
-      actualPreview: -1,
-      lastPreview: -1,
+      records: [[]],
+      actualRecord: -1,
+      lastRecord: -1,
       workflow: null,
     };
   },
@@ -115,8 +115,8 @@ export default {
     this.documentId = this.$route.params.documentId;
     this.token = sessionStorage.getItem('authToken');
     await this.loadData();
-    this.previews = [[]];
-    this.lastPreview = -1;
+    this.records = [[]];
+    this.lastRecord = -1;
   },
   methods: {
     loadData() {
@@ -189,9 +189,9 @@ export default {
             }, 1000); 
           } else {
             console.log("Trabajo completado:", this.preview);
-            this.lastPreview += 1;
-            this.actualPreview = this.lastPreview;
-            this.previews[this.lastPreview] = this.preview;
+            this.lastRecord += 1;
+            this.actualRecord = this.lastRecord;
+            this.records[this.lastRecord] = [this.selectedPrompt, this.inputDescription, this.preview];
           }
         })
         .catch((error) => {
@@ -210,10 +210,12 @@ export default {
       })
     },
     previousPreview() {
-      this.actualPreview = Math.max(0, this.actualPreview - 1);
+      this.actualRecord = Math.max(0, this.actualRecord - 1);
+      this.definePrompt(this.records[this.actualRecord][0]);
     },
     nextPreview() {
-      this.actualPreview = Math.min(this.lastPreview, this.actualPreview + 1);
+      this.actualRecord = Math.min(this.lastRecord, this.actualRecord + 1);
+      this.definePrompt(this.records[this.actualRecord][0]);
     },
     useBase() {
       this.docAdded = false;
@@ -222,8 +224,7 @@ export default {
       console.log(this.selectedPrompt);
     },
     postNewWorkflow() {
-      console.log("POST", this.token, this.objectId, this.preview);
-      postWorkflow(this.token, this.objectId, this.preview)
+      postWorkflow(this.token, this.objectId, this.records[this.actualRecord][2])
         .then((response) => {
           console.log("RESPONSE WORKFLOW", response.data);
         })
