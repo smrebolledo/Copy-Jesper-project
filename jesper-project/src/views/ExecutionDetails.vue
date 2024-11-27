@@ -14,22 +14,22 @@
               <h1>Ejecuciones de flujo</h1>
               <ProgressBar percentage=50 state="En progreso" />
             </div>
-            <button class="return-button"><img src="@/assets/icons/Back.svg">Volver</button>
+            <button class="return-button" @click="returnToEjecuciones"><img src="@/assets/icons/Back.svg">Volver</button>
           </div>
 
-          <WorkflowCard name="" description="" />
+          <WorkflowCard :name=worfklow.name :description=worfklow.description />
           <div class="workflow-meta">
-            <WorkflowDetailCard type="user" title="Realizado por:" description="-"/>
-            <WorkflowDetailCard type="time" title="Iniciado el:" description="-"/>
-            <WorkflowDetailCard type="time" title="Completado el:" description="-"/>
+            <WorkflowDetailCard type="user" title="Realizado por:" :description="user" />
+            <WorkflowDetailCard type="time" title="Iniciado el:" :description="worfklow.startedDate"/>
+            <WorkflowDetailCard type="time" title="Completado el:" :description="worfklow.completedDate"/>
           </div>
 
           <hr class="custom-hr"/>
 
           <div class="workflow-phases">
-            <WorkflowPhasesCard phasesList=[] />
+            <WorkflowPhasesCard :phasesList=phases />
             <div class="phases-answers">
-              <AnswersCard type="Caracterización"/>
+              <AnswersCard v-for="(phase) in phases" :type="phase.type" :phase=phase />
             </div>
           </div>
         </div>
@@ -45,17 +45,66 @@ import AnswersCard from '@/components/WorfklowDetails/AnswersCard.vue';
 import WorkflowDetailCard from '@/components/WorfklowDetails/WorkflowDetailCard.vue';
 import WorkflowCard from '@/components/WorfklowDetails/WorkflowOverviewCard.vue';
 import WorkflowPhasesCard from '@/components/WorfklowDetails/WorkflowPhasesCard.vue';
+import { getWorkflowbyId, getWorkflowChecklists, getUser } from '@/api/api'
 
 export default{
     components: {
-        Sidebar, Header, WorkflowCard, WorkflowDetailCard, WorkflowPhasesCard, AnswersCard,ProgressBar
+        Sidebar, Header, WorkflowCard, WorkflowDetailCard, 
+        WorkflowPhasesCard, AnswersCard, ProgressBar
     },
     data() {
         return {
             token: sessionStorage.getItem('authToken'),
+            user: null,
             worfklow: null,
-            loading: false,
+            phases: null,
+            loading: true,
         }
+    },
+    async created() {
+      await this.loadWorfkow();
+      await this.loadChecklists();
+      await this.getUser();
+      this.loading = false;
+    },
+    methods: {
+      async loadWorfkow() {
+        getWorkflowbyId(this.token, 1)
+          .then((response) => {
+            console.log("Workflow", response.data);
+            this.worfklow = response.data;
+          })
+          .catch((error) => {
+            console.error("Error fetching flows:", error);
+          });
+      },
+      async loadChecklists() {
+        getWorkflowChecklists(this.token, 1)
+          .then((response) => {
+            console.log("CHECKLISTS", response.data);
+            this.phases = response.data;
+            this.loadingChildren = this.phases ? this.phases.length : 0;
+            if (this.loadingChildren === 0) {
+              this.loading = false;
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching flows:", error);
+          });
+      },
+      async getUser() {
+        getUser(this.token, 1)
+          .then((response) => {
+            console.log("user", response.data[0].user.userName);
+            this.user = response.data[0].user.userName;
+          })
+          .catch((error) => {
+              console.error("Error fetching flows:", error);
+          });
+      },
+      returnToEjecuciones() {
+        this.$router.push('/ejecuciones');
+      }
     }
 }
 
@@ -95,6 +144,7 @@ export default{
   padding: 12px;
   border: none;
   border-radius: 7px;
+  cursor: pointer;
 }
 
 .workflow-meta {
@@ -114,6 +164,12 @@ export default{
 .workflow-phases{
   display: flex;
   gap: 10px;
+}
+
+.phases-answers {
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
 }
 
 </style>
