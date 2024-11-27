@@ -6,8 +6,11 @@
         <header class="header">
           <h2>Objetos</h2>
           <span class="count">{{ this.objects.length }} objetos registrados</span>
-          <button class="create-btn" @click="crearNuevoObjeto">
-            <router-link class="btn-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
+          <!-- <button class="create-btn" @click="crearNuevoObjeto">
+            <router-link class="btn-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button> -->
+            <button class="create-btn" @click="navigateToCreate">
+              + Crear nuevo
+            </button>
         </header>
   
         <div class="filter">
@@ -61,11 +64,24 @@ export default {
       search: '',
       selectedEstado: '',
       objects: [],
+      newObject: null,
     }
   },
   created() {
       this.token = sessionStorage.getItem('authToken');
-      this.loadObjects();
+      console.log("created");
+    this.loadObjects();
+  },
+  watch: {
+    '$route.query.newObject': {
+      immediate: true,
+      handler(newValue) {
+        if (newValue) {
+          const newObject = JSON.parse(newValue);
+          this.addObjectToList(newObject);
+        }
+      },
+    },
   },
   computed: {
     filteredObjetos() {
@@ -77,10 +93,18 @@ export default {
     }
   },
   methods: {
+    addObjectToList(newObject) {
+      //this.objects.push(newObject);
+      this.newObject = newObject;
+      console.log("object", newObject);
+      //console.log("list", this.objects);
+    },
     loadObjects() {
         getObjects(this.token)
           .then((response) => {
             this.objects = response.data;
+            this.objects.push(this.newObject);
+            console.log("list", this.objects);
             console.log("OBJECTS", response.data);
           })
           .catch((error) => {
@@ -93,6 +117,9 @@ export default {
         params: { objetoId: object.id },
       });
     },
+    navigateToCreate() {
+      this.$router.push({ name: 'EnProceso' });
+      },
     crearNuevoObjeto(objeto) {
         this.objetos.add(objeto)
     }
