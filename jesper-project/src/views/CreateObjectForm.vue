@@ -36,9 +36,16 @@
 </template>
 
 <script>
+import Sidebar from '@/components/Sidebar.vue';
+import { postNewObject } from '@/api/api.js';
+
 export default {
+  components: {
+    Sidebar
+  },
   data() {
     return {
+      token: sessionStorage.getItem('authToken'),
       newObject: {
         id: 11111,
         name: '',
@@ -51,10 +58,19 @@ export default {
   },
   methods: {
     createObject() {
+      this.postObject();
       this.$router.push({ name: 'ListObjetos', query: { newObject: JSON.stringify(this.newObject) } });
     },
     navigateToList() {
       this.$router.push({ name: 'ListObjetos' });
+    },
+    async postObject() {
+      try {
+          const response = await postNewObject(this.token, this.newObject);
+          console.log(`Created object:`, response.data);
+      } catch (error) {
+          console.error("Error updating object:", error);
+      }
     },
   },
 };

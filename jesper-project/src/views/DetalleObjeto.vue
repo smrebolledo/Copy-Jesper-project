@@ -50,13 +50,13 @@
             />
             <InfoCard 
                 title="Marca" 
-                :info="this.object.company || '-'" 
-                @update-info="updateObject('company', $event)" 
+                :info="this.object.brand || '-'" 
+                @update-info="updateObject('brand', $event)" 
             />
             <InfoCard 
                 title="Modelo" 
                 :info="this.object.company || '-'" 
-                @update-info="updateObject('company', $event)" 
+                @update-info="updateObject('model', $event)" 
             />
             <InfoCard 
                 title="Compañía" 
@@ -116,7 +116,7 @@ import InfoCard from '@/components/InfoCard.vue';
 import TagsCard from '@/components/TagsCard.vue';
 // import FilesCard from '@/components/FilesCard.vue';
 import Chat from '@/components/Chat.vue';
-import { getObjectbyId, getObjectDocuments, postDocument } from '@/api/api.js';
+import { getObjectbyId, getObjectDocuments, postDocument, patchObject } from '@/api/api.js';
 
 export default {
     components: {
@@ -139,7 +139,7 @@ export default {
     async created() {
         this.id = this.$route.params.objectId;
         this.token = sessionStorage.getItem('authToken');
-        await this.loadObject();
+        this.loadObject();
     },
     methods: {
         loadObject() {
@@ -195,7 +195,17 @@ export default {
             else {
             alert("Ningún documento ha sido seleccionado")
             }      
+        },
+        async updateObject(key, value) {
+            try {
+                const updatedField = { [key]: value };
+                const response = await patchObject(this.token, this.id, updatedField);
+                this.object[key] = value;
+                console.log(`Updated ${key}:`, response.data);
+            } catch (error) {
+                console.error("Error updating object:", error);
         }
+    }
     },
 };
 </script>

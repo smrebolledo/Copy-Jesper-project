@@ -68,8 +68,7 @@ export default {
     }
   },
   created() {
-      this.token = sessionStorage.getItem('authToken');
-      console.log("created");
+    this.token = sessionStorage.getItem('authToken');
     this.loadObjects();
   },
   watch: {
@@ -78,7 +77,7 @@ export default {
       handler(newValue) {
         if (newValue) {
           const newObject = JSON.parse(newValue);
-          this.addObjectToList(newObject);
+          this.addObjectToList();
         }
       },
     },
@@ -93,18 +92,13 @@ export default {
     }
   },
   methods: {
-    addObjectToList(newObject) {
-      //this.objects.push(newObject);
-      this.newObject = newObject;
-      console.log("object", newObject);
-      //console.log("list", this.objects);
+    async addObjectToList() {
+      this.loadObjects();
     },
     loadObjects() {
         getObjects(this.token)
           .then((response) => {
             this.objects = response.data;
-            this.objects.push(this.newObject);
-            console.log("list", this.objects);
             console.log("OBJECTS", response.data);
           })
           .catch((error) => {
@@ -118,7 +112,7 @@ export default {
       });
     },
     navigateToCreate() {
-      this.$router.push({ name: 'EnProceso' });
+      this.$router.push({ name: 'CreateObjectForm' });
       },
     crearNuevoObjeto(objeto) {
         this.objetos.add(objeto)
