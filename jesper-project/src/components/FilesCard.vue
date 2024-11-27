@@ -31,7 +31,7 @@
 </template>
         
 <script>
-import { getObjectDocuments, postDocument } from '@/api/api.js';
+import { getObjectDocuments, postPdf } from '@/api/api.js';
 export default {
     props: {
         'my_token': String,
@@ -56,7 +56,7 @@ export default {
             });
         },  
         addDocument() {
-            postDocument(my_token, this.file);
+            postPdf(my_token, this.file);
         },
         selectDocument(id, index) {
             const section = this.$refs.documentSection[index];

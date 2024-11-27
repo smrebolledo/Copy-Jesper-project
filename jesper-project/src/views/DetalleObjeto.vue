@@ -82,8 +82,10 @@
                         <img src="@/assets/icons/Copy.svg" class="small-logo" alt="icono" />
                         Archivos asociados
                     </h5>
+
                     <div class="btn-box">
-                        <button class="add-file-btn" @click="addDocument">
+                        <input class="hidden-input" type="file" ref="fileInput" @change="handleFileUpload" accept=".pdf"/>
+                        <button class="add-file-btn" @click="triggerFileInput">
                             <img src="@/assets/icons/Plus-Purple.svg" class="small-logo" alt="icono" />
                             Añadir
                         </button>
@@ -116,7 +118,7 @@ import InfoCard from '@/components/InfoCard.vue';
 import TagsCard from '@/components/TagsCard.vue';
 // import FilesCard from '@/components/FilesCard.vue';
 import Chat from '@/components/Chat.vue';
-import { getObjectbyId, getObjectDocuments, postDocument } from '@/api/api.js';
+import { getObjectbyId, getObjectDocuments, postPdf, postDocument } from '@/api/api.js';
 
 export default {
     components: {
@@ -132,7 +134,7 @@ export default {
             token: null,
             object: null,
             documents: [],
-            newFile: "",
+            newFile: null,
             selectedDocumentId: null,
         };
     },
@@ -166,9 +168,48 @@ export default {
             .catch((error) => {
                 console.error("Error fetching Documents:", error)
             });
-        },  
+        }, 
+        triggerFileInput() {
+            this.$refs.fileInput.click();
+        }, 
+        handleFileUpload(event) {
+            this.newFile = event.target.files[0];
+            if (this.newFile) {
+                const isPdf = this.newFile.type === 'application/pdf';
+                if (!isPdf) {
+                    alert('Solo se permiten archivos PDF.');
+                    return;
+                }
+                console.log('Archivo seleccionado:', this.newFile);
+                this.addDocument();
+            }            
+        },
         addDocument() {
-            postDocument(this.token, this.file);
+            const formData = new FormData();
+            formData.append('files', this.newFile);
+            postPdf(this.token, formData)
+            .then(response => {
+                console.log('Archivo subido exitosamente:', response.data);
+                const document = response.data;
+                this.postDocument(document);
+            })
+            .catch(error => {
+                console.error('Error al subir el archivo:', error);
+            });
+        },
+        postDocument(document) {
+            console.log(this.id, this.newFile.name, document.urls);
+            document.urls.forEach(url => {
+                postDocument(this.token, this.id, this.newFile.name, url)
+                .then(response => {
+                    console.log("DOCUMENT:", response);
+                    this.loadDocuments();
+                })
+                .catch(error => {
+                    console.error('Error al postear el archivo:', error);
+                });                    
+            });
+            
         },
         selectDocument(id, index) {
             const section = this.$refs.documentSection[index];
@@ -224,6 +265,9 @@ h5 {
     justify-content: space-between;
     align-items: center;
 }    
+.hidden-input {
+    display: none;
+}
 .details {
     display: flex;
     flex-flow: column nowrap

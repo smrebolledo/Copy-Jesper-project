@@ -5,7 +5,7 @@
         </div>
         <div class="detail-info">
             <p class="title">{{ title }}</p>
-            <p>{{ description }}</p>
+            <p>{{ getDescription() }}</p>
         </div>
     </div>
 </template>
@@ -22,19 +22,31 @@ export default{
     },
     data() {
         return {
-            defaultDescription: "-"
+            newDescription: ""
         }
     },
     computed: {
-    icon() {
-      if (this.type === "user") {
-        return person;
-      } 
-      else if (this.type === "time") {
-        return clock;
-      }
+        icon() {
+        if (this.type === "user") {
+            return person;
+        } 
+        else if (this.type === "time") {
+            return clock;
+        }
+        },
     },
-  },
+    methods: {
+        getDescription() {
+            if (this.description === null) return "-";
+            else if (this.type === "time") {
+                const dateObject = new Date(this.description);
+                const date = dateObject.toISOString().split('T')[0];
+                const time = dateObject.toTimeString().split(' ')[0].slice(0, 5);
+                return date + " " + time;
+            }
+            return this.description;
+        }
+    }
 }
 </script>
 
