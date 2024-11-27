@@ -170,6 +170,58 @@ export const getObjectDocumentbyId = (authToken, objectId, documentId) => {
   });
 }
 
+export const postDocument = (authToken, objectId, name, url) => {
+  return axios.post(`${API_URL}/objects/${objectId}/document`, 
+    {
+      "name": name,
+      "url": url,
+    },
+    { 
+      headers: {
+      'Authorization': `Bearer ${authToken}`,
+      }     
+    }
+  );
+}
+
+export const postPdf = (authToken, formData) => {
+  return axios.post(`${WORKERS_URL}/pdfs/upload`, 
+    formData,
+    {
+      headers: {
+        'Authorization': `Bearer ${authToken}`,
+      },
+    }
+  )
+}
+
+/*
+export const postPdf = (authToken, file) => {
+  return new Promise((resolve, reject) => {
+    const fileReader = new FileReader();
+    fileReader.readAsDataURL(file);
+    fileReader.onload = () => {
+      const fileData = fileReader.result;
+      axios.post(`${WORKERS_URL}/pdfs/upload`, 
+        { files: fileData },
+        {
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      )
+      .then(response => resolve(response))
+      .catch(error => reject(error));
+    };
+
+    fileReader.onerror = (error) => {
+      reject(error);
+    };
+  });
+}
+*/
+
 export const postWorkflow = (authToken, objectId, workflow) => {
   return axios.post(`${API_URL}/object-workflows/${objectId}/ai-create`, 
     workflow,
@@ -208,14 +260,3 @@ export const deletePresetPrompt = (authToken, promptId) => {
   });
 }
 
-
-export const postDocument = (authToken, file) => {
-  return axios.post(`${WORKERS_URL}/pdfs/upload`, 
-    { 'file': file },
-    {
-      headers: {
-        'Authorization': `Bearer ${authToken}`,
-      }
-    }
-  );
-};
