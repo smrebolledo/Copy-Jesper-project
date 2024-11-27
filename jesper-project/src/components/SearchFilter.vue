@@ -1,14 +1,21 @@
 <template>
 <div class="filter">
     <span>
-        <img :src=icon[filterBy] class="small-logo" alt="icono" />
-        {{ info[filterBy] }}
+        <img :src=icon[filterType] class="small-logo" alt="icono" />
+        {{ info[filterType] }}
         <img src="@/assets/icons/DownCaret.svg" class="small-logo" alt="icono" />
     </span>
     <div class="dropdown-content">
-        <a href="#">Todos</a>
-        <a href="#">Link 2</a>
-        <a href="#">Link 3</a>
+        <a
+        :class="{ selected: selectedFilter === 'Todos', unselected: selectedFilter !== 'Todos' }"
+        href="#"
+        @click="setFilter('Todos')">Todos los {{ info[filterType] }}s</a>
+        <a
+        v-for="(filter, index) in filterOptions"
+        :key="index"
+        :class="{ selected: selectedFilter === filter, unselected: selectedFilter !== filter }"
+        href="#"
+        @click="setFilter(filter)">{{ filter }}</a>
     </div>
 </div>
 </template>
@@ -17,10 +24,11 @@
 import FlowIcon from "@/assets/icons/Flow-Purple.svg"
 import UserIcon from "@/assets/icons/Members-Purple.svg"
 import StatusIcon from "@/assets/icons/Gear.svg"
+import { inject, ref, watch } from "vue";
 export default {
     props: {
-        // 'title': String,
-        'filterBy': String
+        'filterType': String,
+        'filterOptions': Array
     },
     data() {
         return {
@@ -34,8 +42,46 @@ export default {
                 'User': UserIcon,
                 'Status': StatusIcon
             },
+            filterIndex: {
+                'Flow': 0,
+                'User': 1,
+                'Status': 2
+            },
+            selectedFilter: 'Todos'
         }
-    }
+    },
+    setup() {
+        const selectedFilter = ref("Todos");
+        const resetFilters = inject("resetFilters");
+        watch(resetFilters, () => {
+            selectedFilter.value = "Todos";
+        });
+        const setFilter = (filter) => {
+            selectedFilter.value = filter;
+            const filterData = {
+                id: filterIndex.value[filterType.value],
+                filterBy: filter,
+            };
+            emit("set-filter", filterData);
+        };
+        return {
+            selectedFilter,
+            setFilter,
+        };
+    },
+    methods: {
+        setFilter(filter_this) {
+            this.selectedFilter = filter_this;
+            const filterData = {
+                id: this.filterIndex[this.filterType],
+                filterBy: filter_this
+            }
+            this.$emit("set-filter", filterData)
+        },
+        resetFilter() {
+            this.selectedFilter = "Todos";
+        },
+    },
 }
 </script>
 
@@ -45,14 +91,12 @@ export default {
 }
 .filter {
     display: flex column;
-    /* background-color: white; */
     margin: 0 5px;
     padding: 5px;
     border-width: 2px;
     border-style: solid;
     border-color: #453da4;
     border-radius: 5px;
-    /* box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); */
     position: relative;
     display: inline-block;
 }
@@ -63,13 +107,10 @@ export default {
   display: none;
   position: absolute;
   min-width: 160px;
-  /* box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); */
   background-color: white;
-  /* padding: 2px 0px; */
   z-index: 1;
 }
 .dropdown-content a {
-  color: black;
   padding: 6px 6px;
   text-decoration: none;
   display: block;
@@ -79,5 +120,13 @@ export default {
 }
 .dropdown-content a:hover {
   background-color: #f5f5f5;
+}
+.dropdown-content a.selected {
+    color: #453da4;
+    font-weight: bold;
+}
+.dropdown-content a.unselected {
+    color: black;
+    font-weight: 100;
 }
 </style>
