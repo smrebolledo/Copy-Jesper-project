@@ -118,7 +118,7 @@ import InfoCard from '@/components/InfoCard.vue';
 import TagsCard from '@/components/TagsCard.vue';
 // import FilesCard from '@/components/FilesCard.vue';
 import Chat from '@/components/Chat.vue';
-import { getObjectbyId, getObjectDocuments, postDocument } from '@/api/api.js';
+import { getObjectbyId, getObjectDocuments, postPdf, postDocument } from '@/api/api.js';
 
 export default {
     components: {
@@ -134,7 +134,7 @@ export default {
             token: null,
             object: null,
             documents: [],
-            newFile: "",
+            newFile: null,
             selectedDocumentId: null,
         };
     },
@@ -173,28 +173,43 @@ export default {
             this.$refs.fileInput.click();
         }, 
         handleFileUpload(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const isPdf = file.type === 'application/pdf';
+            this.newFile = event.target.files[0];
+            if (this.newFile) {
+                const isPdf = this.newFile.type === 'application/pdf';
                 if (!isPdf) {
                     alert('Solo se permiten archivos PDF.');
                     return;
                 }
-                console.log('Archivo seleccionado:', file);
-                this.addDocument(file);
+                console.log('Archivo seleccionado:', this.newFile);
+                this.addDocument();
             }            
         },
-        addDocument(file) {
+        addDocument() {
             const formData = new FormData();
-            formData.append('files', file);
-            postDocument(this.token, formData)
+            formData.append('files', this.newFile);
+            postPdf(this.token, formData)
             .then(response => {
                 console.log('Archivo subido exitosamente:', response.data);
-                this.loadDocuments();
+                const document = response.data;
+                this.postDocument(document);
             })
             .catch(error => {
                 console.error('Error al subir el archivo:', error);
             });
+        },
+        postDocument(document) {
+            console.log(this.id, this.newFile.name, document.urls);
+            document.urls.forEach(url => {
+                postDocument(this.token, this.id, this.newFile.name, url)
+                .then(response => {
+                    console.log("DOCUMENT:", response);
+                    this.loadDocuments();
+                })
+                .catch(error => {
+                    console.error('Error al postear el archivo:', error);
+                });                    
+            });
+            
         },
         selectDocument(id, index) {
             const section = this.$refs.documentSection[index];
