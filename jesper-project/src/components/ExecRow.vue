@@ -31,6 +31,7 @@ export default {
 		ProgressCircle
 	},
     props: {
+		'workflowId': Number,
         'updated': String,
         'author': String,
         'workflow': String,
@@ -52,7 +53,7 @@ export default {
     },
 	methods: {
 		openExec() {
-			this.$emit('open-execution', this.workflow);
+			this.$emit('open-execution', this.workflowId);
         }
 	}
 }
