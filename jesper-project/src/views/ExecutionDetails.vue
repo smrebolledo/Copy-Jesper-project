@@ -12,7 +12,7 @@
           <div class="workflow-top-bar">
             <div class="title">
               <h1>Ejecuciones de flujo</h1>
-              <ProgressBar percentage=50 state="En progreso" />
+              <ProgressBar :percentage="execution.progress" :state="execution.state" />
             </div>
             <button class="return-button" @click="returnToEjecuciones"><img src="@/assets/icons/Back.svg">Volver</button>
           </div>
@@ -57,11 +57,14 @@ export default{
             token: sessionStorage.getItem('authToken'),
             user: null,
             worfklow: null,
+            worfklowId: null,
             phases: null,
             loading: true,
+            execution: JSON.parse(this.$route.query.execution),
         }
     },
     async created() {
+      this.worfklowId = this.execution.workflow.id;
       await this.loadWorfkow();
       await this.loadChecklists();
       await this.getUser();
@@ -69,7 +72,7 @@ export default{
     },
     methods: {
       async loadWorfkow() {
-        getWorkflowbyId(this.token, 1)
+        getWorkflowbyId(this.token, this.worfklowId)
           .then((response) => {
             console.log("Workflow", response.data);
             this.worfklow = response.data;
@@ -79,7 +82,7 @@ export default{
           });
       },
       async loadChecklists() {
-        getWorkflowChecklists(this.token, 1)
+        getWorkflowChecklists(this.token, this.worfklowId)
           .then((response) => {
             console.log("CHECKLISTS", response.data);
             this.phases = response.data;

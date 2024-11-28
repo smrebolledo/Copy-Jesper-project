@@ -51,10 +51,8 @@ export default {
         },
     },
 	methods: {
-		openExec(object) {
-            this.$router.push({
-                name: 'DetalleEjecucion',
-            })
+		openExec() {
+			this.$emit('open-execution', this.workflow);
         }
 	}
 }
