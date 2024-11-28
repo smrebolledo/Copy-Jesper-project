@@ -5,7 +5,7 @@
         <circle :class="['progress-bg', progressClass]" cx="50" cy="50" r="45"/>
         <circle :class="['progress-bar', progressClass]" cx="50" cy="50" r="45" :style="progressStyle" />
     </svg>
-    <div :class="['progress-text', progressClass]">{{ progress }}%</div>
+    <div :class="['progress-text', progressClass]">{{ Math.round(progress) }}%</div>
 </div>
 </template>
 

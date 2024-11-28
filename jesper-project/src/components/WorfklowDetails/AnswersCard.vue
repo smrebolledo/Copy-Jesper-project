@@ -2,25 +2,27 @@
     <div class="wf-answers-container">
         <div class="wf-type-title">
             <div class="flag"><img src="../../assets/icons/Flag.svg"></div>
-            <p>{{ type }}: </p>
+            <p>{{ phase.type }}: {{ phase.name }}</p>
         </div>
 
         <div v-if="type === 'Caracterización'" class="answers">
-            <div class="question-answer">
-                <p class="wf-question">¿Question?</p>
-                <p class="wf-answer">answer</p>
+            <div class="question-answer" v-for="(question, index) in sections[0]?.questions || []" :key="index">
+                <p class="wf-question">{{ question.name }}</p>
+                <p class="wf-answer">{{ question.answer }}</p>
             </div>
         </div>
 
         <div v-if="type === 'Checklist'" class="answers">
-            <div class="wf-section">
-                <p class="wf-section-name">Section name</p>
+            <div class="wf-section" v-for="(section, index) in sections" :key="section.id || index">
+                <p class="wf-section-name">{{ section.name }}</p>
                 <div class="wf-checklist">
                     <div class="vertical-divider"></div>
                     <div class="question-answer-container">
-                        <div class="question-answer">
-                            <p class="wf-question">¿Question?</p>
-                            <p class="wf-answer">answer</p>
+                        <div class="question-answer" v-for="(question, index) in section.questions || []" :key="question.id || index">
+                            <p class="wf-question">{{ question.name }}</p>
+                            <p class="wf-answer" v-if="question.answer === null">-</p>
+                            <p class="wf-answer" v-else :class="question.answer">
+                                <img :src="icon(question.answer)" alt="">{{ getAnswer(question.answer) }}</p>
                         </div>
                     </div>
                 </div>
@@ -30,11 +32,73 @@
 </template>
 
 <script>
-export default{
+import { getChecklistSections, getSectionQuestions } from '@/api/api';
+import no from "../../assets/icons/No.svg";
+import yes from "../../assets/icons/Yes.svg";
+
+export default {
     props: {
-        type: String
+        type: String,
+        phase: Object
     },
-}
+    data() {
+        return {
+            token: sessionStorage.getItem('authToken'),
+            sections: [],
+            loading: true 
+        };
+    },
+    async created() {
+        await this.fetchSections();
+        this.loading = false;
+        
+    },
+    computed: {
+        icon() {
+            return (answer) => {
+                if (answer === "yes") return yes;
+                if (answer === "no") return no;
+                return '';
+            };
+        },
+    },
+    methods: {
+        async fetchSections() {
+            try {
+                const response = await getChecklistSections(this.token, this.phase.id);
+                console.log("Fetched Sections:", response.data);
+                this.sections = response.data;
+
+                await Promise.all(
+                    this.sections.map(async (section) => {
+                        await this.fetchQuestions(section.id);
+                    })
+                );
+            } catch (error) {
+                console.error("Error fetching sections:", error);
+            }
+        },
+        async fetchQuestions(sectionId) {
+            try {
+                const response = await getSectionQuestions(this.token, sectionId);
+                const sectionIndex = this.sections.findIndex((s) => s.id === sectionId);
+
+                if (sectionIndex >= 0) {
+                    this.sections[sectionIndex].questions = response.data;
+                } else {
+                    console.error(`Section with ID ${sectionId} not found.`);
+                }
+            } catch (error) {
+                console.error("Error fetching questions:", error);
+            }
+        },
+        getAnswer(answer) {
+            if (answer === "yes") return "Si";
+            if (answer === "no") return "No";
+        }
+
+    }
+};
 </script>
 
 <style>
@@ -92,7 +156,20 @@ export default{
 }
 
 .wf-answer {
+    display: flex;
     color: grey;
+}
+
+.wf-answer.yes {
+  color: #2FC267;
+}
+
+.wf-answer.no {
+  color: #CC2723;
+}
+
+.wf-answer img{
+    margin-right: 2px;
 }
 
 .wf-section {
@@ -103,11 +180,11 @@ export default{
 }
 
 .wf-section p {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
 }
 
-.wf-section .wf-line{
+.wf-section .wf-line {
     height: 50px;
 }
 
@@ -128,6 +205,4 @@ export default{
     flex-direction: column;
     justify-content: center;
 }
-
-
 </style>

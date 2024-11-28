@@ -199,10 +199,70 @@ export const getObjectDocumentbyId = (authToken, objectId, documentId) => {
   });
 }
 
+export const postDocument = (authToken, objectId, name, url) => {
+  return axios.post(`${API_URL}/objects/${objectId}/document`, 
+    {
+      "name": name,
+      "url": url,
+    },
+    { 
+      headers: {
+      'Authorization': `Bearer ${authToken}`,
+      }     
+    }
+  );
+}
+
+export const postPdf = (authToken, formData) => {
+  return axios.post(`${WORKERS_URL}/pdfs/upload`, 
+    formData,
+    {
+      headers: {
+        'Authorization': `Bearer ${authToken}`,
+      },
+    }
+  )
+}
+
+/*
+export const postPdf = (authToken, file) => {
+  return new Promise((resolve, reject) => {
+    const fileReader = new FileReader();
+    fileReader.readAsDataURL(file);
+    fileReader.onload = () => {
+      const fileData = fileReader.result;
+      axios.post(`${WORKERS_URL}/pdfs/upload`, 
+        { files: fileData },
+        {
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      )
+      .then(response => resolve(response))
+      .catch(error => reject(error));
+    };
+
+    fileReader.onerror = (error) => {
+      reject(error);
+    };
+  });
+}
+*/
+
 export const postWorkflow = (authToken, objectId, workflow) => {
   return axios.post(`${API_URL}/object-workflows/${objectId}/ai-create`, 
     workflow,
     {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getUser = (authToken, workflow) => {
+  return axios.get(`${API_URL}/assignment/workflow/${workflow}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -237,14 +297,15 @@ export const deletePresetPrompt = (authToken, promptId) => {
   });
 }
 
+export const getCompanyAssignments = (authToken, filters) => {
+  const workFilter = filters[0]==="Todos" ? '': 'workflowName='+filters[0]+'&';
+  const userFilter = filters[1]==="Todos" ? '': 'userName='+filters[1]+'&';
+  const stateFilter = filters[2]==="Todos" ? '': 'state='+filters[2];
 
-export const postDocument = (authToken, file) => {
-  return axios.post(`${WORKERS_URL}/pdfs/upload`, 
-    { 'file': file },
+  return axios.get(`${API_URL}/assignment/filter?${workFilter+userFilter+stateFilter}`, 
     {
-      headers: {
-        'Authorization': `Bearer ${authToken}`,
-      }
-    }
-  );
-};
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}

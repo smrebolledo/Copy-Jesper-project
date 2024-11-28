@@ -6,7 +6,7 @@
         <div class="wf-phases-list">
             <div class="wf-phase" v-for="(phase) in phasesList">
                 <div class="wf-flag"><img src="../../assets/icons/Flag-Filled.svg"></div>
-                <p>Hi</p>
+                <p>{{ phase.name }}</p>
             </div>
         </div>
     </div>
@@ -47,7 +47,8 @@ export default{
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 12px;
+    font-size: 10px;
+    font-weight: 600;
 }
 
 .wf-flag{
@@ -57,6 +58,7 @@ export default{
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .wf-flag img{
