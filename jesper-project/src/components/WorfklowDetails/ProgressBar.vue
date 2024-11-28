@@ -3,7 +3,7 @@
     <div class="progress-bar-fill" :style="{ width: `${percentage}%`, backgroundColor: activeColor }"></div>
     <div class="progress-bar-labels">
       <p>{{ state }}</p>
-      <p>{{ percentage }}%</p>
+      <p>{{ truncatedPercentage }}%</p>
     </div>
   </div>
 </template>
@@ -27,6 +27,9 @@ export default {
     backgroundColor() {
       return this.hexToRgba(this.activeColor, 0.5);
     },
+    truncatedPercentage() {
+      return Math.trunc(this.percentage);
+    }
   },
   methods: {
     hexToRgba(hex, alpha) {

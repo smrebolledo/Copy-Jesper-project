@@ -39,7 +39,7 @@
 
 <script>
 import Header from '@/components/Header.vue';
-import ProgressBar from '@/components/ProgressBar.vue';
+import ProgressBar from '@/components/WorfklowDetails/ProgressBar.vue';
 import Sidebar from '@/components/Sidebar.vue';
 import AnswersCard from '@/components/WorfklowDetails/AnswersCard.vue';
 import WorkflowDetailCard from '@/components/WorfklowDetails/WorkflowDetailCard.vue';
