@@ -64,6 +64,7 @@
                     :workflow="execution.workflow.name"
                     :progress="execution.progress"
                     :status="execution.state"
+                    @open-execution="handleOpenExecution"
                     />
             </tbody>
         </table>
@@ -278,7 +279,14 @@ export default {
             );
             this.searchResultExecutions = filteredExecutions.slice(0, this.itemsPerPage);
             this.updatePagination();
-        }
+        },
+        handleOpenExecution(workflowName) {
+            const execution = this.executions.find(exec => exec.workflow.name === workflowName);
+            this.$router.push({
+                name: 'DetalleEjecucion',
+                query: { execution: JSON.stringify(execution) }
+            });
+        },
     },
 };
 </script>
