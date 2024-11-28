@@ -59,6 +59,7 @@
                     <ExecRow
                     v-for="(execution, index) in paginatedExecutions"
                     :key="index"
+                    :workflowId="execution.workflow.id"
                     :updated="execution.workflow.modifiedDate" 
                     :author="execution.user.userName"
                     :workflow="execution.workflow.name"
@@ -160,6 +161,7 @@ export default {
             getCompanyAssignments(this.token, this.filters)
                 .then((response) => {
                     this.executions = response.data;
+                    console.log("EXECUTIONS", response.data);
                     this.searchObjects();
                     this.loadFilterOptions();
                     this.n_execs = this.executions.length;
@@ -280,8 +282,8 @@ export default {
             this.searchResultExecutions = filteredExecutions.slice(0, this.itemsPerPage);
             this.updatePagination();
         },
-        handleOpenExecution(workflowName) {
-            const execution = this.executions.find(exec => exec.workflow.name === workflowName);
+        handleOpenExecution(workflowId) {
+            const execution = this.executions.find(exec => exec.workflow.id === workflowId);
             this.$router.push({
                 name: 'DetalleEjecucion',
                 query: { execution: JSON.stringify(execution) }
