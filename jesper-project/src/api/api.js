@@ -268,17 +268,6 @@ export const deletePresetPrompt = (authToken, promptId) => {
   });
 }
 
-export const postDocument = (authToken, file) => {
-  return axios.post(`${WORKERS_URL}/pdfs/upload`, 
-    { 'file': file },
-    {
-      headers: {
-        'Authorization': `Bearer ${authToken}`,
-      }
-    }
-  );
-};
-
 export const getCompanyAssignments = (authToken, filters) => {
   const workFilter = filters[0]==="Todos" ? '': 'workflowName='+filters[0]+'&';
   const userFilter = filters[1]==="Todos" ? '': 'userName='+filters[1]+'&';
