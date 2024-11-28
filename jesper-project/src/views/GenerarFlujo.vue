@@ -40,29 +40,36 @@
         
         <div v-if="docAdded" class="right-panel">
           <h3>Preview</h3>
-          <h4>Nombre: {{ this.records[this.actualRecord][2].name }}</h4>
-          <p> {{ this.records[this.actualRecord][2].description }}</p>
 
-          <div v-for="list in this.records[this.actualRecord][2].checklists" :key="list.name">
-            <p> {{ list.name }}</p>
+          <div v-if="isLoading" class="loading-spinner">
+            <p>Cargando...</p>
+            <div class="spinner"></div>
+          </div>
 
-            <ul v-for="section in list.sections" :key="section.name">
-              <li> {{ section.name }}</li>
+          <div v-else>
+            <h4>Nombre: {{ this.records[this.actualRecord][2].name }}</h4>
+            <p> {{ this.records[this.actualRecord][2].description }}</p>
 
-              <ul v-for="question in section.questions" :key="question.name">
-                <li> {{ question.name }} </li> 
+            <div v-for="list in this.records[this.actualRecord][2].checklists" :key="list.name">
+              <p> {{ list.name }}</p>
+
+              <ul v-for="section in list.sections" :key="section.name">
+                <li> {{ section.name }}</li>
+
+                <ul v-for="question in section.questions" :key="question.name">
+                  <li> {{ question.name }} </li> 
+                </ul>
               </ul>
-            </ul>
-          </div>
-
-          <div class="preview-btns">
-            <div class="other-previews">
-              <button class="other-preview-btn" @click="previousPreview"> Preview anterior</button>
-              <button class="other-preview-btn" @click="nextPreview"> Preview siguiente</button>
             </div>
-            <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
-          </div>
-          
+
+            <div class="preview-btns">
+              <div class="other-previews">
+                <button class="other-preview-btn" @click="previousPreview"> Preview anterior</button>
+                <button class="other-preview-btn" @click="nextPreview"> Preview siguiente</button>
+              </div>
+              <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
+            </div>
+          </div>       
         </div>
 
         <div v-if="newChecklist" class="right-panel">
@@ -98,6 +105,7 @@ export default {
       selectedPrompt: "",
       showPopup: false,
 
+      isLoading: false,
       isAgreed: false,
       docAdded: false,
       newChecklist: false,      
@@ -162,6 +170,7 @@ export default {
       this.inputDescription = this.prompts[prompt];
     },
     sendPreset() {
+      this.isLoading = true;
       postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
         .then((response) => {
           console.log(response.data);
@@ -171,7 +180,10 @@ export default {
         })
         .catch((error) => {
           console.error("Error posting preview:", error)
-        });
+        })
+        .finally(() => {
+        this.isLoading = false;
+      });
     },
     showPreview() {
       this.checkPreviewStatus();     
@@ -192,10 +204,12 @@ export default {
             this.lastRecord += 1;
             this.actualRecord = this.lastRecord;
             this.records[this.lastRecord] = [this.selectedPrompt, this.inputDescription, this.preview];
+            this.isLoading = false;
           }
         })
         .catch((error) => {
           console.error("Error fetching preview:", error);
+          this.isLoading = false;
         });
     },
     fetchPreview() {
@@ -262,6 +276,31 @@ header h3 {
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   max-height: 80vh;
   overflow-y: auto;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top: 4px solid #4a47a3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .info-box {
