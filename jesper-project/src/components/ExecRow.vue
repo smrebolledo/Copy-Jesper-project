@@ -1,9 +1,9 @@
 <template>
 	<tr>
-		<td>
+		<td class="date">
 			{{ updated }}
 		</td>
-		<td>
+		<td class="author">
 			{{ author }}
 		</td>
 		<td>
@@ -31,11 +31,10 @@ export default {
 		ProgressCircle
 	},
     props: {
-        // 'title': String,
         'updated': String,
         'author': String,
         'workflow': String,
-        'progress': String,
+        'progress': Number,
         'status': String
     },
     data() {
@@ -45,38 +44,57 @@ export default {
     },
 	computed: {
         progressClass() {
-            return this.progress === 100 ? 'complete' : 'incomplete';
+			if (this.status === "Completado") { return 'complete' }
+			else if (this.status === "Expirado") { return 'expired' }
+			else if (this.status === "Pendiente") { return 'pending' }
+            return 'incomplete';
         },
     },
+	methods: {
+		openExec(object) {
+            this.$router.push({
+                name: 'DetalleEjecucion',
+            })
+        }
+	}
 }
 </script>
 
 <style scoped>
 tr {
 	background-color: white;
-    /* padding: 15px; */
     border-radius: 5px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-	/* margin-bottom: 10px; */
 }
 td {
-	/* border: none; */
 	padding: 15px;
 	text-align: left;
 	vertical-align: center;
-	/* margin: 5px 5px; */
 	font-size: medium;
+}
+.date {
+	color: #879099;
+	font-size: small;
+}
+.author {
+	font-size: small;
 }
 .status-pill {
     padding: 3px 5px;
-    /* margin-right: 3px; */
     color: #000000;
-    /* background-color: #8affd4; */
     border-radius: 6px;
 }
 .complete {
 	color: #ffffff;
     background-color: #372F9D;
+}
+.pending {
+	color: #000000;
+	background-color: #ffe966;
+}
+.expired {
+	color: #000000;
+	background-color: #879099;
 }
 .incomplete {
 	color: #000000;
@@ -93,7 +111,7 @@ td {
 	background-color: #372F9D;
     color: white;
     border: none;
-    padding: 10px 15px;
+    padding: 5px 10px;
     border-radius: 5px;
     cursor: pointer;
 }

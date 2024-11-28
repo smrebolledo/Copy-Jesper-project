@@ -268,3 +268,15 @@ export const deletePresetPrompt = (authToken, promptId) => {
   });
 }
 
+export const getCompanyAssignments = (authToken, filters) => {
+  const workFilter = filters[0]==="Todos" ? '': 'workflowName='+filters[0]+'&';
+  const userFilter = filters[1]==="Todos" ? '': 'userName='+filters[1]+'&';
+  const stateFilter = filters[2]==="Todos" ? '': 'state='+filters[2];
+
+  return axios.get(`${API_URL}/assignment/filter?${workFilter+userFilter+stateFilter}`, 
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
