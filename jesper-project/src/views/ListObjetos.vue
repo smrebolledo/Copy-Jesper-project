@@ -6,8 +6,11 @@
         <header class="header">
           <h2>Objetos</h2>
           <span class="count">{{ this.objects.length }} objetos registrados</span>
-          <button class="create-btn" @click="crearNuevoObjeto">
-            <router-link class="btn-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button>
+          <!-- <button class="create-btn" @click="crearNuevoObjeto">
+            <router-link class="btn-link" :to="{name: 'EnProceso'}"> + Crear nuevo </router-link></button> -->
+            <button class="create-btn" @click="navigateToCreate">
+              + Crear nuevo
+            </button>
         </header>
   
         <div class="filter">
@@ -61,11 +64,23 @@ export default {
       search: '',
       selectedEstado: '',
       objects: [],
+      newObject: null,
     }
   },
   created() {
-      this.token = sessionStorage.getItem('authToken');
-      this.loadObjects();
+    this.token = sessionStorage.getItem('authToken');
+    this.loadObjects();
+  },
+  watch: {
+    '$route.query.newObject': {
+      immediate: true,
+      handler(newValue) {
+        if (newValue) {
+          const newObject = JSON.parse(newValue);
+          this.addObjectToList();
+        }
+      },
+    },
   },
   computed: {
     filteredObjetos() {
@@ -77,6 +92,9 @@ export default {
     }
   },
   methods: {
+    async addObjectToList() {
+      this.loadObjects();
+    },
     loadObjects() {
         getObjects(this.token)
           .then((response) => {
@@ -93,6 +111,9 @@ export default {
         params: { objetoId: object.id },
       });
     },
+    navigateToCreate() {
+      this.$router.push({ name: 'CreateObjectForm' });
+      },
     crearNuevoObjeto(objeto) {
         this.objetos.add(objeto)
     }

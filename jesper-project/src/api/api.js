@@ -154,6 +154,35 @@ export const getObjectbyId = (authToken, objectId) => {
   });
 }
 
+export const postNewObject = (authToken, object) => {
+  return axios.post(`${API_URL}/objects`, 
+      {
+        "name": object.name || '',
+        "description": object.description || '',
+        "serialNumber": object.serialNumber || '',
+        "code": object.code || '',
+        "brand": object.brand || '',
+        "model": object.model || '',
+        "originCompany": object.originCompany || '',
+        "type": object.type || ''
+    },
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const patchObject = (authToken, objectId, object) => {
+  return axios.patch(`${API_URL}/objects/${objectId}`, 
+    object,
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const getObjectDocuments = (authToken, objectId) => {
   return axios.get(`${API_URL}/objects/${objectId}/document`, {
     headers: {
