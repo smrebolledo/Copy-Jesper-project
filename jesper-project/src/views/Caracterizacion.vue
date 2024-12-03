@@ -140,7 +140,15 @@ export default {
     },
     async saveCharacterization() {
       try {
-        const response = await updateChecklistChanges(this.token, this.workflowId, this.id, this.section);
+        const newSections = this.section.map(section => {
+            const { id, progress, order, ...sectionData } = section;
+            sectionData.questions = sectionData.questions.map(question => {
+              const { id, order, answer, action, done, ...questionData } = question;
+              return questionData;
+            });
+            return sectionData;
+          });
+        const response = await updateChecklistChanges(this.token, this.workflowId, this.id, newSections);
         console.log("Updated successfully");
       } catch (error) {
         console.error("Error updating:", error);
