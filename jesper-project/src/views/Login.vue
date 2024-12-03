@@ -58,7 +58,7 @@
         try {
           let response;
           if (this.isLogin) {
-            response = await postLogin(this.name, this.password, this.email);
+            response = await postLogin(this.password, this.email);
             console.log('Login successful:', response.data);
           } else {
             response = await postRegister(this.name, this.password, this.email);
