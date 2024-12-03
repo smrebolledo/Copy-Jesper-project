@@ -141,7 +141,7 @@ export default {
     async saveCharacterization() {
       try {
         const newSections = this.section.map(section => {
-            const { id, progress, ...sectionData } = section;
+            const { id, progress, order, ...sectionData } = section;
             sectionData.questions = sectionData.questions.map(question => {
               const { id, order, answer, action, done, ...questionData } = question;
               return questionData;

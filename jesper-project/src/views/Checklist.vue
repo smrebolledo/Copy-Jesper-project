@@ -164,9 +164,9 @@
       async saveChecklist() {
         try {
           const newSections = this.sections.map(section => {
-            const { id, progress, ...sectionData } = section;
+            const { id, progress, order, ...sectionData } = section;
             sectionData.questions = sectionData.questions.map(question => {
-              const { id, order, answer, action, done, ...questionData } = question;
+              const { id, order, answer, action, done, ...questionData } = question; 
               return questionData;
             });
             return sectionData;
