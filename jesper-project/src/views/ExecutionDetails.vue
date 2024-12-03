@@ -45,7 +45,7 @@ import AnswersCard from '@/components/WorfklowDetails/AnswersCard.vue';
 import WorkflowDetailCard from '@/components/WorfklowDetails/WorkflowDetailCard.vue';
 import WorkflowCard from '@/components/WorfklowDetails/WorkflowOverviewCard.vue';
 import WorkflowPhasesCard from '@/components/WorfklowDetails/WorkflowPhasesCard.vue';
-import { getWorkflowbyId, getWorkflowChecklists, getUser } from '@/api/api'
+import { getCompanyAssignmentById, getWorkflowbyId, getWorkflowChecklists, getUser } from '@/api/api'
 
 export default{
     components: {
@@ -71,6 +71,16 @@ export default{
       this.loading = false;
     },
     methods: {
+      async loadAssignment() {
+        getCompanyAssignmentById(this.token, this.worfklowId)
+          .then((response) => {
+            console.log("Assignment", response.data);
+            //this.worfklow = response.data;
+          })
+          .catch((error) => {
+            console.error("Error fetching assignment:", error);
+          });
+      },
       async loadWorfkow() {
         getWorkflowbyId(this.token, this.worfklowId)
           .then((response) => {
@@ -96,7 +106,7 @@ export default{
           });
       },
       async getUser() {
-        getUser(this.token, 1)
+        getUser(this.token, this.worfklowId)
           .then((response) => {
             console.log("user", response.data[0].user.userName);
             this.user = response.data[0].user.userName;

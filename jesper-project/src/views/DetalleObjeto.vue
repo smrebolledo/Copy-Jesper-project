@@ -55,12 +55,12 @@
             />
             <InfoCard 
                 title="Modelo" 
-                :info="this.object.company || '-'" 
+                :info="this.object.model || '-'" 
                 @update-info="updateObject('model', $event)" 
             />
             <InfoCard 
                 title="Compañía" 
-                :info="this.object.company || '-'" 
+                :info="this.object.originCompany || '-'" 
                 @update-info="updateObject('company', $event)" 
             />
         </div>
