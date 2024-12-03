@@ -308,3 +308,11 @@ export const getCompanyAssignments = (authToken, filters) => {
     },
   });
 }
+
+export const getCompanyAssignmentById = (authToken, assignmentId) => {
+  return axios.get(`${API_URL}/assignment/${assignmentId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
