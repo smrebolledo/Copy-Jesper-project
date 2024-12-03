@@ -163,8 +163,16 @@
       },
       async saveChecklist() {
         try {
-          console.log("SECTIONS", this.sections);
-          const response = await updateChecklistChanges(this.token, this.workflowId, this.id, this.sections);
+          const newSections = this.sections.map(section => {
+            const { id, progress, ...sectionData } = section;
+            sectionData.questions = sectionData.questions.map(question => {
+              const { id, order, answer, action, done, ...questionData } = question;
+              return questionData;
+            });
+            return sectionData;
+          });
+          console.log("NEW SECTIONS", newSections);
+          const response = await updateChecklistChanges(this.token, this.workflowId, this.id, newSections);
           console.log("questions updated successfully", response.data);
         } catch (error) {
           console.error("Error fetching checklist:", error);
