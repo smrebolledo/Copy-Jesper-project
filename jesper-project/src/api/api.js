@@ -113,7 +113,7 @@ export const postChecklist = (authToken, workflowId, name, description, type) =>
 
 export const postLogin = (username, password, mail) => {
   return axios.post(`${API_URL}/auth/login`, {
-      "userName": username,
+      // "userName": username,
       "password": password,
       "mail": mail
   });

@@ -34,23 +34,23 @@
                 <tr class="clickToSort">
                     <th><h5 @click="sortBy('date')">
                         Actualizado el
-                        <img src="../icons/ArrowsDownUp.png" class="small-logo order-by" alt="icono" />
+                        <img src="../icons/ArrowsDownUp.png" class="small-logo" alt="icono" />
                     </h5></th>
                     <th><h5 @click="sortBy('author')">
                         Realizado por
-                        <img src="../icons/ArrowsDownUp.png" class="small-logo order-by" alt="icono" />
+                        <img src="../icons/ArrowsDownUp.png" class="small-logo" alt="icono" />
                     </h5></th>
                     <th class="wide-column"><h5 @click="sortBy('workflow')">
                         Flujo de trabajo
-                        <img src="../icons/ArrowsDownUp.png" class="small-logo order-by" alt="icono" />
+                        <img src="../icons/ArrowsDownUp.png" class="small-logo" alt="icono" />
                     </h5></th>
                     <th><h5 @click="sortBy('progress')">
                         Progreso
-                        <img src="../icons/ArrowsDownUp.png" class="small-logo order-by" alt="icono" />
+                        <img src="../icons/ArrowsDownUp.png" class="small-logo" alt="icono" />
                     </h5></th>
                     <th><h5 @click="sortBy('state')">
                         Estado
-                        <img src="../icons/ArrowsDownUp.png" class="small-logo order-by" alt="icono" />
+                        <img src="../icons/ArrowsDownUp.png" class="small-logo" alt="icono" />
                     </h5></th>
                     <th>⠀⠀⠀⠀</th>
                 </tr>
@@ -96,7 +96,6 @@
 				    <img src="@/assets/icons/RightCaret-White.svg" class="small-logo" alt="icono" />
 			    </button>
             </div>
-
         </div>
     </div>
 </div>
@@ -130,11 +129,11 @@ export default {
             ],
             currentPage: 1,
             itemsPerPage: 4,
-            searchResultExecutions: [],
             paginatedExecutions: [],
+            searchQuery: '',
+            searchResultExecutions: [],
             sortColumn: null,
             sortAscending: true,
-            searchQuery: '',
         };
     },
     async created() {
@@ -161,7 +160,7 @@ export default {
             getCompanyAssignments(this.token, this.filters)
                 .then((response) => {
                     this.executions = response.data;
-                    console.log("EXECUTIONS", response.data);
+                    // console.log("EXECUTIONS", response.data);
                     this.searchObjects();
                     this.loadFilterOptions();
                     this.n_execs = this.executions.length;
@@ -169,6 +168,16 @@ export default {
                 .catch((error) => {
                     console.error("Error fetching objects:", error)
                 });
+        },
+        formatDate(raw_date) {
+            const date = new Date(raw_date);
+            return date.toLocaleDateString("es-ES", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+            });
         },
         filterObjects() {
             getCompanyAssignments(this.token, this.filters)
@@ -273,13 +282,14 @@ export default {
             }
             const lowerCaseQuery = this.searchQuery.toLowerCase();
             const filteredExecutions = this.executions.filter(exec => 
-                exec.workflow.modifiedDate.toLowerCase().includes(lowerCaseQuery) ||
+                this.formatDate(exec.workflow.modifiedDate).toLowerCase().includes(lowerCaseQuery) ||
                 exec.user.userName.toLowerCase().includes(lowerCaseQuery) ||
                 exec.workflow.name.toLowerCase().includes(lowerCaseQuery) ||
                 exec.progress.toString().includes(lowerCaseQuery) ||
                 exec.state.toLowerCase().includes(lowerCaseQuery)
             );
-            this.searchResultExecutions = filteredExecutions.slice(0, this.itemsPerPage);
+            // this.searchResultExecutions = filteredExecutions.slice(0, this.itemsPerPage);
+            this.searchResultExecutions = filteredExecutions;
             this.updatePagination();
         },
         handleOpenExecution(workflowId) {
@@ -317,6 +327,9 @@ h5 {
 }
 .clickToSort h5 {
     cursor: pointer;
+}
+.clickToSort h5:hover {
+    color:#000000
 }
 .small-logo {
     max-width: 15px;

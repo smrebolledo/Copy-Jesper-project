@@ -12,7 +12,7 @@
                     <img src="@/assets/icons/Flow.svg" class="small-logo" alt="icono" />
                     Editar
                 </button>
-                <button class="grayish-btn" @click="editarObjeto">
+                <button class="grayish-btn" @click="goBack">
                     <img src="@/assets/icons/LeftArrow.svg" class="small-logo" alt="icono" />
                     Volver
                 </button>
@@ -55,12 +55,12 @@
             />
             <InfoCard 
                 title="Modelo" 
-                :info="this.object.company || '-'" 
+                :info="this.object.model || '-'" 
                 @update-info="updateObject('model', $event)" 
             />
             <InfoCard 
                 title="Compañía" 
-                :info="this.object.company || '-'" 
+                :info="this.object.originCompany || '-'" 
                 @update-info="updateObject('company', $event)" 
             />
         </div>
@@ -245,8 +245,13 @@ export default {
                 console.log(`Updated ${key}:`, response.data);
             } catch (error) {
                 console.error("Error updating object:", error);
+            }
+        },
+        goBack() {
+            this.$router.push({
+                name: 'ListObjetos'
+            });
         }
-    }
     },
 };
 </script>

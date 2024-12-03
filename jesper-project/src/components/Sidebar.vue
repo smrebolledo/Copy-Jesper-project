@@ -100,7 +100,7 @@ export default {
   	    getWorkflows(this.token)
   	    	.then((response) => {
   	        	this.flows = response.data;
-  	        	console.log("FLOWS", response.data);
+  	        	// console.log("FLOWS", response.data);
   	      	})
   	      	.catch((error) => {
   	        	console.error("Error fetching flows:", error);
