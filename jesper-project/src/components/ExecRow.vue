@@ -1,27 +1,27 @@
 <template>
-	<tr>
-		<td class="date">
-			{{ updated }}
-		</td>
-		<td class="author">
-			{{ author }}
-		</td>
-		<td>
-			<strong>{{ workflow }}</strong>
-		</td>
-		<td>
-			<ProgressCircle :progress="progress"/>
-		</td>
-		<td class="center-column">
-			<h6 :class="['status-pill', progressClass]">{{ status }}</h6>
-		</td>
-		<td class="center-column">
-			<button class="open-btn" @click="openExec">
-				Ver
-				<img src="@/assets/icons/RightCaret-White.svg" class="small-logo" alt="icono" />
-			</button>
-		</td>
-	</tr>
+<tr>
+	<td class="date">
+		{{ formattedDate }}
+	</td>
+	<td class="small-text">
+		{{ author }}
+	</td>
+	<td class="small-text flow-name" @click="openExec" >
+		<strong>{{ workflow }}</strong>
+	</td>
+	<td>
+		<ProgressCircle :progress="progress"/>
+	</td>
+	<td class="center-column">
+		<h6 :class="['status-pill', progressClass]">{{ status }}</h6>
+	</td>
+	<td class="center-column">
+		<button class="open-btn" @click="openExec">
+			Ver
+			<img src="@/assets/icons/RightCaret-White.svg" class="small-logo" alt="icono" />
+		</button>
+	</td>
+</tr>
 </template>
 
 <script>
@@ -50,6 +50,16 @@ export default {
 			else if (this.status === "Pendiente") { return 'pending' }
             return 'incomplete';
         },
+		formattedDate() {
+        const date = new Date(this.updated);
+        return date.toLocaleDateString("es-ES", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+    },
     },
 	methods: {
 		openExec() {
@@ -65,6 +75,10 @@ tr {
     border-radius: 5px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
+tr:hover .flow-name {
+	color: #372F9D;
+	cursor: pointer;
+}
 td {
 	padding: 15px;
 	text-align: left;
@@ -75,7 +89,7 @@ td {
 	color: #879099;
 	font-size: small;
 }
-.author {
+.small-text {
 	font-size: small;
 }
 .status-pill {

@@ -1,6 +1,6 @@
 <template>
 <div class="filter">
-    <span>
+    <span class="small-text">
         <img :src=icon[filterType] class="small-logo" alt="icono" />
         {{ info[filterType] }}
         <img src="@/assets/icons/DownCaret.svg" class="small-logo" alt="icono" />
@@ -117,6 +117,7 @@ export default {
   border-style: solid;
   border-color: #453da4;
   border-width: 0px 0px 1px 0px;
+  font-size: small;
 }
 .dropdown-content a:hover {
   background-color: #f5f5f5;
