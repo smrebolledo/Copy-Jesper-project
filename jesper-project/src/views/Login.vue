@@ -47,8 +47,6 @@
         this.errorMessage = '';
         try {
           const response = await postLogin(this.password, this.email);
-          console.log('Login successful:', response.data);
-
           this.$router.push('/objetos');
           const token = response.data.access_token;
           sessionStorage.setItem('authToken', token);

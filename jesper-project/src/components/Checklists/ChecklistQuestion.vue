@@ -8,7 +8,7 @@
       <div class="top-section">
         <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
         <div class="question-actions">
-          <Dropdown :options="['Si/No', 'Texto']" :title="selectedDropdown" @select-option="handleDropdownSelection" />
+          <Dropdown :options="['Si/No', 'Texto']" :title="selectedDropdown" disabled="true" @select-option="handleDropdownSelection" />
           <img class="action" :src="isChecked ? coloredGearIcon : gearIcon" @click="openOptionalQuestion" />
           <img class="action" src="@/assets/icons/Copy.svg" />
           <img class="action" src="@/assets/icons/Trash.svg" @click="deleteQuestion"/>
@@ -54,7 +54,7 @@
     data() {
       return {
         clickedConfig: false,
-        isChecked: false,
+        isChecked: this.question.optional,
         dropdownOpen: false,
         selectedOption: "Si/No",
         type: "binary",
@@ -68,6 +68,7 @@
       coloredGearIcon() {
         return coloredGearIcon;
       },
+
     },
     methods: {
     onDragStart(event) {
@@ -90,6 +91,7 @@
       },
       toggleCheckbox(event) {
         this.isChecked = event.target.checked;
+        this.question.optional = this.isChecked;
       },
       updateDescription(event) {
         this.editableDescription = event.target.innerText;

@@ -3,15 +3,9 @@
     <Sidebar ref="sidebarComponent"/>
     <div class="charact-main-content">
       <Header @toggle-sidebar="toggleSidebarInSidebar"></Header>
-      <div class="flow-header">
-          <div class="flow-icon">
-              <img src="@/assets/icons/Flow.svg"/>
-          </div>
-          <div class="new-flow">
-              <h1>{{ workflowName }}</h1>
-              <p>{{ workflowDescription }}</p>
-          </div>
-      </div>
+      <WorkflowCard :name=workflowName :description=workflowDescription 
+          @update:name="workflowName = $event"
+          @update:description="workflowDescription = $event" />
 
       <div class="top">
         <img class="header-line" src="@/assets/icons/HeaderLine.svg"/>
@@ -43,9 +37,12 @@
       <div class="charact-footer">
         <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
         <button class="save-btn" @click="saveCharacterization"><img src="@/assets/icons/Save.svg"/>Guardar</button>
-        <button class="delete-btn" @click="removeChecklist"><img src="@/assets/icons/Trash.svg"/>Borrar</button>
+        <button class="delete-btn" @click="$refs.deleteConfirmation.showPopup()"><img src="@/assets/icons/Trash.svg"/>Borrar</button>
       </div>
-    </div>
+
+      <SuccessPopup ref="successPopup" view="Checklist"/>
+      <DeleteConfirmation ref="deleteConfirmation" view="la Caracterización" @confirm="removeChecklist"/>
+  </div>
   </div>
 </template>
 
@@ -53,13 +50,19 @@
 import Sidebar from '@/components/Sidebar.vue';
 import Question from '@/components/Checklists/ChecklistQuestion.vue';
 import Header from '@/components/Header.vue';
-import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges, deleteChecklist } from '@/api/api.js';
+import WorkflowCard from '@/components/ExecutionDetails/WorkflowOverviewCard.vue';
+import SuccessPopup from '@/components/Checklists/SuccessPopUp.vue';
+import DeleteConfirmation from "@/components/Checklists/DeleteConfirmation.vue";
+import { getWorkflowbyId, getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges, deleteChecklist, updateWorkflow } from '@/api/api.js';
 
 export default {
   components: {
     Sidebar,
     Question,
-    Header
+    Header,
+    WorkflowCard,
+    SuccessPopup,
+    DeleteConfirmation
   },
   data() {
     return {
@@ -88,6 +91,7 @@ export default {
     }
 
     await this.fetchCharact();
+    await this.fetchWorkflow();
   },
   watch: {
     '$route.params': {
@@ -105,6 +109,16 @@ export default {
     },
   },
   methods: {
+    async fetchWorkflow() {
+      try {
+        const response = await getWorkflowbyId(this.token, this.workflowId);
+        this.workflowName = response.data.name;
+        this.workflowDescription = response.data.description;
+      } catch (error) {
+        console.error("Error fetching workflow:", error);
+      }
+    },
+
     async fetchCharact() {
       try {
         const response = await getWorkflowChecklistbyId(this.token, this.workflowId, this.id);
@@ -115,6 +129,7 @@ export default {
         console.error("Error fetching charact:", error);
       }
     },
+
     async fetchSections() {
       try {
         const response = await getChecklistSections(this.token, this.id);
@@ -130,6 +145,7 @@ export default {
         console.error("Error fetching sections:", error);
       }
     },
+
     async fetchQuestions(sectionId) {
       try {
         const response = await getSectionQuestions(this.token, sectionId);
@@ -139,6 +155,7 @@ export default {
         console.error("Error fetching questions:", error);
       }
     },
+
     async saveCharacterization() {
       try {
         const newSections = this.section.map(section => {
@@ -150,17 +167,39 @@ export default {
             return sectionData;
           });
         const response = await updateChecklistChanges(this.token, this.workflowId, this.id, newSections);
-        console.log("Updated successfully");
+        await this.changeWorkflow();
+        this.$refs.successPopup.showPopup();
+
       } catch (error) {
         console.error("Error updating:", error);
       }
     },
+
+    async changeWorkflow() {
+      try {
+        const response = await updateWorkflow(this.token, this.workflowId, this.workflowName, this.workflowDescription);
+      } catch (error) {
+        console.error("Error updating workflow:", error);
+      }
+    },
+
+    async removeChecklist() {
+      try {
+        const response = await deleteChecklist(this.token, this.workflowId, this.id);
+        this.$router.push('/objetos');
+      } catch (error) {
+          console.error("Error deleting checklist:", error);
+      }
+    },
+
     toggleSidebarInSidebar() {
       this.$refs.sidebarComponent.toggleSidebar();
     },
+
     setFlowViewAsDefault() {
       this.$refs.sidebarComponent.setFlowView();
     },
+
     addQuestion() {
       if (this.section.length > 0) {
         this.section[0].questions.push({ name: "Pregunta nueva", type: "text" });
@@ -172,26 +211,21 @@ export default {
         });
       }
     },
+
     handleDeleteQuestion(questionIndex) {
       this.section[0].questions.splice(questionIndex, 1);
     },
+
     updateCharacttName(event) {
       this.editableCharactName = event.target.innerText;
       this.name = this.editableCharactName;
     },
+    
     updateCharactDescription(event) {
       this.editableCharactDescription = event.target.innerText;
       this.description = this.editableCharactDescription;
     },
-    async removeChecklist() {
-      try {
-        const response = await deleteChecklist(this.token, this.workflowId, this.id);
-        this.$router.push('/objetos');
-      } catch (error) {
-          console.error("Error deleting checklist:", error);
-      }
-    }
-  },
+  }
 };
 </script>
 
@@ -239,50 +273,6 @@ height: 12px;
 
 .sidebar-icon .user {
 height: 30px;
-}
-
-.flow-header {
-display: flex;
-align-items: center;
-max-width: 1016px;
-height: 68px;
-margin: 0 auto;
-background-color: white;
-border-radius: 5px;
-box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
-}
-
-.flow-header .flow-icon {
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 0;
-margin: 0;
-height: 100%;
-width: 56px;
-background-color: #372F9D;
-}
-
-.flow-header .flow-icon img{
-height: 20px;
-}
-
-.flow-header .new-flow {
-display: flex;
-flex-direction: column;
-margin-left: 10px; 
-}
-
-.flow-header .new-flow h1 {
-font-size: 18px;
-font-weight: 600;
-margin: 0;
-}
-
-.flow-header .new-flow p {
-font-size: 14px;
-font-weight: 400;
-margin: 0;
 }
 
 .top {

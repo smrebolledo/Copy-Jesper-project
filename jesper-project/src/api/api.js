@@ -41,6 +41,19 @@ export const getWorkflows = (authToken) => {
   });
 };
 
+export const updateWorkflow = (authToken, workflowId, name, description) => {
+  return axios.patch(`${API_URL}/workflows/${workflowId}`, 
+    {
+      "name": name,
+      "description": description
+    },
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const deleteWorkflow = (authToken, workflowId) => {
   return axios.delete(`${API_URL}/workflows/${workflowId}`, {
     headers: {

@@ -2,12 +2,14 @@
     <div class="phases-list">
       <div v-for="(item, index) in items"
         :key="index"
-        :class="['phase', { 'active-phase': isActiveRoute(getRoute(item)) }]"
+        :class="['phase', { 'active-phase': isActive(item) }]"
         @click="handleClick(item)">
-        <div>
-          <span><img class="icon" :src="isActiveRoute(getRoute(item)) ? dotsNineWhiteIcon : dotsNineIcon" /></span>
-          <span>{{ item.name }}</span>
+
+        <div class="phase-content">
+          <span><img class="icon" :src="isActive(item) ? dotsNineWhiteIcon : dotsNineIcon" /></span>
+          <span class="phase-name">{{ item.name }}</span>
         </div>
+        
         <button v-if="isFlows" class="trash-btn" @click.stop="removeItem(item.id)"><img src="@/assets/icons/Trash.svg" alt="Remove"/></button>
       </div>
     </div>
@@ -41,14 +43,14 @@
       }
     },
     methods: {
-      getRoute(item) {
-        return this.isFlows
-          ? `/workflow/${item.id}`
-          : `/workflow/${this.workflowId}/checklist/${item.id}`;
+      isActive(item) {
+        if (this.isFlows)
+          return this.$route.path.startsWith(`/workflow/${item.id}`);
+        if (item.type === "Checklist")
+          return this.$route.path === `/workflow/${this.workflowId}/checklist/${item.id}`;
+        return this.$route.path === `/workflow/${this.workflowId}/caracterizacion/${item.id}`
       },
-      isActiveRoute(path) {
-        return this.$route.path.startsWith(path);
-      },
+
       handleClick(item) {
         if (this.isFlows) {
           this.$emit('flow-click', item.id);
@@ -56,6 +58,7 @@
           this.$emit('phase-click', item);
         }
       },
+      
       removeItem(id) {
         this.$emit('remove-item', id);
       },
@@ -79,7 +82,7 @@
     border-radius: 8px;
     cursor: pointer;
   }
-  
+
   .icon {
     height: 14px;
     margin: 0 5px;

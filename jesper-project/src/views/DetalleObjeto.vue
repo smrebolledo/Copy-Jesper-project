@@ -133,7 +133,6 @@ export default {
             getObjectbyId(this.token, this.id)
             .then((response) => {
                 this.object = response.data;
-                console.log("OBJECT", response.data);
                 this.loadDocuments();
             })
             .catch((error) => {
@@ -144,7 +143,6 @@ export default {
             getObjectDocuments(this.token, this.id)
             .then((response) => {
                 this.documents = response.data;
-                console.log("DOCUMENTS", response.data);
             })
             .catch((error) => {
                 console.error("Error fetching Documents:", error)
@@ -161,7 +159,6 @@ export default {
                     alert('Solo se permiten archivos PDF.');
                     return;
                 }
-                console.log('Archivo seleccionado:', this.newFile);
                 this.addDocument();
             }            
         },
@@ -170,7 +167,7 @@ export default {
             formData.append('files', this.newFile);
             postPdf(this.token, formData)
             .then(response => {
-                console.log('Archivo subido exitosamente:', response.data);
+                console.log('Archivo subido exitosamente:');
                 const document = response.data;
                 this.postDocument(document);
             })
@@ -179,11 +176,9 @@ export default {
             });
         },
         postDocument(document) {
-            console.log(this.id, this.newFile.name, document.urls);
             document.urls.forEach(url => {
                 postDocument(this.token, this.id, this.newFile.name, url)
                 .then(response => {
-                    console.log("DOCUMENT:", response);
                     this.loadDocuments();
                 })
                 .catch(error => {
@@ -223,7 +218,6 @@ export default {
                 const updatedField = { [key]: value };
                 const response = await patchObject(this.token, this.id, updatedField);
                 this.object[key] = value;
-                console.log(`Updated ${key}:`, response.data);
             } catch (error) {
                 console.error("Error updating object:", error);
             }
