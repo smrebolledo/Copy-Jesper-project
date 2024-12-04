@@ -6,10 +6,12 @@
         {{ showFlows ? 'Atrás' : 'Flujos de trabajo' }}
       </a>
     </div>
+
     <hr class="custom-hr" />
     <div v-if="loading" class="second-sidebar-content">
       <p>Loading...</p>
     </div>
+
     <div v-else class="second-sidebar-content">
       <h1>{{ showFlows ? 'Flujos de trabajo' : 'Listado de etapas' }}</h1>
       <PhasesList
@@ -18,11 +20,13 @@
         :isFlows="showFlows"
         @flow-click="handleFlowClick"
         @phase-click="navigateToPhase"
-        @remove-item="removeWorkflow"
+        @remove-item="openDeleteConfirmation"
       />
+
       <button v-if="!showFlows" class="add-step-btn" @click="showPopup = true">
         <img src="@/assets/icons/Plus-Purple.svg" /> Añadir etapa
       </button>
+
       <AddPhasePopup
         :isOpen="showPopup"
         :workflowId="computedWorkflowId"
@@ -31,7 +35,10 @@
         @close-popup="showPopup = false"
       />
     </div>
+
     <hr v-if="!showFlows" class="custom-hr" />
+    <DeleteConfirmation ref="deleteConfirmation" view="este Workflow" @confirm="removeWorkflow"/>
+
   </div>
 </template>
 
@@ -40,11 +47,12 @@ import AddPhasePopup from './AddPhasePopUp.vue';
 import PhasesList from './PhasesList.vue';
 import dotsNineIcon from '@/assets/icons/DotsNine.svg';
 import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
+import DeleteConfirmation from './Checklists/DeleteConfirmation.vue';
 import { useRoute } from 'vue-router';
 import { getWorkflowChecklists, deleteWorkflow } from '@/api/api'
 
 export default {
-  components: { AddPhasePopup, PhasesList },
+  components: { AddPhasePopup, PhasesList, DeleteConfirmation },
   props: {
       flows: {
         type: Array,
@@ -55,6 +63,7 @@ export default {
     return {
       token: sessionStorage.getItem('authToken'),
       phases: [],
+      deleteWorkflowId: null,
       workflow: null,
       selectedChecklistId: null,
       showFlows: true,
@@ -91,7 +100,6 @@ export default {
     loadChecklists() {
       getWorkflowChecklists(this.token, this.workflow.id)
         .then((response) => {
-          console.log("CHECKLISTS", response.data);
           this.phases = response.data;
           this.loading = false;
         })
@@ -139,12 +147,16 @@ export default {
       this.phases.push(newPhase);
       this.showPopup = false;
     },
-    async removeWorkflow(workflowId) {
+    async removeWorkflow() {
       try {
-        const response = await deleteWorkflow(this.token, workflowId);
+        const response = await deleteWorkflow(this.token, this.deleteWorkflowId);
       } catch (error) {
           console.error("Error deleting checklist:", error);
       }
+    },
+    openDeleteConfirmation(workflowId) {
+      this.deleteWorkflowId = workflowId;
+      this.$refs.deleteConfirmation.showPopup();
     }
   },
 };

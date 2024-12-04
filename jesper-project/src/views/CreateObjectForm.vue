@@ -59,7 +59,7 @@ export default {
   methods: {
     createObject() {
       this.postObject();
-      this.$router.push({ name: 'ListObjetos', query: { newObject: JSON.stringify(this.newObject) } });
+      this.$router.push({ name: 'ListObjetos' });
     },
     navigateToList() {
       this.$router.push({ name: 'ListObjetos' });

@@ -15,7 +15,6 @@
 		</button>
         <img class="action" src="@/assets/icons/Trash.svg" @click="deleteObject"/>
 	</td>
-    <!-- <td><button class="more-btn">...</button></td> -->
 </tr>
 </template>
 
