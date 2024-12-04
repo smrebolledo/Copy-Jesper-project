@@ -15,8 +15,8 @@
 
       <div class="top">
         <img class="header-line" src="@/assets/icons/HeaderLine.svg"/>
-        <div class="tags">
-            <div class="tag"><p>Caracterización</p></div>
+        <div class="checklist-tags">
+            <div class="checklist-tag"><p>Caracterización</p></div>
             <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
         </div>
         <h1 contenteditable="true" @input="updateCharacttName">{{this.name}}</h1>
@@ -43,6 +43,7 @@
       <div class="charact-footer">
         <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
         <button class="save-btn" @click="saveCharacterization"><img src="@/assets/icons/Save.svg"/>Guardar</button>
+        <button class="delete-btn" @click="removeChecklist"><img src="@/assets/icons/Trash.svg"/>Borrar</button>
       </div>
     </div>
   </div>
@@ -50,9 +51,9 @@
 
 <script>
 import Sidebar from '@/components/Sidebar.vue';
-import Question from '@/components/ChecklistQuestion.vue';
+import Question from '@/components/Checklists/ChecklistQuestion.vue';
 import Header from '@/components/Header.vue';
-import { getWorkflowbyId, getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
+import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges, deleteChecklist } from '@/api/api.js';
 
 export default {
   components: {
@@ -181,6 +182,14 @@ export default {
     updateCharactDescription(event) {
       this.editableCharactDescription = event.target.innerText;
       this.description = this.editableCharactDescription;
+    },
+    async removeChecklist() {
+      try {
+        const response = await deleteChecklist(this.token, this.workflowId, this.id);
+        this.$router.push('/objetos');
+      } catch (error) {
+          console.error("Error deleting checklist:", error);
+      }
     }
   },
 };
@@ -297,7 +306,7 @@ margin: 16px 0px;
 font-size: 14px;
 }
 
-.tags {
+.checklist-tags {
   display: flex;
   font-size: 13px;
   font-weight: 700;
@@ -306,18 +315,16 @@ font-size: 14px;
   gap: 10px;
 }
 
-.tag, .tag-sparkle {
+.checklist-tag, .tag-sparkle {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 20px;
   padding: 0 10px;
   border-radius: 24px;
   box-shadow: 0px 1px 4px 0px rgba(16, 24, 40, 0.04);
 }
 
-.tag {
-  width: 83px;
+.checklist-tag {
   background-color: #372F9D;
   color: white;
 }
@@ -332,7 +339,7 @@ font-size: 14px;
 }
 
 .tag-sparkle img {
-  height: 20px;
+  height: 100%;
 }
 
 
@@ -361,7 +368,8 @@ margin-right: 8px;
 
 .add-section-btn,
 .add-question-btn,
-.save-btn {
+.save-btn,
+.delete-btn {
 height: 44px;
 display: flex;
 align-items: center;
@@ -371,6 +379,19 @@ background-color: #FAFAFB;
 color: #1D143D;
 padding: 7px 20px;
 cursor: pointer;
+}
+
+.delete-btn:hover {
+  background-color: #ff4d4f;
+  color: #ffffff; 
+}
+
+.delete-btn:hover img {
+  filter: brightness(0) invert(1);
+}
+
+.delete-btn img {
+  transition: filter 0.3s ease;
 }
 
 .save-btn {

@@ -42,11 +42,13 @@
       return {
         dropdownOpen: false,
         selectedOption: "",
+        disabled: true,
       };
     },
     methods: {
       toggleDropdown() {
-        this.dropdownOpen = !this.dropdownOpen;
+        if (!this.disabled)
+          this.dropdownOpen = !this.dropdownOpen;
       },
       selectOption(option) {
         this.selectedOption = option;
@@ -63,11 +65,15 @@
     padding: 0px 15px;
     position: relative;
     display: inline-block;
+    border-radius: 7px;
+    border: 1px solid #ccc;
+    opacity: 0.4;
   }
   
   .dropdown {
     cursor: pointer;
     background-color: #FFF;
+    padding: 2px 0px;
     display: flex;
     align-items: center;
     justify-content: space-between;

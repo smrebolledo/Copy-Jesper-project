@@ -41,6 +41,14 @@ export const getWorkflows = (authToken) => {
   });
 };
 
+export const deleteWorkflow = (authToken, workflowId) => {
+  return axios.delete(`${API_URL}/workflows/${workflowId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const getWorkflowbyId = (authToken, workflowId) => {
   return axios.get(`${API_URL}/workflows/${workflowId}`, {
     headers: {
@@ -59,6 +67,14 @@ export const getWorkflowChecklists = (authToken, workflowId) => {
 
 export const getWorkflowChecklistbyId = (authToken, workflowId, checklistId) => {
   return axios.get(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deleteChecklist = (authToken, workflowId, checklistId) => {
+  return axios.delete(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -176,6 +192,14 @@ export const patchObject = (authToken, objectId, object) => {
   return axios.patch(`${API_URL}/objects/${objectId}`, 
     object,
     {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deleteObject = (authToken, objectId) => {
+  return axios.delete(`${API_URL}/objects/${objectId}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },

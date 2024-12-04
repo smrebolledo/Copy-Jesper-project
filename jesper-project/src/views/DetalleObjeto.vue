@@ -20,18 +20,6 @@
         </header>
         <hr />
         <div class="details">
-            <!-- <div class="info-grid">
-                <InfoCard title="Tipo" :info="this.object.type || '-'"/>
-                <InfoCard title="N° de Serie" :info="this.object.serialNumber|| '-'"/>
-                <InfoCard title="Código" :info="this.object.code|| '-'"/>
-                <InfoCard title="Marca" :info="this.object.company || '-'"/>
-                <InfoCard title="Modelo" :info="this.object.company || '-'"/>
-                <InfoCard title="Compañía" :info="this.object.company || '-'"/>
-            </div>
-            <div class="description-section">
-                <InfoCard title="Descripción" :info="this.object.description || '-'" />
-            </div> -->
-
             <div class="info-grid">
             <InfoCard 
                 title="Tipo" 
@@ -75,7 +63,6 @@
         <hr />
         <div class="tags-and-files">
             <TagsCard />
-            <!-- <FilesCard id="my_files" :my_token="this.token" :my_id="this.id"/> -->
             <div class="files-section">
                 <div class="files-head">
                     <h5>
@@ -116,7 +103,6 @@
 import Sidebar from '@/components/Sidebar.vue';
 import InfoCard from '@/components/InfoCard.vue';
 import TagsCard from '@/components/TagsCard.vue';
-// import FilesCard from '@/components/FilesCard.vue';
 import Chat from '@/components/Chat.vue';
 import { getObjectbyId, getObjectDocuments, postPdf, postDocument, patchObject } from '@/api/api.js';
 
@@ -125,7 +111,6 @@ export default {
     Sidebar,
     InfoCard,
     TagsCard,
-    // FilesCard,
     Chat
     },
     data() {
@@ -150,10 +135,6 @@ export default {
                 this.object = response.data;
                 console.log("OBJECT", response.data);
                 this.loadDocuments();
-                // var f = document.getElementById("my_files");
-                // if (f) {
-                //     f.loadDocuments();
-                // }
             })
             .catch((error) => {
                 console.error("Error fetching object:", error);

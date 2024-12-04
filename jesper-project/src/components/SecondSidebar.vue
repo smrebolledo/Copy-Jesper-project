@@ -12,19 +12,24 @@
     </div>
     <div v-else class="second-sidebar-content">
       <h1>{{ showFlows ? 'Flujos de trabajo' : 'Listado de etapas' }}</h1>
-      <div class="phases-list">
-        <div v-for="(item, index) in showFlows ? flows : phases" 
-            :key="index"
-            :class="['phase', { 'active-phase': isActiveRoute(showFlows ? `/workflow/${item.id}` : `/workflow/${workflow.id}/checklist/${item.id}`) }]"
-            @click="showFlows ? handleFlowClick(item.id) : navigateToPhase(item)">
-            <span><img class="icon" :src="isActiveRoute(showFlows ? `/workflow/${item.id}` : `/workflow/${workflow.id}/checklist/${item.id}`) ? dotsNineWhiteIcon : dotsNineIcon" /></span>
-            <span>{{ item.name }}</span>
-        </div>
-      </div>
+      <PhasesList
+        :items="showFlows ? flows : phases"
+        :workflowId="workflow?.id"
+        :isFlows="showFlows"
+        @flow-click="handleFlowClick"
+        @phase-click="navigateToPhase"
+        @remove-item="removeWorkflow"
+      />
       <button v-if="!showFlows" class="add-step-btn" @click="showPopup = true">
         <img src="@/assets/icons/Plus-Purple.svg" /> Añadir etapa
       </button>
-      <AddPhasePopup :isOpen="showPopup" :workflowId="computedWorkflowId" @add-phase="handleAddPhase" @navigateToNewPhase="navigateToNewPhase" @close-popup="showPopup = false"/>
+      <AddPhasePopup
+        :isOpen="showPopup"
+        :workflowId="computedWorkflowId"
+        @add-phase="handleAddPhase"
+        @navigateToNewPhase="navigateToNewPhase"
+        @close-popup="showPopup = false"
+      />
     </div>
     <hr v-if="!showFlows" class="custom-hr" />
   </div>
@@ -32,13 +37,14 @@
 
 <script>
 import AddPhasePopup from './AddPhasePopUp.vue';
+import PhasesList from './PhasesList.vue';
 import dotsNineIcon from '@/assets/icons/DotsNine.svg';
 import dotsNineWhiteIcon from '@/assets/icons/DotsNine-White.svg';
 import { useRoute } from 'vue-router';
-import { getWorkflowChecklists } from '@/api/api'
+import { getWorkflowChecklists, deleteWorkflow } from '@/api/api'
 
 export default {
-  components: { AddPhasePopup },
+  components: { AddPhasePopup, PhasesList },
   props: {
       flows: {
         type: Array,
@@ -133,6 +139,13 @@ export default {
       this.phases.push(newPhase);
       this.showPopup = false;
     },
+    async removeWorkflow(workflowId) {
+      try {
+        const response = await deleteWorkflow(this.token, workflowId);
+      } catch (error) {
+          console.error("Error deleting checklist:", error);
+      }
+    }
   },
 };
 </script>
@@ -187,35 +200,9 @@ export default {
   margin: 0;
 }
 
-.phases-list {
-  font-size: 14px;
-  padding: 11px 9px 0px;
-}
-
-.phase {
-  width: 238px;
-  padding: 7px 10px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  align-content: center;
-  border-radius: 8px;
-  text-decoration: none;
-  cursor: pointer;
-}
-
 .icon{
   height: 14px;
   margin: 0 5px;
-}
-
-.phase.active-phase {
-  color: white;
-  background-color: var(--purple);
-}
-
-.phase.active-phase span{
-  color: white;
 }
 
 .add-step-btn {

@@ -51,6 +51,7 @@
           <button class="add-section-btn" @click="addSection"><img src="@/assets/icons/Plus.svg"/>Añadir sección</button>
           <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
           <button class="save-btn" @click="saveChecklist"><img src="@/assets/icons/Save.svg"/>Guardar</button>
+          <button class="delete-btn" @click="removeChecklist"><img src="@/assets/icons/Trash.svg"/>Borrar</button>
         </div>
       </div>
     </div>
@@ -58,10 +59,10 @@
   
   <script>
   import Sidebar from '@/components/Sidebar.vue';
-  import Section from '@/components/ChecklistSection.vue';
-  import Question from '@/components/ChecklistQuestion.vue';
+  import Section from '@/components/Checklists/ChecklistSection.vue';
+  import Question from '@/components/Checklists/ChecklistQuestion.vue';
   import Header from '@/components/Header.vue';
-  import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
+  import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges, deleteChecklist } from '@/api/api.js';
 
   export default {
     components: {
@@ -196,7 +197,7 @@
           console.log("Y, bottom:", event.clientY, bottom);
           container.scrollTop += this.scrollSpeed;
         }
-      },*/
+      },
       handleMoveSection({ from, to }) {
         const sectionToMove = this.sections.splice(from, 1)[0];
         this.sections.splice(to, 0, sectionToMove);
@@ -205,7 +206,7 @@
           section.order = index + 1;
         });
         this.recalculateHeights();
-      },
+      },*/
       handleDeleteSection(sectionTitle) {
         this.sections = this.sections.filter(section => section.name !== sectionTitle);
         this.recalculateHeights();
@@ -246,7 +247,14 @@
         this.editableChecklistDescription = event.target.innerText;
         this.description = this.editableChecklistDescription;
       },
-      
+      async removeChecklist() {
+        try {
+          const response = await deleteChecklist(this.token, this.workflowId, this.id);
+          this.$router.push('/objetos');
+        } catch (error) {
+            console.error("Error deleting checklist:", error);
+        }
+      }
     },
   };
   </script>
@@ -426,7 +434,8 @@ body {
 
 .add-section-btn,
 .add-question-btn,
-.save-btn {
+.save-btn,
+.delete-btn {
   height: 44px;
   display: flex;
   align-items: center;
@@ -438,8 +447,22 @@ body {
   cursor: pointer;
 }
 
+.delete-btn:hover {
+  background-color: #ff4d4f;
+  color: #ffffff; 
+}
+
+.delete-btn:hover img {
+  filter: brightness(0) invert(1);
+}
+
+.delete-btn img {
+  transition: filter 0.3s ease;
+}
+
 .save-btn {
   background-color: var(--save-button);
 }
+
 
 </style>
