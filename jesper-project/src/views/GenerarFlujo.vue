@@ -86,12 +86,10 @@
 import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow, getPresetPrompts } from '@/api/api';
 import PresetPrompt from '@/components/PresetPrompt.vue';
 import Sidebar from '@/components/Sidebar.vue';
-import Header from '@/components/Header.vue';
 
 export default {
   components: {
     Sidebar,
-    Header,
     PresetPrompt,
   },
   data() {
@@ -233,7 +231,7 @@ export default {
     },
     postNewWorkflow() {
       postWorkflow(this.token, this.objectId, this.records[this.actualRecord][2])
-        .then((response) => {
+        .then(() => {
           console.log("RESPONSE WORKFLOW");
         })
         .catch((error) => {

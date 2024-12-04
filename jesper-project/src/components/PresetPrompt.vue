@@ -13,7 +13,9 @@
         <div class="preset-prompts">
           <div v-for="(prompt, index) in prompts" :key="index" class="prompt-item">
             <p>{{ prompt.title }}</p>
-            <button @click="removePrompt(prompt.id)" class="delete-button">Eliminar</button>
+            <button @click="removePrompt(prompt.id)" class="delete-button">
+              <img src="@/assets/icons/Trash.svg" class="small-logo" alt="icono" />
+            </button>
           </div>
         </div>
       </div>
