@@ -29,7 +29,7 @@
   </template>
   
   <script>
-  import Dropdown from '@/components/Dropdown.vue';
+  import Dropdown from '@/components/Checklists/Dropdown.vue';
   import { postChecklist } from '@/api/api';
 
   export default {

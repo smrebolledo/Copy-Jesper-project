@@ -86,10 +86,12 @@
 import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow, getPresetPrompts } from '@/api/api';
 import PresetPrompt from '@/components/PresetPrompt.vue';
 import Sidebar from '@/components/Sidebar.vue';
+import Header from '@/components/Header.vue';
 
 export default {
   components: {
     Sidebar,
+    Header,
     PresetPrompt,
   },
   data() {

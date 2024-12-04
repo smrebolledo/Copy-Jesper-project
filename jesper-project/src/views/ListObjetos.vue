@@ -1,7 +1,6 @@
 <template>
 <div class="app">      
     <Sidebar />
-
     <div class="content">
         <header class="header">
           	<div class="obj-head">
@@ -55,11 +54,11 @@
                         N° de Serie
                         <img src="../icons/ArrowsDownUp.png" class="small-logo order-by" alt="icono" />
                     </h5></th>
-                    <th><h5 @click="sortBy('company')">
+                    <th><h5 @click="sortBy('originCompany')">
                         Compañía
                         <img src="../icons/ArrowsDownUp.png" class="small-logo order-by" alt="icono" />
                     </h5></th>
-                    <th>⠀⠀⠀⠀</th>
+                    <th></th>
                 </tr>
             </thead>
           	<tbody>
@@ -68,7 +67,7 @@
 				:key="index" :object-id="obj.id"
 				:name="obj.name" :type="obj.type" :model="obj.model"
 				:code="obj.code" :serial-number="obj.serialNumber"
-				:company="obj.originCompany" @open-object="handleOpenObject" />
+				:originCompany="obj.originCompany" @open-object="handleOpenObject" @delete-object="removeObject"/>
           	</tbody>
         </table>
 		<div class="pagination-div">
@@ -105,12 +104,14 @@
 
 <script>
 import Sidebar from '@/components/Sidebar.vue';
+import Header from '@/components/Header.vue';
 import ObjectRow from '@/components/ObjectRow.vue';
-import { getObjects } from '@/api/api.js';
+import { getObjects, deleteObject } from '@/api/api.js';
 
 export default {
 	components: {
-  	    Sidebar,
+  	Sidebar,
+    Header,
 		ObjectRow,
   	},
   	data() {
@@ -118,16 +119,16 @@ export default {
   	  		token: null,
   	  		search: '',
   	  		selectedEstado: '',
-			n_objects: 0,
+			    n_objects: 0,
   	  		objects: [],
-			newObject: null,
-			currentPage: 1,
-            itemsPerPage: 4,
-			paginatedObjects: [],
-            searchQuery: '',
-			searchResultObjects: [],
-			sortColumn: null,
-            sortAscending: true,
+			    newObject: null,
+			    currentPage: 1,
+          itemsPerPage: 4,
+			    paginatedObjects: [],
+          searchQuery: '',
+			    searchResultObjects: [],
+			    sortColumn: null,
+          sortAscending: true,
   	  	}
   	},
   	created() {
@@ -138,7 +139,7 @@ export default {
 		searchQuery() {
       	    this.searchObjects();
       	},
-		'$route.query.newObject': {
+		    '$route.query.newObject': {
   	  	  	immediate: true,
   	  	  	handler(newValue) {
   	  	  	  	if (newValue) {
@@ -263,7 +264,7 @@ export default {
                         valA = a.serialNumber.toLowerCase();
                         valB = b.serialNumber.toLowerCase();
                         break;
-					case 'company':
+					case 'originCompany':
                         valA = a.originCompany.toLowerCase();
                         valB = b.originCompany.toLowerCase();
                         break;
@@ -275,6 +276,14 @@ export default {
                 return 0;
             });
             this.updatePagination();
+        },
+        async removeObject(objectId) {
+          try {
+            const response = await deleteObject(this.token, objectId);
+            this.loadObjects();
+          } catch (error) {
+              console.error("Error deleting object:", error);
+          }
         },
   	}
 }

@@ -39,12 +39,12 @@
 
 <script>
 import Header from '@/components/Header.vue';
-import ProgressBar from '@/components/WorfklowDetails/ProgressBar.vue';
+import ProgressBar from '@/components/ExecutionDetails/ProgressBar.vue';
 import Sidebar from '@/components/Sidebar.vue';
-import AnswersCard from '@/components/WorfklowDetails/AnswersCard.vue';
-import WorkflowDetailCard from '@/components/WorfklowDetails/WorkflowDetailCard.vue';
-import WorkflowCard from '@/components/WorfklowDetails/WorkflowOverviewCard.vue';
-import WorkflowPhasesCard from '@/components/WorfklowDetails/WorkflowPhasesCard.vue';
+import AnswersCard from '@/components/ExecutionDetails/AnswersCard.vue';
+import WorkflowDetailCard from '@/components/ExecutionDetails/WorkflowDetailCard.vue';
+import WorkflowCard from '@/components/ExecutionDetails/WorkflowOverviewCard.vue';
+import WorkflowPhasesCard from '@/components/ExecutionDetails/WorkflowPhasesCard.vue';
 import { getCompanyAssignmentById, getWorkflowbyId, getWorkflowChecklists, getUser } from '@/api/api'
 
 export default{

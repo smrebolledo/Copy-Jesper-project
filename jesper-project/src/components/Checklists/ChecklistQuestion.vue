@@ -8,7 +8,7 @@
       <div class="top-section">
         <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
         <div class="question-actions">
-          <Dropdown :options="['Si/No', 'Texto']" title="Si/No" @select-option="handleDropdownSelection" />
+          <Dropdown :options="['Si/No', 'Texto']" :title="selectedDropdown" @select-option="handleDropdownSelection" />
           <img class="action" :src="isChecked ? coloredGearIcon : gearIcon" @click="openOptionalQuestion" />
           <img class="action" src="@/assets/icons/Copy.svg" />
           <img class="action" src="@/assets/icons/Trash.svg" @click="deleteQuestion"/>
@@ -37,9 +37,9 @@
   </template>
   
   <script>
-  import Dropdown from '@/components/Dropdown.vue';
-  import gearIcon from '@/assets/icons/Gear.svg';
-  import coloredGearIcon from '@/assets/icons/ColoredGear.svg';
+  import Dropdown from './Dropdown.vue';
+  import gearIcon from '../../assets/icons/Gear.svg';
+  import coloredGearIcon from '../../assets/icons/ColoredGear.svg';
   
   export default {
     props: {

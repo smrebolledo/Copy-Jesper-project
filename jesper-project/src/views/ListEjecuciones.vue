@@ -103,6 +103,7 @@
   
 <script>
 import Sidebar from '@/components/Sidebar.vue';
+import Header from '@/components/Header.vue';
 import SearchFilter from '@/components/SearchFilter.vue';
 import ExecRow from '@/components/ExecRow.vue';
 import { getCompanyAssignments } from '@/api/api.js';
@@ -111,6 +112,7 @@ import { provide, ref } from 'vue';
 export default {
     components: {
     Sidebar,
+    Header,
     SearchFilter,
     ExecRow,
     },
