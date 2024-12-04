@@ -100,7 +100,7 @@ export default {
       documentId: null,
       document: null,
 
-      prompts: {},
+      prompts: {"":""},
       inputDescription: "",
       selectedPrompt: "",
       showPopup: false,
@@ -148,7 +148,6 @@ export default {
         });
     },
     loadPrompts() {
-      this.prompts = {};
       getPresetPrompts(this.token)
         .then((response) => {
           response.data.forEach((d) => {
@@ -168,6 +167,8 @@ export default {
     },
     sendPreset() {
       this.isLoading = true;
+      if (this.selectedPrompt === "")
+        this.selectedPrompt = this.inputDescription;
       postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
         .then((response) => {
           this.jobId = response.data.jobId;

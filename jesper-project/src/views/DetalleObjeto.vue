@@ -90,7 +90,7 @@
                 </div>
                 <hr />              
                 <div class="files">
-                    <div v-for="(doc, index) in this.documents" :key="doc.id" 
+                    <div v-for="(doc) in this.documents" :key="doc.id" 
                         :class="['file-item', { selected: selectedDocumentId === doc.id }]"
                         @click="selectDocument(doc.id)" 
                     >
