@@ -4,13 +4,6 @@
       <div class="form-container">
         <h2 class="form-title">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</h2>
         <form @submit.prevent="handleSubmit" class="login-register-form">
-          <input v-if="!isLogin"
-            type="name"
-            v-model="name"
-            placeholder="Name"
-            class="form-input"
-            required
-          />
           <input
             type="email"
             v-model="email"
@@ -25,19 +18,17 @@
             class="form-input"
             required
           />
-          <button type="submit" class="submit-button">{{ isLogin ? 'Iniciar Sesión' : 'Registrarse' }}</button>
+          <button type="submit" class="submit-button">Iniciar Sesión</button>
         </form>
         
         <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
-        
-        <button class="toggle-button" @click="toggleForm">{{ isLogin ? 'Registrarse' : 'Iniciar Sesión' }}</button>
       </div>
     </div>
   </template>
   
   <script>
   import Sidebar from '@/components/Sidebar.vue';
-  import { postLogin, postRegister } from '@/api/api.js';
+  import { postLogin } from '@/api/api.js';
   
   export default {
     components: {
@@ -46,7 +37,6 @@
     data() {
       return {
         isLogin: true,
-        name: '',
         email: '',
         password: '',
         errorMessage: '' 
@@ -56,14 +46,7 @@
       async handleSubmit() {
         this.errorMessage = '';
         try {
-          let response;
-          if (this.isLogin) {
-            response = await postLogin(this.password, this.email);
-            console.log('Login successful:', response.data);
-          } else {
-            response = await postRegister(this.name, this.password, this.email);
-            console.log('Registration successful:', response.data);
-          }
+          const response = await postLogin(this.password, this.email);
           this.$router.push('/objetos');
           const token = response.data.access_token;
           sessionStorage.setItem('authToken', token);
@@ -72,11 +55,6 @@
           this.errorMessage = 'La información ingresada es incorrecta. Por favor, inténtelo nuevamente.';
         }
       },
-      toggleForm() {
-        this.isLogin = !this.isLogin;
-        this.name = '';
-        this.errorMessage = '';
-      }
     }
   };
   </script>

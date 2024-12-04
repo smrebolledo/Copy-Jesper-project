@@ -41,6 +41,27 @@ export const getWorkflows = (authToken) => {
   });
 };
 
+export const updateWorkflow = (authToken, workflowId, name, description) => {
+  return axios.patch(`${API_URL}/workflows/${workflowId}`, 
+    {
+      "name": name,
+      "description": description
+    },
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deleteWorkflow = (authToken, workflowId) => {
+  return axios.delete(`${API_URL}/workflows/${workflowId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const getWorkflowbyId = (authToken, workflowId) => {
   return axios.get(`${API_URL}/workflows/${workflowId}`, {
     headers: {
@@ -59,6 +80,14 @@ export const getWorkflowChecklists = (authToken, workflowId) => {
 
 export const getWorkflowChecklistbyId = (authToken, workflowId, checklistId) => {
   return axios.get(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deleteChecklist = (authToken, workflowId, checklistId) => {
+  return axios.delete(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -176,6 +205,14 @@ export const patchObject = (authToken, objectId, object) => {
   return axios.patch(`${API_URL}/objects/${objectId}`, 
     object,
     {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deleteObject = (authToken, objectId) => {
+  return axios.delete(`${API_URL}/objects/${objectId}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -303,6 +340,14 @@ export const getCompanyAssignments = (authToken, filters) => {
 
   return axios.get(`${API_URL}/assignment/filter?${workFilter+userFilter+stateFilter}`, 
     {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getCompanyAssignmentById = (authToken, assignmentId) => {
+  return axios.get(`${API_URL}/assignment/${assignmentId}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },

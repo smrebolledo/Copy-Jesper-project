@@ -1,5 +1,5 @@
 <template>
-    <div class="dropdown-container" :style="{ width: width }">
+    <div class="dropdown-container" :class="{ disabled: disabled }" :style="{ width: width }">
       <label class="dropdown" @click="toggleDropdown">
         {{ displayedTitle }}
         <img src="@/assets/icons/DownCaret.svg" alt="caret" />
@@ -27,6 +27,9 @@
         type: String,
         default: "82px",
         },
+      disabled: {
+        type: Boolean
+      }
     },
     computed: {
       containerWidth() {
@@ -46,7 +49,8 @@
     },
     methods: {
       toggleDropdown() {
-        this.dropdownOpen = !this.dropdownOpen;
+        if (!this.disabled)
+          this.dropdownOpen = !this.dropdownOpen;
       },
       selectOption(option) {
         this.selectedOption = option;
@@ -63,11 +67,18 @@
     padding: 0px 15px;
     position: relative;
     display: inline-block;
+    border-radius: 7px;
+  }
+
+  .dropdown-container.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border: 1px solid #ccc;
   }
   
   .dropdown {
-    cursor: pointer;
     background-color: #FFF;
+    padding: 2px 0px;
     display: flex;
     align-items: center;
     justify-content: space-between;

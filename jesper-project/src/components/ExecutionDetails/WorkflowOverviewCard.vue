@@ -23,14 +23,14 @@ export default{
         }
     }, 
     methods: {
-        updateWorfklowName(event) {
-            this.editableName = event.target.innerText;
-            this.name = this.editableChecklistName;
-        },
-        updateWorfklowDescription(event) {
-            this.editableDescription = event.target.innerText;
-            this.description = this.editableChecklistDescription;
-        },
+      updateWorfklowName(event) {
+        this.editableName = event.target.innerText;
+        this.$emit('update:name', this.editableName);
+      },
+      updateWorfklowDescription(event) {
+        this.editableDescription = event.target.innerText; 
+        this.$emit('update:description', this.editableDescription);
+      },
     }
 }
 </script>

@@ -7,7 +7,7 @@
         </div>
 
         <div class="type">
-            <Dropdown :options="['Checklist', 'Caracterización']" title="Selecciona una opción" width="347px" @select-option="handleDropdownSelection"/>
+            <Dropdown :options="['Checklist', 'Caracterización']" title="Selecciona una opción" width="347px" :disabled="false" @select-option="handleDropdownSelection"/>
         </div>
 
         <div class="name">
@@ -29,7 +29,7 @@
   </template>
   
   <script>
-  import Dropdown from '@/components/Dropdown.vue';
+  import Dropdown from '@/components/Checklists/Dropdown.vue';
   import { postChecklist } from '@/api/api';
 
   export default {
@@ -119,7 +119,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background-color: #FAFAFB;
+  background-color: white;
   padding: 40px;
   border-radius: 8px;
   height: 396px;

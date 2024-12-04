@@ -17,11 +17,13 @@
   	  	  	  	  	  		<div class="link"><img src="@/assets/icons/Flow.svg" class="open-icon">Flujos de trabajo</div>
   	  	  	  	  	  	</a>
   	  	  	  	  	</li>
+					<!--
   	  	  	  	  	<li :class="{ active: isActiveRoute('/members') }">
   	  	  	  	  	  	<router-link to="/members">
   	  	  	  	  	  		<div class="link"><img src="@/assets/icons/Members.svg" class="open-icon">Miembros</div>
   	  	  	  	  	  	</router-link>
   	  	  	  	  	</li>
+					-->
   	  	  	  	  	<li :class="{ active: isActiveRoute('/objetos') }">
   	  	  	  	  		<router-link to="/objetos">
   	  	  	  	  			<div class="link"><img src="@/assets/icons/Cube.svg" class="open-icon">Objetos</div>
@@ -45,9 +47,11 @@
   	  	  	  	  	<div class="icon-container" :class="{ 'clicked': clickedIcon === 'flow' }" @click="clickIcon('flow')">
   	  	  	  	      	<img src="@/assets/icons/Flow.svg" class="icon" alt="Flow"/>
 					</div>
+					<!--
   	  	  	  	  	<div class="icon-container" :class="{ 'clicked': clickedIcon === 'members' }" @click="clickIcon('member')">
   	  	  	  	    	<img src="@/assets/icons/Members.svg" class="icon" alt="Members"/>
 					</div>
+					-->
   	  	  	  	  	<div class="icon-container" :class="{ 'clicked': clickedIcon === 'objects' }" @click="clickIcon('objects')">
   	  	  	  	    	<img src="@/assets/icons/Cube.svg" class="icon" alt="Objects"/>
 					</div>
@@ -100,7 +104,6 @@ export default {
   	    getWorkflows(this.token)
   	    	.then((response) => {
   	        	this.flows = response.data;
-  	        	console.log("FLOWS", response.data);
   	      	})
   	      	.catch((error) => {
   	        	console.error("Error fetching flows:", error);

@@ -86,10 +86,12 @@
 import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow, getPresetPrompts } from '@/api/api';
 import PresetPrompt from '@/components/PresetPrompt.vue';
 import Sidebar from '@/components/Sidebar.vue';
+import Header from '@/components/Header.vue';
 
 export default {
   components: {
     Sidebar,
+    Header,
     PresetPrompt,
   },
   data() {
@@ -131,7 +133,6 @@ export default {
       getObjectbyId(this.token, this.objectId)
         .then((response) => {
           this.object = response.data;
-          console.log("OBJECT", response.data);
           this.loadDocument();
           this.loadPrompts();
         })
@@ -143,7 +144,6 @@ export default {
       getObjectDocumentbyId(this.token, this.objectId, this.documentId)
         .then((response) => {
           this.document = response.data;
-          console.log("DOCUMENT", response.data);
         })
         .catch((error) => {
           console.error("Error fetching document:", error)
@@ -156,7 +156,6 @@ export default {
           response.data.forEach((d) => {
             this.prompts[d.title] = d.description;
           }); 
-          console.log("PROMPTS", response.data);
         })
         .catch((error) => {
           console.log("Error fetching prompts:", error);
@@ -173,9 +172,7 @@ export default {
       this.isLoading = true;
       postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
         .then((response) => {
-          console.log(response.data);
           this.jobId = response.data.jobId;
-          console.log(this.jobId);
           this.showPreview();
         })
         .catch((error) => {
@@ -193,14 +190,13 @@ export default {
     checkPreviewStatus() {
       this.fetchPreview()
         .then(() => {
-          console.log(this.statusPreview);
           if (this.statusPreview === "Job is active") {
             console.log("El trabajo aún está activo, reintentando...");
             setTimeout(() => {
               this.checkPreviewStatus();
             }, 1000); 
           } else {
-            console.log("Trabajo completado:", this.preview);
+            console.log("Trabajo completado");
             this.lastRecord += 1;
             this.actualRecord = this.lastRecord;
             this.records[this.lastRecord] = [this.selectedPrompt, this.inputDescription, this.preview];
@@ -215,7 +211,6 @@ export default {
     fetchPreview() {
       return getPreviewWorkflow(this.token, this.jobId)
       .then((response) => {
-        console.log(response.data);
         this.statusPreview = response.data.status;
         this.preview = response.data.result.workflow;
       })
@@ -235,12 +230,11 @@ export default {
       this.docAdded = false;
       this.newChecklist = true;
       this.postNewWorkflow();     
-      console.log(this.selectedPrompt);
     },
     postNewWorkflow() {
       postWorkflow(this.token, this.objectId, this.records[this.actualRecord][2])
         .then((response) => {
-          console.log("RESPONSE WORKFLOW", response.data);
+          console.log("RESPONSE WORKFLOW");
         })
         .catch((error) => {
           console.error("Error posting preview:", error)

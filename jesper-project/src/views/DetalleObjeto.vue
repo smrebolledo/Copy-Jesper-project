@@ -12,7 +12,7 @@
                     <img src="@/assets/icons/Flow.svg" class="small-logo" alt="icono" />
                     Editar
                 </button>
-                <button class="grayish-btn" @click="editarObjeto">
+                <button class="grayish-btn" @click="goBack">
                     <img src="@/assets/icons/LeftArrow.svg" class="small-logo" alt="icono" />
                     Volver
                 </button>
@@ -20,18 +20,6 @@
         </header>
         <hr />
         <div class="details">
-            <!-- <div class="info-grid">
-                <InfoCard title="Tipo" :info="this.object.type || '-'"/>
-                <InfoCard title="N° de Serie" :info="this.object.serialNumber|| '-'"/>
-                <InfoCard title="Código" :info="this.object.code|| '-'"/>
-                <InfoCard title="Marca" :info="this.object.company || '-'"/>
-                <InfoCard title="Modelo" :info="this.object.company || '-'"/>
-                <InfoCard title="Compañía" :info="this.object.company || '-'"/>
-            </div>
-            <div class="description-section">
-                <InfoCard title="Descripción" :info="this.object.description || '-'" />
-            </div> -->
-
             <div class="info-grid">
             <InfoCard 
                 title="Tipo" 
@@ -55,12 +43,12 @@
             />
             <InfoCard 
                 title="Modelo" 
-                :info="this.object.company || '-'" 
+                :info="this.object.model || '-'" 
                 @update-info="updateObject('model', $event)" 
             />
             <InfoCard 
                 title="Compañía" 
-                :info="this.object.company || '-'" 
+                :info="this.object.originCompany || '-'" 
                 @update-info="updateObject('company', $event)" 
             />
         </div>
@@ -75,7 +63,6 @@
         <hr />
         <div class="tags-and-files">
             <TagsCard />
-            <!-- <FilesCard id="my_files" :my_token="this.token" :my_id="this.id"/> -->
             <div class="files-section">
                 <div class="files-head">
                     <h5>
@@ -116,7 +103,6 @@
 import Sidebar from '@/components/Sidebar.vue';
 import InfoCard from '@/components/InfoCard.vue';
 import TagsCard from '@/components/TagsCard.vue';
-// import FilesCard from '@/components/FilesCard.vue';
 import Chat from '@/components/Chat.vue';
 import { getObjectbyId, getObjectDocuments, postPdf, postDocument, patchObject } from '@/api/api.js';
 
@@ -125,7 +111,6 @@ export default {
     Sidebar,
     InfoCard,
     TagsCard,
-    // FilesCard,
     Chat
     },
     data() {
@@ -148,12 +133,7 @@ export default {
             getObjectbyId(this.token, this.id)
             .then((response) => {
                 this.object = response.data;
-                console.log("OBJECT", response.data);
                 this.loadDocuments();
-                // var f = document.getElementById("my_files");
-                // if (f) {
-                //     f.loadDocuments();
-                // }
             })
             .catch((error) => {
                 console.error("Error fetching object:", error);
@@ -163,7 +143,6 @@ export default {
             getObjectDocuments(this.token, this.id)
             .then((response) => {
                 this.documents = response.data;
-                console.log("DOCUMENTS", response.data);
             })
             .catch((error) => {
                 console.error("Error fetching Documents:", error)
@@ -180,7 +159,6 @@ export default {
                     alert('Solo se permiten archivos PDF.');
                     return;
                 }
-                console.log('Archivo seleccionado:', this.newFile);
                 this.addDocument();
             }            
         },
@@ -189,7 +167,7 @@ export default {
             formData.append('files', this.newFile);
             postPdf(this.token, formData)
             .then(response => {
-                console.log('Archivo subido exitosamente:', response.data);
+                console.log('Archivo subido exitosamente:');
                 const document = response.data;
                 this.postDocument(document);
             })
@@ -198,11 +176,9 @@ export default {
             });
         },
         postDocument(document) {
-            console.log(this.id, this.newFile.name, document.urls);
             document.urls.forEach(url => {
                 postDocument(this.token, this.id, this.newFile.name, url)
                 .then(response => {
-                    console.log("DOCUMENT:", response);
                     this.loadDocuments();
                 })
                 .catch(error => {
@@ -242,11 +218,15 @@ export default {
                 const updatedField = { [key]: value };
                 const response = await patchObject(this.token, this.id, updatedField);
                 this.object[key] = value;
-                console.log(`Updated ${key}:`, response.data);
             } catch (error) {
                 console.error("Error updating object:", error);
+            }
+        },
+        goBack() {
+            this.$router.push({
+                name: 'ListObjetos'
+            });
         }
-    }
     },
 };
 </script>
