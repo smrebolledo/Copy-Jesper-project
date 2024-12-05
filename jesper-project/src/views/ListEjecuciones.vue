@@ -10,7 +10,7 @@
                     <h5>ejecuciones registradas</h5>
                 </div>
             </div>
-            <button class="edit-btn" @click="editarObjeto">
+            <button class="create-btn" @click="createExec">
                 <img src="@/assets/icons/Plus-White.svg" class="small-logo" alt="icono" />
                 Crear Nuevo 
             </button>
@@ -97,6 +97,7 @@
 			    </button>
             </div>
         </div>
+        <CreateExec :is-open="this.isCreateExecOpen" @close-modal="closeCreateExec" />
     </div>
 </div>
 </template>
@@ -106,6 +107,7 @@ import Sidebar from '@/components/Sidebar.vue';
 import Header from '@/components/Header.vue';
 import SearchFilter from '@/components/SearchFilter.vue';
 import ExecRow from '@/components/ExecRow.vue';
+import CreateExec from '@/components/CreateExec.vue';
 import { getCompanyAssignments } from '@/api/api.js';
 import { provide, ref } from 'vue';
 
@@ -115,12 +117,12 @@ export default {
     Header,
     SearchFilter,
     ExecRow,
+    CreateExec,
     },
     data() {
         return {
             token: null,
             id: null,
-            token: null,
             executions: [],
             n_execs: 0,
             filters: ["Todos", "Todos", "Todos"],
@@ -136,6 +138,7 @@ export default {
             searchResultExecutions: [],
             sortColumn: null,
             sortAscending: true,
+            isCreateExecOpen: false,
         };
     },
     async created() {
@@ -162,7 +165,6 @@ export default {
             getCompanyAssignments(this.token, this.filters)
                 .then((response) => {
                     this.executions = response.data;
-                    // console.log("EXECUTIONS", response.data);
                     this.searchObjects();
                     this.loadFilterOptions();
                     this.n_execs = this.executions.length;
@@ -170,6 +172,13 @@ export default {
                 .catch((error) => {
                     console.error("Error fetching objects:", error)
                 });
+        },
+        createExec() {
+            this.isCreateExecOpen = !this.isCreateExecOpen;
+        },
+        closeCreateExec() {
+            this.isCreateExecOpen = !this.isCreateExecOpen;
+            this.loadObjects();
         },
         formatDate(raw_date) {
             const date = new Date(raw_date);
@@ -290,7 +299,6 @@ export default {
                 exec.progress.toString().includes(lowerCaseQuery) ||
                 exec.state.toLowerCase().includes(lowerCaseQuery)
             );
-            // this.searchResultExecutions = filteredExecutions.slice(0, this.itemsPerPage);
             this.searchResultExecutions = filteredExecutions;
             this.updatePagination();
         },
@@ -366,7 +374,7 @@ h5 {
     background-color: #8affd4;
     border-radius: 6px;
 }
-.edit-btn {
+.create-btn {
     background-color: #372F9D;
     color: white;
     border: none;
