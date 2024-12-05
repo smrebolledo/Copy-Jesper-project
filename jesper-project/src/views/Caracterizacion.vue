@@ -3,20 +3,14 @@
     <Sidebar ref="sidebarComponent"/>
     <div class="charact-main-content">
       <Header @toggle-sidebar="toggleSidebarInSidebar"></Header>
-      <div class="flow-header">
-          <div class="flow-icon">
-              <img src="@/assets/icons/Flow.svg"/>
-          </div>
-          <div class="new-flow">
-              <h1>{{ workflowName }}</h1>
-              <p>{{ workflowDescription }}</p>
-          </div>
-      </div>
+      <WorkflowCard :name=workflowName :description=workflowDescription 
+          @update:name="workflowName = $event"
+          @update:description="workflowDescription = $event" />
 
       <div class="top">
         <img class="header-line" src="@/assets/icons/HeaderLine.svg"/>
-        <div class="tags">
-            <div class="tag"><p>Caracterización</p></div>
+        <div class="checklist-tags">
+            <div class="checklist-tag"><p>Caracterización</p></div>
             <div class="tag-sparkle"><p><img src="@/assets/icons/Sparkle.svg"/>IA</p></div>
         </div>
         <h1 contenteditable="true" @input="updateCharacttName">{{this.name}}</h1>
@@ -43,22 +37,32 @@
       <div class="charact-footer">
         <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
         <button class="save-btn" @click="saveCharacterization"><img src="@/assets/icons/Save.svg"/>Guardar</button>
+        <button class="delete-btn" @click="$refs.deleteConfirmation.showPopup()"><img src="@/assets/icons/Trash.svg"/>Borrar</button>
       </div>
-    </div>
+
+      <SuccessPopup ref="successPopup" view="Checklist"/>
+      <DeleteConfirmation ref="deleteConfirmation" view="la Caracterización" @confirm="removeChecklist"/>
+  </div>
   </div>
 </template>
 
 <script>
 import Sidebar from '@/components/Sidebar.vue';
-import Question from '@/components/ChecklistQuestion.vue';
+import Question from '@/components/Checklists/ChecklistQuestion.vue';
 import Header from '@/components/Header.vue';
-import { getWorkflowbyId, getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
+import WorkflowCard from '@/components/ExecutionDetails/WorkflowOverviewCard.vue';
+import SuccessPopup from '@/components/Checklists/SuccessPopUp.vue';
+import DeleteConfirmation from "@/components/Checklists/DeleteConfirmation.vue";
+import { getWorkflowbyId, getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges, deleteChecklist, updateWorkflow } from '@/api/api.js';
 
 export default {
   components: {
     Sidebar,
     Question,
-    Header
+    Header,
+    WorkflowCard,
+    SuccessPopup,
+    DeleteConfirmation
   },
   data() {
     return {
@@ -87,6 +91,7 @@ export default {
     }
 
     await this.fetchCharact();
+    await this.fetchWorkflow();
   },
   watch: {
     '$route.params': {
@@ -104,6 +109,16 @@ export default {
     },
   },
   methods: {
+    async fetchWorkflow() {
+      try {
+        const response = await getWorkflowbyId(this.token, this.workflowId);
+        this.workflowName = response.data.name;
+        this.workflowDescription = response.data.description;
+      } catch (error) {
+        console.error("Error fetching workflow:", error);
+      }
+    },
+
     async fetchCharact() {
       try {
         const response = await getWorkflowChecklistbyId(this.token, this.workflowId, this.id);
@@ -114,6 +129,7 @@ export default {
         console.error("Error fetching charact:", error);
       }
     },
+
     async fetchSections() {
       try {
         const response = await getChecklistSections(this.token, this.id);
@@ -129,6 +145,7 @@ export default {
         console.error("Error fetching sections:", error);
       }
     },
+
     async fetchQuestions(sectionId) {
       try {
         const response = await getSectionQuestions(this.token, sectionId);
@@ -138,6 +155,7 @@ export default {
         console.error("Error fetching questions:", error);
       }
     },
+
     async saveCharacterization() {
       try {
         const newSections = this.section.map(section => {
@@ -149,17 +167,39 @@ export default {
             return sectionData;
           });
         const response = await updateChecklistChanges(this.token, this.workflowId, this.id, newSections);
-        console.log("Updated successfully");
+        await this.changeWorkflow();
+        this.$refs.successPopup.showPopup();
+
       } catch (error) {
         console.error("Error updating:", error);
       }
     },
+
+    async changeWorkflow() {
+      try {
+        const response = await updateWorkflow(this.token, this.workflowId, this.workflowName, this.workflowDescription);
+      } catch (error) {
+        console.error("Error updating workflow:", error);
+      }
+    },
+
+    async removeChecklist() {
+      try {
+        const response = await deleteChecklist(this.token, this.workflowId, this.id);
+        this.$router.push('/objetos');
+      } catch (error) {
+          console.error("Error deleting checklist:", error);
+      }
+    },
+
     toggleSidebarInSidebar() {
       this.$refs.sidebarComponent.toggleSidebar();
     },
+
     setFlowViewAsDefault() {
       this.$refs.sidebarComponent.setFlowView();
     },
+
     addQuestion() {
       if (this.section.length > 0) {
         this.section[0].questions.push({ name: "Pregunta nueva", type: "text" });
@@ -171,18 +211,21 @@ export default {
         });
       }
     },
+
     handleDeleteQuestion(questionIndex) {
       this.section[0].questions.splice(questionIndex, 1);
     },
+
     updateCharacttName(event) {
       this.editableCharactName = event.target.innerText;
       this.name = this.editableCharactName;
     },
+    
     updateCharactDescription(event) {
       this.editableCharactDescription = event.target.innerText;
       this.description = this.editableCharactDescription;
-    }
-  },
+    },
+  }
 };
 </script>
 
@@ -232,50 +275,6 @@ height: 12px;
 height: 30px;
 }
 
-.flow-header {
-display: flex;
-align-items: center;
-max-width: 1016px;
-height: 68px;
-margin: 0 auto;
-background-color: white;
-border-radius: 5px;
-box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
-}
-
-.flow-header .flow-icon {
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 0;
-margin: 0;
-height: 100%;
-width: 56px;
-background-color: #372F9D;
-}
-
-.flow-header .flow-icon img{
-height: 20px;
-}
-
-.flow-header .new-flow {
-display: flex;
-flex-direction: column;
-margin-left: 10px; 
-}
-
-.flow-header .new-flow h1 {
-font-size: 18px;
-font-weight: 600;
-margin: 0;
-}
-
-.flow-header .new-flow p {
-font-size: 14px;
-font-weight: 400;
-margin: 0;
-}
-
 .top {
   max-width: 1016px;
   margin: 0 auto;
@@ -297,7 +296,7 @@ margin: 16px 0px;
 font-size: 14px;
 }
 
-.tags {
+.checklist-tags {
   display: flex;
   font-size: 13px;
   font-weight: 700;
@@ -306,18 +305,16 @@ font-size: 14px;
   gap: 10px;
 }
 
-.tag, .tag-sparkle {
+.checklist-tag, .tag-sparkle {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 20px;
   padding: 0 10px;
   border-radius: 24px;
   box-shadow: 0px 1px 4px 0px rgba(16, 24, 40, 0.04);
 }
 
-.tag {
-  width: 83px;
+.checklist-tag {
   background-color: #372F9D;
   color: white;
 }
@@ -332,7 +329,7 @@ font-size: 14px;
 }
 
 .tag-sparkle img {
-  height: 20px;
+  height: 100%;
 }
 
 
@@ -361,7 +358,8 @@ margin-right: 8px;
 
 .add-section-btn,
 .add-question-btn,
-.save-btn {
+.save-btn,
+.delete-btn {
 height: 44px;
 display: flex;
 align-items: center;
@@ -371,6 +369,19 @@ background-color: #FAFAFB;
 color: #1D143D;
 padding: 7px 20px;
 cursor: pointer;
+}
+
+.delete-btn:hover {
+  background-color: #ff4d4f;
+  color: #ffffff; 
+}
+
+.delete-btn:hover img {
+  filter: brightness(0) invert(1);
+}
+
+.delete-btn img {
+  transition: filter 0.3s ease;
 }
 
 .save-btn {

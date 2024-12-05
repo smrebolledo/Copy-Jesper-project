@@ -7,18 +7,20 @@
     <td>{{ model }}</td>
     <td>{{ code }}</td>
     <td>{{ serialNumber }}</td>
-    <td>{{ company }}</td>
+    <td>{{ originCompany }}</td>
     <td class="center-column">
 		<button class="open-btn" @click="openObject">
 			Ver
 			<img src="@/assets/icons/RightCaret-White.svg" class="small-logo" alt="icono" />
 		</button>
+        <img class="action" src="@/assets/icons/Trash.svg" @click="deleteObject"/>
 	</td>
-    <!-- <td><button class="more-btn">...</button></td> -->
 </tr>
 </template>
 
 <script>
+import { deleteObject } from '@/api/api';
+
 export default {
     props: {
 		'objectId': Number,
@@ -27,17 +29,29 @@ export default {
         'model': String,
         'code': String,
         'serialNumber': String,
-        'company': String
+        'originCompany': String
     },
     data() {
         return {
+            token: sessionStorage.getItem('authToken'),
             info: 'something',
         }
     },
 	methods: {
 		openObject() {
 			this.$emit('open-object', this.objectId);
-        }
+        },
+        deleteObject() {
+            this.$emit('delete-object', this.objectId);
+        },
+        async delete() {
+            try {
+                const response = await deleteObject(this.token, this.objectId);
+                console.log("delete object", response.data);
+            } catch (error) {
+                console.error("Error deleting object:", error);
+            }
+        },
 	}
 }
 </script>
@@ -57,6 +71,11 @@ td {
 	text-align: left;
 	vertical-align: center;
 	font-size: small;
+}
+.action {
+    display: block;
+    margin: auto;
+    cursor: pointer;
 }
 .date {
 	color: #879099;
@@ -91,9 +110,14 @@ td {
   	max-width: 15px;	
 }
 .center-column {
+    display: flex;
 	text-align: center;
+    gap: 0px;
+    margin-right: 0;
 }
 .open-btn {
+    display: flex;
+    align-items: center;
 	background-color: #372F9D;
     color: white;
     border: none;

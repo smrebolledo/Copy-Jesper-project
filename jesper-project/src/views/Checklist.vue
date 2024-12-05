@@ -3,15 +3,9 @@
       <Sidebar ref="sidebarComponent"/>
       <div class="checklist-main-content">
         <Header @toggle-sidebar="toggleSidebarInSidebar"></Header>
-        <div class="flow-header">
-            <div class="flow-icon">
-                <img src="@/assets/icons/Flow.svg"/>
-            </div>
-            <div class="new-flow">
-                <h1>{{ this.workflowName }}</h1>
-                <p>{{ this.workflowDescription }}</p>
-            </div>
-        </div>
+        <WorkflowCard :name=workflowName :description=workflowDescription 
+          @update:name="workflowName = $event"
+          @update:description="workflowDescription = $event" />
 
         <div class="top">
           <img class="header-line" src="@/assets/icons/HeaderLine.svg"/>
@@ -33,42 +27,44 @@
             :key="section.description" 
             :section="section"
             :index="index"
-            @move-section="handleMoveSection"
+            @move-section=""
             @delete-section="handleDeleteSection"
-            @dragging="handleScrollOnDrag"
+            @dragging=""
           ></Section>
-
-          <Question ref="questionComponent"
-            v-for="(question, index) in (questions[0]?.questions || [])" 
-            :key="index"
-            :question="question"
-            :index="index"
-            @delete-question="handleDeleteQuestion"
-          ></Question>
         </main>
   
         <div class="checklist-footer">
           <button class="add-section-btn" @click="addSection"><img src="@/assets/icons/Plus.svg"/>Añadir sección</button>
-          <button class="add-question-btn" @click="addQuestion"><img src="@/assets/icons/Plus.svg"/>Añadir pregunta</button>
           <button class="save-btn" @click="saveChecklist"><img src="@/assets/icons/Save.svg"/>Guardar</button>
+          <button class="delete-btn" @click="$refs.deleteConfirmation.showPopup()"><img src="@/assets/icons/Trash.svg"/>Borrar</button>
         </div>
+
+        <SuccessPopup ref="successPopup" view="Checklist"/>
+        <DeleteConfirmation ref="deleteConfirmation" view="la Checklist" @confirm="removeChecklist"/>
       </div>
     </div>
   </template>
   
   <script>
   import Sidebar from '@/components/Sidebar.vue';
-  import Section from '@/components/ChecklistSection.vue';
-  import Question from '@/components/ChecklistQuestion.vue';
+  import Section from '@/components/Checklists/ChecklistSection.vue';
+  import Question from '@/components/Checklists/ChecklistQuestion.vue';
   import Header from '@/components/Header.vue';
-  import { getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, updateChecklistChanges } from '@/api/api.js';
+  import WorkflowCard from '@/components/ExecutionDetails/WorkflowOverviewCard.vue';
+  import SuccessPopup from '@/components/Checklists/SuccessPopUp.vue';
+  import DeleteConfirmation from "@/components/Checklists/DeleteConfirmation.vue";
+  import { getWorkflowbyId, getWorkflowChecklistbyId, getChecklistSections, getSectionQuestions, 
+    updateChecklistChanges, deleteChecklist, updateWorkflow } from '@/api/api.js';
 
   export default {
     components: {
       Sidebar,
       Section,
       Question,
-      Header
+      Header,
+      WorkflowCard,
+      SuccessPopup,
+      DeleteConfirmation
     },
     data() {
       return {
@@ -86,7 +82,6 @@
         isSidebarOpen: true,
         isSecondSidebarOpen: false,
         loading: true,
-        questions: [],
         sections: [],
         scrollThreshold: 1000,
         scrollSpeed: 10000,
@@ -99,7 +94,8 @@
         return;
       }
 
-      await this.fetchWorkflows();
+      await this.fetchChecklist();
+      await this.fetchWorkflow();
     },
     watch: {
       '$route.params': {
@@ -113,30 +109,39 @@
             this.id = newParams.checklistId;
             this.workflowName = sessionStorage.getItem('workflowName'),
             this.workflowDescription = sessionStorage.getItem('workflowDescription'),
-            this.fetchWorkflows(); 
+            this.fetchChecklist(); 
           }
         },
       },
     },
     methods: {
-      async fetchWorkflows() {
+      async fetchWorkflow() {
+        try {
+          const response = await getWorkflowbyId(this.token, this.workflowId);
+          this.workflowName = response.data.name;
+          this.workflowDescription = response.data.description;
+        } catch (error) {
+          console.error("Error fetching workflow:", error);
+        }
+      },
+
+      async fetchChecklist() {
         try {
           const response = await getWorkflowChecklistbyId(this.token, this.workflowId, this.id);
           this.name = response.data.name;
           this.editableChecklistName = response.data.name;
           this.description = response.data.description;
           this.editableChecklistDescription = response.data.description;
-          console.log("INFO: ", response.data);
           await this.fetchSections();
         } catch (error) {
           console.error("Error fetching checklist:", error);
         }
       },
+
       async fetchSections() {
         try {
           const response = await getChecklistSections(this.token, this.id);
           this.sections = response.data;
-          console.log("SECTIONS: ", response.data);
 
           await Promise.all(
             this.sections.map(async (section) => {
@@ -150,17 +155,19 @@
           console.error("Error fetching sections:", error);
         }
       },
+
       async fetchQuestions(sectionId) {
         try {
           const response = await getSectionQuestions(this.token, sectionId);
           const sectionIndex = this.sections.findIndex((s) => s.id === sectionId);
           this.sections[sectionIndex].questions = response.data;
-          console.log("QUESTIONS: ", response.data);
           this.recalculateHeights();
+
         } catch (error) {
           console.error("Error fetching questions:", error);
         }
       },
+
       async saveChecklist() {
         try {
           const newSections = this.sections.map(section => {
@@ -171,45 +178,46 @@
             });
             return sectionData;
           });
-          console.log("NEW SECTIONS", newSections);
+
           const response = await updateChecklistChanges(this.token, this.workflowId, this.id, newSections);
-          console.log("questions updated successfully", response.data);
+          await this.changeWorkflow();
+          this.$refs.successPopup.showPopup();
+
         } catch (error) {
           console.error("Error fetching checklist:", error);
         }
       },
+
+      async removeChecklist() {
+        try {
+          const response = await deleteChecklist(this.token, this.workflowId, this.id);
+          this.$router.push('/objetos');
+        } catch (error) {
+            console.error("Error deleting checklist:", error);
+        }
+      },
+
+      async changeWorkflow() {
+        try {
+          const response = await updateWorkflow(this.token, this.workflowId, this.workflowName, this.workflowDescription);
+        } catch (error) {
+          console.error("Error updating workflow:", error);
+        }
+      },
+
       toggleSidebarInSidebar() {
         this.$refs.sidebarComponent.toggleSidebar();
       },
+
       setFlowViewAsDefault() {
         this.$refs.sidebarComponent.setFlowView();
       },
-      /*handleScrollOnDrag(event, height) {
-        const container = this.$refs.container;
-        const { top, bottom } = container.getBoundingClientRect();
 
-        if (event.clientY < top + this.scrollThreshold) {
-          console.log("Y, top:", event.clientY, top);
-          container.scrollTop -= this.scrollSpeed;
-        }
-        else if (event.clientY + height > bottom - this.scrollThreshold) {
-          console.log("Y, bottom:", event.clientY, bottom);
-          container.scrollTop += this.scrollSpeed;
-        }
-      },*/
-      handleMoveSection({ from, to }) {
-        const sectionToMove = this.sections.splice(from, 1)[0];
-        this.sections.splice(to, 0, sectionToMove);
-
-        this.sections.forEach((section, index) => {
-          section.order = index + 1;
-        });
-        this.recalculateHeights();
-      },
       handleDeleteSection(sectionTitle) {
         this.sections = this.sections.filter(section => section.name !== sectionTitle);
         this.recalculateHeights();
       },
+
       recalculateHeights() {
         this.$nextTick(() => {
           this.sections.forEach((_, index) => {
@@ -218,22 +226,14 @@
           });
         });
       },
+
       addSection() {
         this.sections.push({
           name: `Nueva sección`,
           questions: [{ name: "Pregunta nueva", type: "yes_no" }],
         });
       },
-      addQuestion() {
-        if (this.questions.length === 0) {
-          this.questions.push({
-            name: `Nueva sección`,
-            questions: [{ name: "Pregunta nueva", type: "yes_no" }],
-          });
-        } else {
-          this.questions[0].questions.push({ name: "Pregunta nueva", type: "yes_no" });
-        }
-      },
+      
       handleDeleteQuestion(questionIndex) {
         this.questions[0].questions.splice(questionIndex, 1);
       },
@@ -242,11 +242,11 @@
         this.editableChecklistName = event.target.innerText;
         this.name = this.editableChecklistName;
       },
+
       updateChecklistDescription(event) {
         this.editableChecklistDescription = event.target.innerText;
         this.description = this.editableChecklistDescription;
       },
-      
     },
   };
   </script>
@@ -295,50 +295,6 @@ body {
 
 .sidebar-icon .user {
   height: 30px;
-}
-
-.flow-header {
-  display: flex;
-  align-items: center;
-  max-width: 1016px;
-  height: 68px;
-  margin: 0 auto;
-  background-color: white;
-  border-radius: 5px;
-  box-shadow: 0px 8px 10px -3px rgba(81, 75, 163, 0.15);
-}
-
-.flow-header .flow-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  margin: 0;
-  height: 100%;
-  width: 56px;
-  background-color: #372F9D;
-}
-
-.flow-header .flow-icon img{
-  height: 20px;
-}
-
-.flow-header .new-flow {
-  display: flex;
-  flex-direction: column;
-  margin-left: 10px; 
-}
-
-.flow-header .new-flow h1 {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.flow-header .new-flow p {
-  font-size: 14px;
-  font-weight: 400;
-  margin: 0;
 }
 
 .top {
@@ -426,7 +382,8 @@ body {
 
 .add-section-btn,
 .add-question-btn,
-.save-btn {
+.save-btn,
+.delete-btn {
   height: 44px;
   display: flex;
   align-items: center;
@@ -438,8 +395,22 @@ body {
   cursor: pointer;
 }
 
+.delete-btn:hover {
+  background-color: #ff4d4f;
+  color: #ffffff; 
+}
+
+.delete-btn:hover img {
+  filter: brightness(0) invert(1);
+}
+
+.delete-btn img {
+  transition: filter 0.3s ease;
+}
+
 .save-btn {
   background-color: var(--save-button);
 }
+
 
 </style>

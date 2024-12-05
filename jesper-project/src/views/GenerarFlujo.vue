@@ -51,13 +51,13 @@
             <p> {{ this.records[this.actualRecord][2].description }}</p>
 
             <div v-for="list in this.records[this.actualRecord][2].checklists" :key="list.name">
-              <p> {{ list.name }}</p>
+              <p class="list-title"> {{ list.name }} </p>
 
               <ul v-for="section in list.sections" :key="section.name">
-                <li> {{ section.name }}</li>
+                <p class="section-title"> {{ section.name }} </p>
 
-                <ul v-for="question in section.questions" :key="question.name">
-                  <li> {{ question.name }} </li> 
+                <ul v-for="question in section.questions" :key="question.name" class="question-item">
+                  <li> {{   question.name }} </li> 
                 </ul>
               </ul>
             </div>
@@ -100,7 +100,7 @@ export default {
       documentId: null,
       document: null,
 
-      prompts: {},
+      prompts: {"":""},
       inputDescription: "",
       selectedPrompt: "",
       showPopup: false,
@@ -131,7 +131,6 @@ export default {
       getObjectbyId(this.token, this.objectId)
         .then((response) => {
           this.object = response.data;
-          console.log("OBJECT", response.data);
           this.loadDocument();
           this.loadPrompts();
         })
@@ -143,20 +142,17 @@ export default {
       getObjectDocumentbyId(this.token, this.objectId, this.documentId)
         .then((response) => {
           this.document = response.data;
-          console.log("DOCUMENT", response.data);
         })
         .catch((error) => {
           console.error("Error fetching document:", error)
         });
     },
     loadPrompts() {
-      this.prompts = {};
       getPresetPrompts(this.token)
         .then((response) => {
           response.data.forEach((d) => {
             this.prompts[d.title] = d.description;
           }); 
-          console.log("PROMPTS", response.data);
         })
         .catch((error) => {
           console.log("Error fetching prompts:", error);
@@ -171,11 +167,11 @@ export default {
     },
     sendPreset() {
       this.isLoading = true;
+      if (this.selectedPrompt === "")
+        this.selectedPrompt = this.inputDescription;
       postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
         .then((response) => {
-          console.log(response.data);
           this.jobId = response.data.jobId;
-          console.log(this.jobId);
           this.showPreview();
         })
         .catch((error) => {
@@ -193,14 +189,13 @@ export default {
     checkPreviewStatus() {
       this.fetchPreview()
         .then(() => {
-          console.log(this.statusPreview);
           if (this.statusPreview === "Job is active") {
             console.log("El trabajo aún está activo, reintentando...");
             setTimeout(() => {
               this.checkPreviewStatus();
             }, 1000); 
           } else {
-            console.log("Trabajo completado:", this.preview);
+            console.log("Trabajo completado");
             this.lastRecord += 1;
             this.actualRecord = this.lastRecord;
             this.records[this.lastRecord] = [this.selectedPrompt, this.inputDescription, this.preview];
@@ -215,7 +210,6 @@ export default {
     fetchPreview() {
       return getPreviewWorkflow(this.token, this.jobId)
       .then((response) => {
-        console.log(response.data);
         this.statusPreview = response.data.status;
         this.preview = response.data.result.workflow;
       })
@@ -235,12 +229,11 @@ export default {
       this.docAdded = false;
       this.newChecklist = true;
       this.postNewWorkflow();     
-      console.log(this.selectedPrompt);
     },
     postNewWorkflow() {
       postWorkflow(this.token, this.objectId, this.records[this.actualRecord][2])
-        .then((response) => {
-          console.log("RESPONSE WORKFLOW", response.data);
+        .then(() => {
+          console.log("RESPONSE WORKFLOW");
         })
         .catch((error) => {
           console.error("Error posting preview:", error)
@@ -276,6 +269,31 @@ header h3 {
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   max-height: 80vh;
   overflow-y: auto;
+}
+
+.list-title {
+    font-weight: bold;
+    margin-top: 1.5rem;
+    color: #372f9d; /* Azul oscuro */
+    border-bottom: 2px solid #372f9d;
+}
+
+.section-title {
+    font-weight: bold;
+    margin-top: 1rem;
+    color: #00509E; /* Azul intermedio */
+}
+
+.questions-list {
+    margin-left: 2rem;
+    padding-left: 1rem;
+    list-style-type: circle;
+}
+
+.question-item {
+    font-size: 1rem;
+    color: #333; /* Gris oscuro */
+    margin-top: 0.5rem;
 }
 
 .loading-spinner {
@@ -341,7 +359,6 @@ textarea {
   border-radius: 5px;
   border: 1px solid #ccc;
 }
-
 .use-template-btn {
   background-color: #6c63ff;
   color: white;
@@ -350,11 +367,9 @@ textarea {
   cursor: pointer;
   border-radius: 5px;
 }
-
 .use-template-btn:hover {
   background-color: #5a55d3;
 }
-
 .preview-btns {
   display: flex;
   flex-direction: column;

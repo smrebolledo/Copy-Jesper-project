@@ -1,5 +1,5 @@
 <template>
-    <div class="dropdown-container" :style="{ width: width }">
+    <div class="dropdown-container">
       <label class="dropdown" @click="toggleDropdown">
         <img src="@/assets/icons/User.svg" alt="user" class="user">
       </label>

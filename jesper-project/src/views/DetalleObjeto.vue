@@ -20,18 +20,6 @@
         </header>
         <hr />
         <div class="details">
-            <!-- <div class="info-grid">
-                <InfoCard title="Tipo" :info="this.object.type || '-'"/>
-                <InfoCard title="N° de Serie" :info="this.object.serialNumber|| '-'"/>
-                <InfoCard title="Código" :info="this.object.code|| '-'"/>
-                <InfoCard title="Marca" :info="this.object.company || '-'"/>
-                <InfoCard title="Modelo" :info="this.object.company || '-'"/>
-                <InfoCard title="Compañía" :info="this.object.company || '-'"/>
-            </div>
-            <div class="description-section">
-                <InfoCard title="Descripción" :info="this.object.description || '-'" />
-            </div> -->
-
             <div class="info-grid">
             <InfoCard 
                 title="Tipo" 
@@ -73,9 +61,14 @@
         </div>
         </div>
         <hr />
+
+        <div v-if="isUploading" class="upload-popup">
+            <p>Subiendo Archivo...</p>
+            <div class="spinner"></div>
+        </div>
+
         <div class="tags-and-files">
             <TagsCard />
-            <!-- <FilesCard id="my_files" :my_token="this.token" :my_id="this.id"/> -->
             <div class="files-section">
                 <div class="files-head">
                     <h5>
@@ -97,12 +90,17 @@
                 </div>
                 <hr />              
                 <div class="files">
-                    <div v-for="(doc, index) in this.documents" :key="doc.id" 
-                        :ref="'documentSection'"
-                        @click="selectDocument(doc.id, index)"
-                        class="file-item">
-                        <span class="file-icon">📄</span>
-                        <p>{{ doc.name }}</p>
+                    <div v-for="(doc) in this.documents" :key="doc.id" 
+                        :class="['file-item', { selected: selectedDocumentId === doc.id }]"
+                        @click="selectDocument(doc.id)" 
+                    >
+                        <div style="display: flex;">
+                            <span class="file-icon">📄</span>
+                            <p>{{ doc.name }}</p>
+                        </div>                        
+                        <button @click="removeDocument(doc.id)" class="delete-button">
+                            <img src="@/assets/icons/Trash.svg" class="small-logo" alt="icono" />
+                        </button>
                     </div>                                
                 </div>
             </div>
@@ -116,16 +114,14 @@
 import Sidebar from '@/components/Sidebar.vue';
 import InfoCard from '@/components/InfoCard.vue';
 import TagsCard from '@/components/TagsCard.vue';
-// import FilesCard from '@/components/FilesCard.vue';
 import Chat from '@/components/Chat.vue';
-import { getObjectbyId, getObjectDocuments, postPdf, postDocument, patchObject } from '@/api/api.js';
+import { getObjectbyId, getObjectDocuments, postPdf, postDocument, deleteDocument, patchObject } from '@/api/api.js';
 
 export default {
     components: {
     Sidebar,
     InfoCard,
     TagsCard,
-    // FilesCard,
     Chat
     },
     data() {
@@ -136,6 +132,7 @@ export default {
             documents: [],
             newFile: null,
             selectedDocumentId: null,
+            isUploading: false, 
         };
     },
     async created() {
@@ -148,12 +145,7 @@ export default {
             getObjectbyId(this.token, this.id)
             .then((response) => {
                 this.object = response.data;
-                console.log("OBJECT", response.data);
                 this.loadDocuments();
-                // var f = document.getElementById("my_files");
-                // if (f) {
-                //     f.loadDocuments();
-                // }
             })
             .catch((error) => {
                 console.error("Error fetching object:", error);
@@ -163,7 +155,6 @@ export default {
             getObjectDocuments(this.token, this.id)
             .then((response) => {
                 this.documents = response.data;
-                console.log("DOCUMENTS", response.data);
             })
             .catch((error) => {
                 console.error("Error fetching Documents:", error)
@@ -180,39 +171,41 @@ export default {
                     alert('Solo se permiten archivos PDF.');
                     return;
                 }
-                console.log('Archivo seleccionado:', this.newFile);
                 this.addDocument();
             }            
         },
         addDocument() {
+            this.isUploading = true;
             const formData = new FormData();
             formData.append('files', this.newFile);
+
             postPdf(this.token, formData)
             .then(response => {
-                console.log('Archivo subido exitosamente:', response.data);
+                console.log('Archivo subido exitosamente:');
                 const document = response.data;
                 this.postDocument(document);
             })
             .catch(error => {
                 console.error('Error al subir el archivo:', error);
+            })
+            .finally(() => {
+                this.isUploading = false;
             });
         },
         postDocument(document) {
-            console.log(this.id, this.newFile.name, document.urls);
             document.urls.forEach(url => {
                 postDocument(this.token, this.id, this.newFile.name, url)
-                .then(response => {
-                    console.log("DOCUMENT:", response);
+                .then(() => {
                     this.loadDocuments();
                 })
                 .catch(error => {
                     console.error('Error al postear el archivo:', error);
-                });                    
+                });           
             });
             
         },
-        selectDocument(id, index) {
-            const section = this.$refs.documentSection[index];
+        selectDocument(id) {
+            /* const section = this.$refs.documentSection[index];
             if (this.selectedDocumentId === id){
             section.style.backgroundColor = 'white';
             this.selectedDocumentId = null;
@@ -224,7 +217,21 @@ export default {
             }
             section.style.backgroundColor = '#dbeaff';
             this.selectedDocumentId = id;
+            } */
+            if (this.selectedDocumentId === id) {
+                this.selectedDocumentId = null;
+            } else {
+                this.selectedDocumentId = id;
             }
+        },
+        removeDocument(id) {
+            deleteDocument(this.token, this.id, id)
+            .then(() => {
+                this.loadDocuments();
+            })
+            .catch((error) => {
+                console.error("Error deleting prompt:", error)
+            });
         },
         generateFlow() {
             if (this.selectedDocumentId !== null){
@@ -240,9 +247,8 @@ export default {
         async updateObject(key, value) {
             try {
                 const updatedField = { [key]: value };
-                const response = await patchObject(this.token, this.id, updatedField);
+                await patchObject(this.token, this.id, updatedField);
                 this.object[key] = value;
-                console.log(`Updated ${key}:`, response.data);
             } catch (error) {
                 console.error("Error updating object:", error);
             }
@@ -301,6 +307,7 @@ h5 {
     display: grid;
     grid-template-columns: 1fr 2fr;
     gap: 10px;
+    max-height: 20%;
 }
 .files-section {
     width: auto;
@@ -318,6 +325,8 @@ h5 {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    max-height: 30vh;
+    overflow-y: auto;
 }
 .file-item {
     display: flex;
@@ -326,7 +335,12 @@ h5 {
     padding: 10px;
     border-radius: 5px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    justify-content: space-between;
+    cursor: pointer;
 }   
+.file-item.selected {
+    background-color: #dbeaff;
+}
 .file-icon {
     font-size: 24px;
     margin-right: 10px;
@@ -360,9 +374,48 @@ h5 {
     border-radius: 5px;
     cursor: pointer;
 }
-
 .porpol {
     color: #372F9D;
+}
+.delete-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #f00;
+}
+.upload-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #372f9d;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 1000;
+    font-size: 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top: 4px solid white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>
   

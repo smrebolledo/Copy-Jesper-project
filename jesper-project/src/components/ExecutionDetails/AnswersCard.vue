@@ -66,7 +66,6 @@ export default {
         async fetchSections() {
             try {
                 const response = await getChecklistSections(this.token, this.phase.id);
-                console.log("Fetched Sections:", response.data);
                 this.sections = response.data;
 
                 await Promise.all(

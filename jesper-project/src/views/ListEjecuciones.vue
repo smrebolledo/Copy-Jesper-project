@@ -104,6 +104,7 @@
   
 <script>
 import Sidebar from '@/components/Sidebar.vue';
+import Header from '@/components/Header.vue';
 import SearchFilter from '@/components/SearchFilter.vue';
 import ExecRow from '@/components/ExecRow.vue';
 import CreateExec from '@/components/CreateExec.vue';
@@ -113,6 +114,7 @@ import { provide, ref } from 'vue';
 export default {
     components: {
     Sidebar,
+    Header,
     SearchFilter,
     ExecRow,
     CreateExec,

@@ -41,6 +41,27 @@ export const getWorkflows = (authToken) => {
   });
 };
 
+export const updateWorkflow = (authToken, workflowId, name, description) => {
+  return axios.patch(`${API_URL}/workflows/${workflowId}`, 
+    {
+      "name": name,
+      "description": description
+    },
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deleteWorkflow = (authToken, workflowId) => {
+  return axios.delete(`${API_URL}/workflows/${workflowId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const getWorkflowbyId = (authToken, workflowId) => {
   return axios.get(`${API_URL}/workflows/${workflowId}`, {
     headers: {
@@ -59,6 +80,14 @@ export const getWorkflowChecklists = (authToken, workflowId) => {
 
 export const getWorkflowChecklistbyId = (authToken, workflowId, checklistId) => {
   return axios.get(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const deleteChecklist = (authToken, workflowId, checklistId) => {
+  return axios.delete(`${API_URL}/workflows/${workflowId}/checklists/${checklistId}`, {
     headers: {
       'Authorization': `Bearer ${authToken}`,
     },
@@ -182,6 +211,14 @@ export const patchObject = (authToken, objectId, object) => {
   });
 }
 
+export const deleteObject = (authToken, objectId) => {
+  return axios.delete(`${API_URL}/objects/${objectId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const getObjectDocuments = (authToken, objectId) => {
   return axios.get(`${API_URL}/objects/${objectId}/document`, {
     headers: {
@@ -212,6 +249,16 @@ export const postDocument = (authToken, objectId, name, url) => {
   );
 }
 
+export const deleteDocument = (authToken, objectId, documentId) => {
+  return axios.delete(`${API_URL}/objects/${objectId}/document/${documentId}`, 
+    {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+
 export const postPdf = (authToken, formData) => {
   return axios.post(`${WORKERS_URL}/pdfs/upload`, 
     formData,
@@ -223,32 +270,6 @@ export const postPdf = (authToken, formData) => {
   )
 }
 
-/*
-export const postPdf = (authToken, file) => {
-  return new Promise((resolve, reject) => {
-    const fileReader = new FileReader();
-    fileReader.readAsDataURL(file);
-    fileReader.onload = () => {
-      const fileData = fileReader.result;
-      axios.post(`${WORKERS_URL}/pdfs/upload`, 
-        { files: fileData },
-        {
-          headers: {
-            'Authorization': `Bearer ${authToken}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      )
-      .then(response => resolve(response))
-      .catch(error => reject(error));
-    };
-
-    fileReader.onerror = (error) => {
-      reject(error);
-    };
-  });
-}
-*/
 
 export const postWorkflow = (authToken, objectId, workflow) => {
   return axios.post(`${API_URL}/object-workflows/${objectId}/ai-create`, 
