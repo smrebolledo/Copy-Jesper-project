@@ -24,7 +24,7 @@
         </div>
         <div class="form-group">
           <label>Compañía</label>
-          <input type="text" v-model="newObject.company" />
+          <input type="text" v-model="newObject.originCompany" />
         </div>
         <div class="button-group">
           <button type="submit" class="save-btn">Guardar</button>
@@ -52,7 +52,7 @@ export default {
         description: '',
         code: '',
         serialNumber: '',
-        company: '',
+        originCompany: '',
       },
     };
   },
