@@ -65,7 +65,6 @@ export default{
         }
     },
     async created() {
-      console.log("executionId", this.executionId);
       await this.loadAssignment();
       this.loading = false;
     },
@@ -73,7 +72,6 @@ export default{
       async loadAssignment() {
         getCompanyAssignmentById(this.token, this.executionId)
           .then((response) => {
-            console.log("Assignment", response.data);
             this.execution = response.data;
             this.worfklow = response.data.workflow;
             this.worfklowId = response.data.workflow.id;
@@ -86,7 +84,6 @@ export default{
       async loadChecklists(worfklowId) {
         getWorkflowChecklists(this.token, worfklowId)
           .then((response) => {
-            console.log("CHECKLISTS", response.data);
             this.phases = response.data;
             this.loadingChildren = this.phases ? this.phases.length : 0;
             if (this.loadingChildren === 0) {
