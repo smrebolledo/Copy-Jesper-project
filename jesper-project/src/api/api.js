@@ -316,3 +316,28 @@ export const getCompanyAssignmentById = (authToken, assignmentId) => {
     },
   });
 }
+
+export const getCompanyUsers = (authToken, companyId) => {
+  return axios.get(`${API_URL}/company/${companyId}/user`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const getUserData = (authToken) => {
+  return axios.get(`${API_URL}/profile`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
+export const postExec = (authToken, userId, workflowId) => {
+  return axios.post(`${API_URL}/assignment/user/${userId}/workflow/${workflowId}`,
+    {'userId': userId, 'workflowId':workflowId}, 
+    {headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}

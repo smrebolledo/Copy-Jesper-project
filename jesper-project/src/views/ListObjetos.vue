@@ -331,7 +331,7 @@ h5 {
 }
 .filter-div select {
     padding: 10px;
-    border: 1px solid #ccc;
+    border: 2px solid #372F9D;
     border-radius: 5px;
 }
 table {
