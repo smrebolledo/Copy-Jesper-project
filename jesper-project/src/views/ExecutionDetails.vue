@@ -19,7 +19,7 @@
 
           <WorkflowCard :name=worfklow.name :description=worfklow.description />
           <div class="workflow-meta">
-            <WorkflowDetailCard type="user" title="Realizado por:" :description="user" />
+            <WorkflowDetailCard type="user" title="Realizado por:" :description="execution.user.userName" />
             <WorkflowDetailCard type="time" title="Iniciado el:" :description="worfklow.startedDate"/>
             <WorkflowDetailCard type="time" title="Completado el:" :description="worfklow.completedDate"/>
           </div>
@@ -45,7 +45,7 @@ import AnswersCard from '@/components/WorfklowDetails/AnswersCard.vue';
 import WorkflowDetailCard from '@/components/WorfklowDetails/WorkflowDetailCard.vue';
 import WorkflowCard from '@/components/WorfklowDetails/WorkflowOverviewCard.vue';
 import WorkflowPhasesCard from '@/components/WorfklowDetails/WorkflowPhasesCard.vue';
-import { getCompanyAssignmentById, getWorkflowbyId, getWorkflowChecklists, getUser } from '@/api/api'
+import { getCompanyAssignmentById, getWorkflowChecklists } from '@/api/api'
 
 export default{
     components: {
@@ -60,39 +60,31 @@ export default{
             worfklowId: null,
             phases: null,
             loading: true,
-            execution: JSON.parse(this.$route.query.execution),
+            execution: null,
+            executionId: this.$route.query.executionId,
         }
     },
     async created() {
-      this.worfklowId = this.execution.workflow.id;
-      await this.loadWorfkow();
-      await this.loadChecklists();
-      await this.getUser();
+      console.log("executionId", this.executionId);
+      await this.loadAssignment();
       this.loading = false;
     },
     methods: {
       async loadAssignment() {
-        getCompanyAssignmentById(this.token, this.worfklowId)
+        getCompanyAssignmentById(this.token, this.executionId)
           .then((response) => {
             console.log("Assignment", response.data);
-            //this.worfklow = response.data;
+            this.execution = response.data;
+            this.worfklow = response.data.workflow;
+            this.worfklowId = response.data.workflow.id;
+            this.loadChecklists(response.data.workflow.id);
           })
           .catch((error) => {
             console.error("Error fetching assignment:", error);
           });
       },
-      async loadWorfkow() {
-        getWorkflowbyId(this.token, this.worfklowId)
-          .then((response) => {
-            console.log("Workflow", response.data);
-            this.worfklow = response.data;
-          })
-          .catch((error) => {
-            console.error("Error fetching flows:", error);
-          });
-      },
-      async loadChecklists() {
-        getWorkflowChecklists(this.token, this.worfklowId)
+      async loadChecklists(worfklowId) {
+        getWorkflowChecklists(this.token, worfklowId)
           .then((response) => {
             console.log("CHECKLISTS", response.data);
             this.phases = response.data;
@@ -103,16 +95,6 @@ export default{
           })
           .catch((error) => {
             console.error("Error fetching flows:", error);
-          });
-      },
-      async getUser() {
-        getUser(this.token, this.worfklowId)
-          .then((response) => {
-            console.log("user", response.data[0].user.userName);
-            this.user = response.data[0].user.userName;
-          })
-          .catch((error) => {
-              console.error("Error fetching flows:", error);
           });
       },
       returnToEjecuciones() {

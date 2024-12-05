@@ -84,10 +84,9 @@ export default {
         createExec() {
             if (this.selectedUser==='' || this.selectedWorkflow==='') { return }
             console.log(this.selectedUser, this.selectedWorkflow)
-            postExec(this.token, this.selectedUser, this.selectedWorkflow) // agregar fecha como argumento
+            postExec(this.token, this.selectedUser, this.selectedWorkflow)
                 .then((response) => {
                     const resp = response.data;
-                    console.log(resp.id);
                     this.close();
                 })
                 .catch((error) => {
@@ -98,7 +97,6 @@ export default {
             getWorkflows(this.token)
                 .then((response) => {
                     this.company_workflows = response.data;
-                    console.log('COMPANY WORKFLOWS: ', response.data);
                 })
                 .catch((error) => {
                     console.error("Error fetching objects:", error);
@@ -108,7 +106,6 @@ export default {
             getUserData(this.token)
                 .then((response) => {
                     this.my_company_id = response.data.companyId;
-                    console.log('USER DATA: ', response.data);
                     this.loadUsers();
                 })
                 .catch((error) => {
@@ -119,7 +116,6 @@ export default {
             getCompanyUsers(this.token, this.my_company_id)
                 .then((response) => {
                     this.company_users = response.data;
-                    console.log('COMPANY USERS: ', response.data);
                 })
                 .catch((error) => {
                     console.error("Error fetching company data:", error);
