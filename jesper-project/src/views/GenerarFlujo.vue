@@ -51,13 +51,13 @@
             <p> {{ this.records[this.actualRecord][2].description }}</p>
 
             <div v-for="list in this.records[this.actualRecord][2].checklists" :key="list.name">
-              <p> {{ list.name }}</p>
+              <p class="list-title"> {{ list.name }} </p>
 
               <ul v-for="section in list.sections" :key="section.name">
-                <li> {{ section.name }}</li>
+                <p class="section-title"> {{ section.name }} </p>
 
-                <ul v-for="question in section.questions" :key="question.name">
-                  <li> {{ question.name }} </li> 
+                <ul v-for="question in section.questions" :key="question.name" class="question-item">
+                  <li> {{   question.name }} </li> 
                 </ul>
               </ul>
             </div>
@@ -271,6 +271,31 @@ header h3 {
   overflow-y: auto;
 }
 
+.list-title {
+    font-weight: bold;
+    margin-top: 1.5rem;
+    color: #372f9d; /* Azul oscuro */
+    border-bottom: 2px solid #372f9d;
+}
+
+.section-title {
+    font-weight: bold;
+    margin-top: 1rem;
+    color: #00509E; /* Azul intermedio */
+}
+
+.questions-list {
+    margin-left: 2rem;
+    padding-left: 1rem;
+    list-style-type: circle;
+}
+
+.question-item {
+    font-size: 1rem;
+    color: #333; /* Gris oscuro */
+    margin-top: 0.5rem;
+}
+
 .loading-spinner {
   display: flex;
   flex-direction: column;
@@ -334,7 +359,6 @@ textarea {
   border-radius: 5px;
   border: 1px solid #ccc;
 }
-
 .use-template-btn {
   background-color: #6c63ff;
   color: white;
@@ -343,11 +367,9 @@ textarea {
   cursor: pointer;
   border-radius: 5px;
 }
-
 .use-template-btn:hover {
   background-color: #5a55d3;
 }
-
 .preview-btns {
   display: flex;
   flex-direction: column;
