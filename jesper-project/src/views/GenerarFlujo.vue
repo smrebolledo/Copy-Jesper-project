@@ -172,13 +172,14 @@ export default {
       postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
         .then((response) => {
           this.jobId = response.data.jobId;
+          this.isLoading = true;
           this.showPreview();
         })
         .catch((error) => {
           console.error("Error posting preview:", error)
         })
         .finally(() => {
-        this.isLoading = false;
+        //this.isLoading = false;
       });
     },
     showPreview() {
@@ -191,6 +192,7 @@ export default {
         .then(() => {
           if (this.statusPreview === "Job is active") {
             console.log("El trabajo aún está activo, reintentando...");
+            this.isLoading = true;
             setTimeout(() => {
               this.checkPreviewStatus();
             }, 1000); 

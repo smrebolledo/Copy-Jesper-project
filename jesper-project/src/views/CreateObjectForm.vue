@@ -67,7 +67,6 @@ export default {
     async postObject() {
       try {
           const response = await postNewObject(this.token, this.newObject);
-          console.log(`Created object:`, response.data);
       } catch (error) {
           console.error("Error updating object:", error);
       }

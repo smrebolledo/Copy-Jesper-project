@@ -52,7 +52,7 @@
                         Estado
                         <img src="../icons/ArrowsDownUp.png" class="small-logo" alt="icono" />
                     </h5></th>
-                    <th>⠀⠀⠀⠀</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -66,6 +66,7 @@
                     :progress="execution.progress"
                     :status="execution.state"
                     @open-execution="handleOpenExecution"
+                    @delete-execution="openRemoveConfirmation"
                     />
             </tbody>
         </table>
@@ -98,6 +99,7 @@
             </div>
         </div>
         <CreateExec :is-open="this.isCreateExecOpen" @close-modal="closeCreateExec" />
+        <DeleteConfirmation ref="deleteConfirmation" view="esta ejecución" @confirm="removeExecution"/>
     </div>
 </div>
 </template>
@@ -108,8 +110,9 @@ import Header from '@/components/Header.vue';
 import SearchFilter from '@/components/SearchFilter.vue';
 import ExecRow from '@/components/ExecRow.vue';
 import CreateExec from '@/components/CreateExec.vue';
-import { getCompanyAssignments } from '@/api/api.js';
+import { getCompanyAssignments, deleteAssignment } from '@/api/api.js';
 import { provide, ref } from 'vue';
+import DeleteConfirmation from '@/components/Checklists/DeleteConfirmation.vue';
 
 export default {
     components: {
@@ -118,6 +121,7 @@ export default {
     SearchFilter,
     ExecRow,
     CreateExec,
+    DeleteConfirmation
     },
     data() {
         return {
@@ -139,6 +143,7 @@ export default {
             sortColumn: null,
             sortAscending: true,
             isCreateExecOpen: false,
+            deleteObjectId: null,
         };
     },
     async created() {
@@ -171,6 +176,15 @@ export default {
                 })
                 .catch((error) => {
                     console.error("Error fetching objects:", error)
+                });
+        },
+        removeExecution() {
+            deleteAssignment(this.token, this.deleteObjectId)
+                .then((response) => {
+                    this.loadObjects();
+                })
+                .catch((error) => {
+                    console.error("Error:", error)
                 });
         },
         createExec() {
@@ -309,6 +323,12 @@ export default {
                 query: { executionId: execution.id }
             });
         },
+        openRemoveConfirmation(workflowId)
+        {
+          const execution = this.executions.find(exec => exec.workflow.id === workflowId);
+          this.deleteObjectId = execution.id;
+          this.$refs.deleteConfirmation.showPopup();
+        },
     },
 };
 </script>
@@ -428,24 +448,25 @@ input[type=text] {
     font-size: 0.8em;
 }
 .pag-buttons {
-    display: flex;
-    flex-flow: row nowrap
-
+  display: flex;
+  gap: 2px;
+  flex-flow: row nowrap;
 }
 .prev-btn, .next-btn {
-    background-color: #879099;
-    padding: 5px 1px;
-    border-radius: 5px;
-    cursor: pointer;
-    width: auto;
+  background-color: #bcbcbc;
+  border: none;
+  padding: 4px;
+  border-radius: 4px;
+  cursor: pointer;
 }
 .pag-num {
-    background-color: #372F9D;
-    color: #ffffff;
-    padding: 5px 5px;
-    border-radius: 5px;
-    width: auto;
-    cursor: pointer;
+  background-color: #372F9D;
+  border: none;
+  font-size: 10px;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
 }
 .pag-num.active {
     background-color: #372F9D;
