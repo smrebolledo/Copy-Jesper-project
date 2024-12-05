@@ -306,7 +306,7 @@ export default {
             const execution = this.executions.find(exec => exec.workflow.id === workflowId);
             this.$router.push({
                 name: 'DetalleEjecucion',
-                query: { execution: JSON.stringify(execution) }
+                query: { executionId: execution.id }
             });
         },
     },
