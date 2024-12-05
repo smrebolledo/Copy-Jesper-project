@@ -20,6 +20,7 @@
 			Ver
 			<img src="@/assets/icons/RightCaret-White.svg" class="small-logo" alt="icono" />
 		</button>
+		<img class="action" src="@/assets/icons/Trash.svg" @click="deleteAssignment"/>
 	</td>
 </tr>
 </template>
@@ -64,7 +65,10 @@ export default {
 	methods: {
 		openExec() {
 			this.$emit('open-execution', this.workflowId);
-        }
+        },
+		deleteAssignment() {
+			this.$emit('delete-execution', this.workflowId);
+		}
 	}
 }
 </script>
@@ -78,6 +82,10 @@ tr {
 tr:hover .flow-name {
 	color: #372F9D;
 	cursor: pointer;
+}
+.action {
+	margin-left: 5px;
+	text-align: center;
 }
 td {
 	padding: 15px;

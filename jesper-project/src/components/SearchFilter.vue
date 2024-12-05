@@ -99,6 +99,7 @@ export default {
     border-radius: 5px;
     position: relative;
     display: inline-block;
+    font-size: 13px;
 }
 .filter:hover .dropdown-content {
   display: block;

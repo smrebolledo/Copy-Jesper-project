@@ -219,6 +219,14 @@ export const deleteObject = (authToken, objectId) => {
   });
 }
 
+export const deleteAssignment = (authToken, executionId) => {
+  return axios.delete(`${API_URL}/assignment/${executionId}`, {
+    headers: {
+      'Authorization': `Bearer ${authToken}`,
+    },
+  });
+}
+
 export const getObjectDocuments = (authToken, objectId) => {
   return axios.get(`${API_URL}/objects/${objectId}/document`, {
     headers: {
