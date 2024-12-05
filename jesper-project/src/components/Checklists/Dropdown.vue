@@ -1,7 +1,7 @@
 <template>
-    <div class="dropdown-container" :style="{ width: width }">
+    <div class="dropdown-container" :class="{ disabled: disabled }" :style="{ width: width }">
       <label class="dropdown" @click="toggleDropdown">
-        {{ selectedOption || title }}
+        {{ displayedTitle }}
         <img src="@/assets/icons/DownCaret.svg" alt="caret" />
       </label>
       <ul v-if="dropdownOpen" class="dropdown-options">
@@ -15,21 +15,30 @@
   <script>
   export default {
     props: {
+      title: {
+        type: String,
+        required: false
+      },
       options: {
         type: Array,
         required: true,
       },
-      title: {
-        type: String,
-      },
       width: {
         type: String,
-        default: "82px", 
+        default: "82px",
         },
+      disabled: {
+        type: Boolean
+      }
     },
     computed: {
       containerWidth() {
         return this.width;
+      },
+    },
+    computed: {
+      displayedTitle() {
+        return this.selectedOption || this.title;
       },
     },
     data() {
@@ -40,7 +49,8 @@
     },
     methods: {
       toggleDropdown() {
-        this.dropdownOpen = !this.dropdownOpen;
+        if (!this.disabled)
+          this.dropdownOpen = !this.dropdownOpen;
       },
       selectOption(option) {
         this.selectedOption = option;
@@ -57,11 +67,18 @@
     padding: 0px 15px;
     position: relative;
     display: inline-block;
+    border-radius: 7px;
+  }
+
+  .dropdown-container.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border: 1px solid #ccc;
   }
   
   .dropdown {
-    cursor: pointer;
     background-color: #FFF;
+    padding: 2px 0px;
     display: flex;
     align-items: center;
     justify-content: space-between;

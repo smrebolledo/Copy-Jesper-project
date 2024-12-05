@@ -31,6 +31,7 @@
             :key="idx"
             :question="question"
             :index="idx"
+            selectedDropdown="Si/No"
             @toggle-config="handleToggleConfig"
             @delete-question="handleDeleteQuestion"
             @move-question="handleMoveQuestion"
@@ -79,7 +80,6 @@
     },
     created() {
         this.bottomSectionHeight = this.calculateHeight();
-        console.log("HEIGHT", this.bottomSectionHeight);
     },
     methods: {
       calculateHeight() {
@@ -128,7 +128,6 @@
             type: 'yes_no',
         };
         this.section.questions.push(newQuestion);
-        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
 
@@ -142,7 +141,6 @@
         this.section.questions.splice(to, 0, questionToMove);
         questionToMove.order = to + 1;
         questionMoved.order = from + 1;
-        console.log("new questions", this.section.questions);
         this.bottomSectionHeight = this.calculateHeight();
       },
 

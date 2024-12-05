@@ -8,7 +8,7 @@
       <div class="top-section">
         <div class="dots-nine-icon"><img src="@/assets/icons/DotsNine-Dark.svg" /></div>
         <div class="question-actions">
-          <Dropdown :options="['Si', 'No']" :title="'Si/No'" @select-option="handleDropdownSelection" />
+          <Dropdown :options="['Si/No', 'Texto']" :title="selectedDropdown" disabled="true" @select-option="handleDropdownSelection" />
           <img class="action" :src="isChecked ? coloredGearIcon : gearIcon" @click="openOptionalQuestion" />
           <img class="action" src="@/assets/icons/Copy.svg" />
           <img class="action" src="@/assets/icons/Trash.svg" @click="deleteQuestion"/>
@@ -37,15 +37,16 @@
   </template>
   
   <script>
-  import Dropdown from '@/components/Dropdown.vue';
-  import gearIcon from '@/assets/icons/Gear.svg';
-  import coloredGearIcon from '@/assets/icons/ColoredGear.svg';
+  import Dropdown from './Dropdown.vue';
+  import gearIcon from '../../assets/icons/Gear.svg';
+  import coloredGearIcon from '../../assets/icons/ColoredGear.svg';
   
   export default {
     props: {
       question: Object,
       index: Number,
       sectionIndex: Number,
+      selectedDropdown: String,
     },
     components: {
       Dropdown,
@@ -53,9 +54,9 @@
     data() {
       return {
         clickedConfig: false,
-        isChecked: false,
+        isChecked: this.question.optional,
         dropdownOpen: false,
-        selectedOption: "",
+        selectedOption: "Si/No",
         type: "binary",
         editableDescription: this.question.name,
       };
@@ -67,6 +68,7 @@
       coloredGearIcon() {
         return coloredGearIcon;
       },
+
     },
     methods: {
     onDragStart(event) {
@@ -89,6 +91,7 @@
       },
       toggleCheckbox(event) {
         this.isChecked = event.target.checked;
+        this.question.optional = this.isChecked;
       },
       updateDescription(event) {
         this.editableDescription = event.target.innerText;

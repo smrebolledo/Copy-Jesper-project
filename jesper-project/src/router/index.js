@@ -3,9 +3,11 @@ import ListObjetos from '../views/ListObjetos.vue';
 import DetalleObjeto from '../views/DetalleObjeto.vue';
 import Checklist from '@/views/Checklist.vue';
 import GenerarFlujo from '@/views/GenerarFlujo.vue';
-import EnProceso from '@/views/EnProceso.vue';
+import CreateObjectForm from '@/views/CreateObjectForm.vue';
 import Login from '@/views/Login.vue';
 import Caracterizacion from '@/views/Caracterizacion.vue';
+import DetalleEjecucion from '@/views/ExecutionDetails.vue';
+import Ejecuciones from '@/views/ListEjecuciones.vue';
 
 const routes = [
   {
@@ -29,14 +31,9 @@ const routes = [
     component: GenerarFlujo,
   },
   {
-    path: '/enproceso',
-    name: 'EnProceso',
-    component: EnProceso,
-  },
-  {
-    path: '/checklist',
-    name: 'Checklist',
-    component: Checklist
+    path: '/create-object-form',
+    name: 'CreateObjectForm',
+    component: CreateObjectForm,
   },
   {
     path: '/workflow/:workflowId/checklist/:checklistId',
@@ -49,6 +46,18 @@ const routes = [
     name: 'Caracterizacion',
     component: Caracterizacion,
     props: true,
+  },
+  {
+    path: '/ejecuciones-detalle',
+    name: 'DetalleEjecucion',
+    component: DetalleEjecucion,
+    props: true,
+  },
+  {
+    path: '/ejecuciones',
+    name: 'Ejecuciones',
+    component: Ejecuciones,
+    // props: true,
   },
 ];
 

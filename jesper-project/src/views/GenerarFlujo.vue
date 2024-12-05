@@ -1,6 +1,8 @@
 <template>
   <div class="app">
-    <Sidebar ref="sidebarComponent"/>
+    <Sidebar ref="sidebarComponent" />
+    <PresetPrompt v-if="showPopup" @closePopup="showPopup = false" @addPrompt="loadPrompts"
+     @deletePrompt="loadPrompts"/>
 
     <div class="content">
       <header class="header">
@@ -21,37 +23,53 @@
           
           <div class="dropdown">
             <label>Preset prompts</label>
-            <select v-model="selectedPreset" @change="definePrompt(selectedPreset)">              
-              <option v-for="(prompt, index) in prompts" :key="index"> {{prompt}} </option>
+            <select v-model="selectedPrompt" @change="definePrompt(selectedPrompt)">              
+              <option v-for="(prompt, index) in Object.entries(prompts)" :key="index"> {{prompt[0]}} </option>
             </select>
             
-            <button @click="agregarPreset">+ Agregar</button>
+            <button @click="addPreset"> + Agregar Prompt </button>
           </div>  
          
           <div class="textbox">
-            <textarea v-model="inputPrompt" placeholder="Describe el checklist que necesitas..."></textarea>
+            <textarea v-model="inputDescription" placeholder="Describe el checklist que necesitas..."></textarea>
           </div>
+
+          <button @click="sendPreset"> Enviar </button>
         </div>  
 
         
         <div v-if="docAdded" class="right-panel">
           <h3>Preview</h3>
-          <h4>Nombre: {{ this.preview.name }}</h4>
-          <p> {{ this.preview.description }}</p>
 
-          <div v-for="list in this.preview.checklists" :key="list.name">
-            <p> {{ list.name }}</p>
-
-            <ul v-for="section in list.sections" :key="section.name">
-              <li> {{ section.name }}</li>
-
-              <ul v-for="question in section.questions" :key="question.name">
-                <li> {{ question.name }} </li> 
-              </ul>
-            </ul>
+          <div v-if="isLoading" class="loading-spinner">
+            <p>Cargando...</p>
+            <div class="spinner"></div>
           </div>
-          
-          <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
+
+          <div v-else>
+            <h4>Nombre: {{ this.records[this.actualRecord][2].name }}</h4>
+            <p> {{ this.records[this.actualRecord][2].description }}</p>
+
+            <div v-for="list in this.records[this.actualRecord][2].checklists" :key="list.name">
+              <p class="list-title"> {{ list.name }} </p>
+
+              <ul v-for="section in list.sections" :key="section.name">
+                <p class="section-title"> {{ section.name }} </p>
+
+                <ul v-for="question in section.questions" :key="question.name" class="question-item">
+                  <li> {{   question.name }} </li> 
+                </ul>
+              </ul>
+            </div>
+
+            <div class="preview-btns">
+              <div class="other-previews">
+                <button class="other-preview-btn" @click="previousPreview"> Preview anterior</button>
+                <button class="other-preview-btn" @click="nextPreview"> Preview siguiente</button>
+              </div>
+              <button class="use-template-btn" @click="useBase"> Utilizar esta base</button>
+            </div>
+          </div>       
         </div>
 
         <div v-if="newChecklist" class="right-panel">
@@ -65,12 +83,14 @@
 </template>
 
 <script>
-import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow } from '@/api/api';
+import { getObjectbyId, getObjectDocumentbyId, postPreviewWorkflow, getPreviewWorkflow, postWorkflow, getPresetPrompts } from '@/api/api';
+import PresetPrompt from '@/components/PresetPrompt.vue';
 import Sidebar from '@/components/Sidebar.vue';
 
 export default {
   components: {
     Sidebar,
+    PresetPrompt,
   },
   data() {
     return {
@@ -79,16 +99,22 @@ export default {
       object: null,
       documentId: null,
       document: null,
-      selectedPreset: "Checklist mantención",
-      inputPrompt: "",
+
+      prompts: {"":""},
+      inputDescription: "",
       selectedPrompt: "",
+      showPopup: false,
+
+      isLoading: false,
       isAgreed: false,
       docAdded: false,
-      newChecklist: false,
-      prompts: ["Checklist mantención", "Checklist inspección"],
+      newChecklist: false,      
       jobId: "",
       statusPreview: "",
       preview: [],
+      records: [[]],
+      actualRecord: -1,
+      lastRecord: -1,
       workflow: null,
     };
   },
@@ -97,14 +123,16 @@ export default {
     this.documentId = this.$route.params.documentId;
     this.token = sessionStorage.getItem('authToken');
     await this.loadData();
+    this.records = [[]];
+    this.lastRecord = -1;
   },
   methods: {
     loadData() {
       getObjectbyId(this.token, this.objectId)
         .then((response) => {
           this.object = response.data;
-          console.log("OBJECT", response.data);
           this.loadDocument();
+          this.loadPrompts();
         })
         .catch((error) => {
           console.error("Error fetching object:", error);
@@ -114,24 +142,45 @@ export default {
       getObjectDocumentbyId(this.token, this.objectId, this.documentId)
         .then((response) => {
           this.document = response.data;
-          console.log("DOCUMENT", response.data);
         })
         .catch((error) => {
           console.error("Error fetching document:", error)
         });
     },
-    agregarPreset() {
-      console.log("Agregar", this.token, this.selectedPrompt, this.inputPrompt, this.document.url);
-      postPreviewWorkflow(this.token, this.selectedPrompt, this.inputPrompt, this.document.url)
+    loadPrompts() {
+      getPresetPrompts(this.token)
         .then((response) => {
-          console.log(response.data);
+          response.data.forEach((d) => {
+            this.prompts[d.title] = d.description;
+          }); 
+        })
+        .catch((error) => {
+          console.log("Error fetching prompts:", error);
+        });
+    },
+    addPreset() {
+      this.showPopup = true;
+    },
+    definePrompt(prompt) {
+      this.selectedPrompt = prompt;
+      this.inputDescription = this.prompts[prompt];
+    },
+    sendPreset() {
+      this.isLoading = true;
+      if (this.selectedPrompt === "")
+        this.selectedPrompt = this.inputDescription;
+      postPreviewWorkflow(this.token, this.selectedPrompt, this.inputDescription, this.document.url)
+        .then((response) => {
           this.jobId = response.data.jobId;
-          console.log(this.jobId);
+          this.isLoading = true;
           this.showPreview();
         })
         .catch((error) => {
           console.error("Error posting preview:", error)
-        });
+        })
+        .finally(() => {
+        //this.isLoading = false;
+      });
     },
     showPreview() {
       this.checkPreviewStatus();     
@@ -141,24 +190,28 @@ export default {
     checkPreviewStatus() {
       this.fetchPreview()
         .then(() => {
-          console.log(this.statusPreview);
           if (this.statusPreview === "Job is active") {
             console.log("El trabajo aún está activo, reintentando...");
+            this.isLoading = true;
             setTimeout(() => {
               this.checkPreviewStatus();
             }, 1000); 
           } else {
-            console.log("Trabajo completado:", this.preview);
+            console.log("Trabajo completado");
+            this.lastRecord += 1;
+            this.actualRecord = this.lastRecord;
+            this.records[this.lastRecord] = [this.selectedPrompt, this.inputDescription, this.preview];
+            this.isLoading = false;
           }
         })
         .catch((error) => {
           console.error("Error fetching preview:", error);
+          this.isLoading = false;
         });
     },
     fetchPreview() {
       return getPreviewWorkflow(this.token, this.jobId)
       .then((response) => {
-        console.log(response.data);
         this.statusPreview = response.data.status;
         this.preview = response.data.result.workflow;
       })
@@ -166,21 +219,23 @@ export default {
         console.log("Error fetching preview:", error)
       })
     },
+    previousPreview() {
+      this.actualRecord = Math.max(0, this.actualRecord - 1);
+      this.definePrompt(this.records[this.actualRecord][0]);
+    },
+    nextPreview() {
+      this.actualRecord = Math.min(this.lastRecord, this.actualRecord + 1);
+      this.definePrompt(this.records[this.actualRecord][0]);
+    },
     useBase() {
       this.docAdded = false;
       this.newChecklist = true;
       this.postNewWorkflow();     
-      console.log(this.selectedPrompt);
-    },
-    definePrompt(prompt) {
-      console.log(prompt);
-      this.selectedPrompt = prompt;
     },
     postNewWorkflow() {
-      console.log("POST", this.token, this.objectId, this.preview);
-      postWorkflow(this.token, parseInt(this.objectId, 10), this.preview)
-        .then((response) => {
-          console.log("RESPONSE WORKFLOW", response.data);
+      postWorkflow(this.token, this.objectId, this.records[this.actualRecord][2])
+        .then(() => {
+          console.log("RESPONSE WORKFLOW");
         })
         .catch((error) => {
           console.error("Error posting preview:", error)
@@ -211,8 +266,61 @@ header h3 {
   width: 40%;
   background-color: #f8f8f8;
   padding: 20px;
+  margin: 15px;
   border-radius: 10px;
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.list-title {
+    font-weight: bold;
+    margin-top: 1.5rem;
+    color: #372f9d; /* Azul oscuro */
+    border-bottom: 2px solid #372f9d;
+}
+
+.section-title {
+    font-weight: bold;
+    margin-top: 1rem;
+    color: #00509E; /* Azul intermedio */
+}
+
+.questions-list {
+    margin-left: 2rem;
+    padding-left: 1rem;
+    list-style-type: circle;
+}
+
+.question-item {
+    font-size: 1rem;
+    color: #333; /* Gris oscuro */
+    margin-top: 0.5rem;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top: 4px solid #4a47a3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .info-box {
@@ -220,10 +328,30 @@ header h3 {
   padding: 20px;
   margin-bottom: 20px;
   border-radius: 5px;
+  margin-top: 15px;
 }
 
 .object-info, .dropdown, .textbox, .checkbox {
   margin-bottom: 20px;
+}
+
+.other-previews {
+  display: flex;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.other-preview-btn {
+  background-color: #8affd4;
+  color: #372f9d;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.other-preview-btn:hover {
+  background-color: #80d7b7;
 }
 
 textarea {
@@ -233,7 +361,6 @@ textarea {
   border-radius: 5px;
   border: 1px solid #ccc;
 }
-
 .use-template-btn {
   background-color: #6c63ff;
   color: white;
@@ -242,10 +369,14 @@ textarea {
   cursor: pointer;
   border-radius: 5px;
 }
-
 .use-template-btn:hover {
   background-color: #5a55d3;
 }
+.preview-btns {
+  display: flex;
+  flex-direction: column;
+}
+
 
 select {
   width: calc(100% - 100px);
@@ -260,7 +391,7 @@ button {
   color: white;
   border: none;
   cursor: pointer;
-  margin-left: 10px;
+  margin: 5px;
 }
 
 button:hover {

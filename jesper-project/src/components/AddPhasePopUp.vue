@@ -1,10 +1,13 @@
 <template>
     <div class="popup-overlay" v-if="isOpen">
       <div class="popup">
-        <h2>Añadir Etapa</h2>
+        <div class="titles">
+          <h2>Crear etapa</h2>
+          <p>Define la configuración general de la etapa</p>
+        </div>
 
         <div class="type">
-            <Dropdown :options="['Checklist', 'Caracterizacion']" title="Tipo" width="120px" @select-option="handleDropdownSelection"/>
+            <Dropdown :options="['Checklist', 'Caracterización']" title="Selecciona una opción" width="347px" :disabled="false" @select-option="handleDropdownSelection"/>
         </div>
 
         <div class="name">
@@ -18,25 +21,27 @@
         </div>
   
         <div class="popup-buttons">
-          <button @click="handleSubmit">Añadir</button>
-          <button @click="closePopup">Cancelar</button>
+          <button class="close-button" @click="closePopup">Cancelar</button>
+          <button class="accept-button" @click="handleSubmit">Aceptar</button>
         </div>
       </div>
     </div>
   </template>
   
   <script>
-  import Dropdown from '@/components/Dropdown.vue';
-  import { postNewChecklist } from '@/api/api';
+  import Dropdown from '@/components/Checklists/Dropdown.vue';
+  import { postChecklist } from '@/api/api';
 
   export default {
-    props: ['isOpen'],
+    props: {
+      isOpen: Boolean,
+      workflowId: Number
+    },
     components: {
       Dropdown,
     },
     data() {
       return {
-        workflowId: this.$route.params.workflowId,
         token: sessionStorage.getItem('authToken'),
         id: null,
         selectedType: 'checklist',
@@ -84,9 +89,9 @@
 
       async postNewChecklist() {
         try {
-          const response = await postNewChecklist(this.token, this.workflowId, this.phaseName);
+          const response = await postChecklist(this.token, this.workflowId, this.phaseName, this.phaseDescription, this.selectedOption);
           this.id = response.data.id;
-          this.$emit('navigateToNewPhase', response.data.id);
+          this.$emit('navigateToNewPhase', this.workflowId, response.data);
         } catch (error) {
           console.error("Error posting new checklist:", error);
         }
@@ -114,11 +119,11 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background-color: #FAFAFB;
+  background-color: white;
   padding: 40px;
   border-radius: 8px;
-  height: auto;
-  width: 500px;
+  height: 396px;
+  width: 385px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
@@ -131,6 +136,15 @@
   margin-top: 10px;
   display: flex;
   z-index: 1050;
+}
+
+.titles h2{
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.titles p{
+  font-size: 13px;
 }
 
 .name, .description {
@@ -189,8 +203,13 @@
 
 .popup-buttons {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: 15px;
+}
+
+.popup-buttons .accept-button {
+  color: white;
+  background-color: #372F9D;
 }
 
 .popup-buttons button {
